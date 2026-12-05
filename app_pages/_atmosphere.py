@@ -330,26 +330,14 @@ def _var_block(theme: str, scene: str) -> str:
 def inject_root_theme(theme: str, scene: str) -> None:
     """Make Streamlit chrome follow the current atmosphere palette.
 
-    Writes a tiny ``<style>:root{...}</style>`` plus a script that mirrors the
-    theme/scene onto ``document.documentElement`` + ``document.body`` so
-    attribute selectors in the stylesheet match.
+    Writes a ``:root { --vars… }`` block that every component style in
+    ``atmosphere.css`` reads via ``var(--…)``. No DOM scripting — the theme
+    switch rides entirely on cascade re-resolution.
     """
     vars_block = _var_block(theme, scene)
-    st.html(
-        f"""
-<style>:root{{{vars_block}}}</style>
-<script>
-(function(){{
-  const html = document.documentElement;
-  const body = document.body;
-  if (!body) return;
-  body.classList.add('deck', 'atmosphere');
-  body.setAttribute('data-theme', '{theme}');
-  body.setAttribute('data-scene', '{scene}');
-  html.setAttribute('data-theme', '{theme}');
-}})();
-</script>
-"""
+    st.markdown(
+        f"<style>:root{{{vars_block}}} body{{background:var(--bg);color:var(--ink)}}</style>",
+        unsafe_allow_html=True,
     )
 
 
