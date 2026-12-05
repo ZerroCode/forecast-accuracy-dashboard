@@ -148,24 +148,5 @@ with st.container(key="masthead", horizontal=True, vertical_alignment="center"):
                 )
                 st.rerun()
 
-# 7 — Sidebar widgets (collapsed by default; still accessible via the drawer).
-with st.sidebar:
-    st.caption("View options")
-    st.toggle(
-        "Dark mode",
-        value=st.session_state["atm_theme"] == "dark",
-        key="atm_dark_toggle",
-        on_change=lambda: st.session_state.update(
-            atm_theme="dark" if st.session_state["atm_dark_toggle"] else "light"
-        ),
-    )
-    station_labels = {s.id: s.label for s in stations}
-    st.selectbox(
-        "Station",
-        options=[s.id for s in stations],
-        format_func=lambda sid: station_labels[sid],
-        key="atm_station",
-    )
-
-# 8 — Dispatch to the selected page.
+# 7 — Dispatch to the selected page.
 current.run()

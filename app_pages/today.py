@@ -239,18 +239,46 @@ _today_local = _now_local.date()
 _tomorrow_local = _today_local + timedelta(days=1)
 
 
-# --- Sky preview dropdown (Today only) ----------------------------------------
+# --- Hero controls: City + Sky pill pair (Today only) ------------------------
 
 _preview_options: list[tuple[str, str]] = [("live", "Live"), *atm.SCENES]
 _preview_lookup = dict(_preview_options)
-with st.container():
-    cols = st.columns([5, 2])
-    with cols[1]:
+_station_options = [s.id for s in _stations]
+_station_lookup = {s.id: s.city for s in _stations}
+
+
+def _on_hero_city_change() -> None:
+    st.session_state["atm_station"] = st.session_state["hero_city_select"]
+
+
+with st.container(
+    key="hero_controls", horizontal=True, vertical_alignment="center"
+):
+    with st.container(key="hero_city", horizontal=True, vertical_alignment="center"):
+        st.markdown(
+            "<span class='hero-control__label'>City:</span>",
+            unsafe_allow_html=True,
+        )
         st.selectbox(
-            "Sky preview",
+            "City",
+            options=_station_options,
+            index=_station_options.index(_station.id),
+            format_func=lambda sid: _station_lookup[sid],
+            key="hero_city_select",
+            label_visibility="collapsed",
+            on_change=_on_hero_city_change,
+        )
+    with st.container(key="hero_sky", horizontal=True, vertical_alignment="center"):
+        st.markdown(
+            "<span class='hero-control__label'>Sky:</span>",
+            unsafe_allow_html=True,
+        )
+        st.selectbox(
+            "Sky",
             options=[o[0] for o in _preview_options],
             format_func=lambda v: _preview_lookup[v],
             key="atm_sky_preview",
+            label_visibility="collapsed",
         )
 
 

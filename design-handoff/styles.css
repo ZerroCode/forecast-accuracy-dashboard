@@ -147,6 +147,54 @@ button,select { cursor: pointer; }
 .digit-strip > span { display: block; height: 1em; }
 
 /* ---- Hero / Today ----------------------------------------------------- */
+/* Pill pair at the top-right of the hero: [City: ▾] [Sky: ▾] */
+.st-key-hero_controls {
+  justify-content: flex-end !important;
+  gap: 8px !important;
+  margin: 8px 0 7px !important;
+  width: 100% !important;
+}
+.st-key-hero_city,
+.st-key-hero_sky {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 0 10px 0 14px !important;
+  min-height: 44px !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 999px !important;
+  background: var(--paper) !important;
+  color: var(--ink) !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  gap: 4px !important;
+}
+.hero-control__label {
+  color: var(--muted);
+  font: 500 14px/1 'Inter', sans-serif;
+  white-space: nowrap;
+  padding-right: 2px;
+}
+/* Strip Streamlit selectbox chrome inside the pills */
+.st-key-hero_city [data-testid="stSelectbox"],
+.st-key-hero_sky  [data-testid="stSelectbox"] {
+  width: auto !important; min-width: 0 !important;
+  margin: 0 !important; padding: 0 !important;
+}
+.st-key-hero_city [data-baseweb="select"] > div,
+.st-key-hero_sky  [data-baseweb="select"] > div {
+  background: transparent !important;
+  border: 0 !important;
+  min-height: 36px !important;
+  padding-inline: 2px 4px !important;
+  color: var(--ink) !important;
+  font: 600 14px/1 'Inter', sans-serif !important;
+}
+.st-key-hero_city [data-baseweb="select"] input,
+.st-key-hero_sky  [data-baseweb="select"] input { color: var(--ink) !important; }
+.st-key-hero_city [data-testid="stSelectbox"] label,
+.st-key-hero_sky  [data-testid="stSelectbox"] label { display: none !important; }
+
 .hero-tools { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-bottom: 7px; }
 .hero-control { display: flex; align-items: center; gap: 5px; padding-inline: 10px 5px; min-height: 44px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); font-size: 14px; white-space: nowrap; color: var(--ink); }
 .hero-control span { color: var(--muted); }
