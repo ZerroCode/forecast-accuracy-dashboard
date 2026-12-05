@@ -42,8 +42,9 @@ header[data-testid="stHeader"],
 .block-container { padding-top: 1rem; max-width: 1200px; }
 
 /* Navy background painted directly on html/body so a Streamlit rerun or
- * route change never flashes white. Belt-and-suspenders with config.toml. */
-html, body { background: #0d1828 !important; }
+ * route change never flashes white. var(--bg) carries through to light mode
+ * once the theme toggle rewrites :root; fallback is dark navy. */
+html, body { background: var(--bg, #0d1828) !important; }
 
 /* Force the atmosphere fonts everywhere, including Streamlit's native widgets */
 html, body, .stApp, .stApp * { font-family: 'Inter', sans-serif; }
@@ -326,7 +327,7 @@ select option { background: #1a293b; color: #f7faff; }
 }
 
 .st-key-deck_nav [data-testid="stPageLink-NavLink"] {
-  color: #ffffffa6 !important;
+  color: var(--nav-text, #ffffffa6) !important;
   font-weight: 400 !important;
   font-size: 16px !important;
   text-decoration: none !important;
@@ -339,11 +340,27 @@ select option { background: #1a293b; color: #f7faff; }
   transition: color 180ms var(--ease);
 }
 .st-key-deck_nav [data-testid="stPageLink-NavLink"]:hover {
-  color: #ffffff !important;
+  color: var(--nav-text-current, #ffffff) !important;
+}
+[class*="nav_current_"] {
+  position: relative;
 }
 [class*="nav_current_"] [data-testid="stPageLink-NavLink"] {
-  color: #ffffff !important;
+  color: var(--nav-text-current, #ffffff) !important;
   font-weight: 600 !important;
+}
+/* sky-tab-cloud: the small decorative cloud SVG under the active tab */
+[class*="nav_current_"]::after {
+  content: '';
+  position: absolute;
+  left: 50%; bottom: -8px;
+  width: 14px; height: 8px;
+  transform: translateX(-50%);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='1 7 40 22'><path d='M8 28a7 7 0 0 1 0-14c1-6 9-9 14-4 5-2 9 2 10 5 9 0 11 13 2 13Z' fill='%23ccecff'/></svg>");
+  background-repeat: no-repeat;
+  background-size: contain;
+  pointer-events: none;
+  transition: transform 250ms var(--ease);
 }
 /* Page-link widgets ship a small chevron icon; hide it. */
 .st-key-deck_nav [data-testid="stPageLinkIcon"],
@@ -354,6 +371,38 @@ select option { background: #1a293b; color: #f7faff; }
 .st-key-masthead_station {
   display: flex; justify-content: flex-end; align-items: center; gap: 12px;
 }
+
+/* Station chip: pill + condition glyph + mono KNYC · 64°F */
+.station-chip {
+  display: inline-flex; align-items: center; gap: .5em;
+  height: 40px; padding: 0 12px;
+  border: 1px solid var(--chip-border, #ffffff46);
+  background: var(--chip-bg, #182b43a6);
+  border-radius: 999px;
+  color: var(--nav-text-current, #ffffff);
+  font: 500 14px/1 'JetBrains Mono', monospace;
+  white-space: nowrap;
+}
+.station-chip__icon { font-family: 'Inter', sans-serif; font-size: 16px; line-height: 1; }
+
+/* Circular theme toggle — Streamlit button, restyled */
+.st-key-theme_toggle_slot button {
+  width: 40px !important; height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  border: 1px solid var(--chip-border, #ffffff46) !important;
+  background: var(--chip-bg, #182b43a6) !important;
+  color: var(--nav-text-current, #ffffff) !important;
+  font-size: 18px !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.st-key-theme_toggle_slot button:hover { filter: brightness(1.15); }
+.st-key-theme_toggle_slot button p { margin: 0 !important; line-height: 1 !important; }
+.st-key-theme_toggle_slot [data-testid="stTooltipHoverTarget"] { display: inline-flex; }
 
 @media (max-width: 780px) {
   .st-key-masthead { flex-wrap: wrap; }
