@@ -57,32 +57,32 @@ st_pages = [
 current = st.navigation(st_pages, position="hidden")
 current_slug = current.url_path or ""
 
-# 6 — Sticky masthead HTML. Plain <a> tags; Streamlit's path-based routing
-#     handles the clicks via a full navigation.
-_nav_items = "".join(
-    f'<a href="{"/" if slug == PAGES[0][0] else f"/{slug}"}" target="_self"'
-    f'{" aria-current=\"page\"" if slug == current_slug else ""}>'
-    f'<span>{label}</span></a>'
-    for slug, label, _ in PAGES
-)
+# 6 — Masthead built from Streamlit containers + st.page_link widgets so
+#     clicks route through Streamlit's internal navigation (no full reload,
+#     no white flash). CSS in design-handoff/styles.css targets the
+#     generated .st-key-* classes to make it look like the Figma deck-nav.
 if weather is not None:
     _chip_temp = f"{round(weather['temperature_f'])}°F"
 else:
     _chip_temp = "—°"
-_station_chip = f'<span class="station-chip">{active_station.nws_code} · {_chip_temp}</span>'
-
-st.markdown(
-    f"""
-<header class="masthead" data-scrolled="false">
-  <div class="masthead-inner deck-width">
-    <a class="wordmark" href="/" target="_self">Forecast Ledger</a>
-    <nav aria-label="Main navigation" class="deck-nav">{_nav_items}</nav>
-    <div class="station-controls">{_station_chip}</div>
-  </div>
-</header>
-""",
-    unsafe_allow_html=True,
+_station_chip_html = (
+    f'<div class="station-controls">'
+    f'<span class="station-chip">{active_station.nws_code} · {_chip_temp}</span>'
+    f"</div>"
 )
+
+with st.container(key="masthead", horizontal=True, vertical_alignment="center"):
+    with st.container(key="masthead_wordmark"):
+        st.page_link(st_pages[0], label="Forecast Ledger")
+    with st.container(key="deck_nav", horizontal=True, vertical_alignment="center"):
+        for page in st_pages:
+            page_slug = page.url_path or "today"
+            is_current = (page.url_path or "") == current_slug
+            key = f"nav_current_{page_slug}" if is_current else f"nav_regular_{page_slug}"
+            with st.container(key=key):
+                st.page_link(page)
+    with st.container(key="masthead_station"):
+        st.markdown(_station_chip_html, unsafe_allow_html=True)
 
 # 7 — Sidebar widgets (collapsed by default; still accessible via the drawer).
 with st.sidebar:

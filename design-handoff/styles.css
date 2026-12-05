@@ -41,6 +41,10 @@ header[data-testid="stHeader"],
 [data-testid="stMainBlockContainer"] { background: transparent !important; }
 .block-container { padding-top: 1rem; max-width: 1200px; }
 
+/* Navy background painted directly on html/body so a Streamlit rerun or
+ * route change never flashes white. Belt-and-suspenders with config.toml. */
+html, body { background: #0d1828 !important; }
+
 /* Force the atmosphere fonts everywhere, including Streamlit's native widgets */
 html, body, .stApp, .stApp * { font-family: 'Inter', sans-serif; }
 code, pre, kbd, samp, .font-mono { font-family: 'JetBrains Mono', monospace; }
@@ -282,6 +286,79 @@ select option { background: #1a293b; color: #f7faff; }
 .fl-sky--snow .precipitation i.near { filter: blur(.6px); box-shadow: 0 0 5px #e2f3ff72; }
 .fl-sky--night .precipitation i { width: calc(var(--size) * .58); height: calc(var(--size) * .58); animation: twinkle var(--time) var(--ease) var(--lag) infinite alternate; }
 .rain-ripples i { position: absolute; width: 54px; height: 11px; border-radius: 50%; border: 1px solid #b7dfff7d; opacity: 0; animation: ripple 5.6s var(--ease) infinite; }
+
+/* ---- Masthead built from st.container + st.page_link widgets ---------- */
+.st-key-masthead {
+  position: sticky; top: 0; z-index: 20; isolation: isolate;
+  width: min(calc(100% - 40px), 1200px); margin-inline: auto;
+  min-height: 72px; gap: 12px;
+  justify-content: space-between; align-items: center;
+}
+.st-key-masthead::before {
+  content: ''; position: absolute; z-index: -1; inset: 0 -40px -18px;
+  pointer-events: none;
+  background: linear-gradient(#081329eb, #081329bf 52%, #08132900);
+  opacity: 0; transition: opacity 250ms var(--ease);
+}
+.st-key-masthead[data-scrolled='true']::before { opacity: 1; }
+
+.st-key-masthead_wordmark [data-testid="stPageLink-NavLink"] {
+  font: 600 23px/1 'Inter', sans-serif !important;
+  color: #ffffff !important;
+  text-decoration: none !important;
+  letter-spacing: -.055em;
+  min-height: 44px;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+.st-key-masthead_wordmark [data-testid="stPageLink-NavLink"]:hover {
+  color: #ffffff !important; text-decoration: none !important;
+}
+
+.st-key-deck_nav {
+  display: flex !important; align-items: center;
+  gap: 44px; isolation: isolate; position: relative;
+}
+.st-key-deck_nav > div[class*="stElementContainer"],
+.st-key-deck_nav [class*="st-key-nav_"] {
+  background: transparent !important;
+}
+
+.st-key-deck_nav [data-testid="stPageLink-NavLink"] {
+  color: #ffffffa6 !important;
+  font-weight: 400 !important;
+  font-size: 16px !important;
+  text-decoration: none !important;
+  background: transparent !important;
+  border: 0 !important;
+  min-height: 44px;
+  padding: 0 !important;
+  display: flex; align-items: center; justify-content: center;
+  white-space: nowrap;
+  transition: color 180ms var(--ease);
+}
+.st-key-deck_nav [data-testid="stPageLink-NavLink"]:hover {
+  color: #ffffff !important;
+}
+[class*="nav_current_"] [data-testid="stPageLink-NavLink"] {
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}
+/* Page-link widgets ship a small chevron icon; hide it. */
+.st-key-deck_nav [data-testid="stPageLinkIcon"],
+.st-key-masthead_wordmark [data-testid="stPageLinkIcon"] {
+  display: none !important;
+}
+
+.st-key-masthead_station {
+  display: flex; justify-content: flex-end; align-items: center; gap: 12px;
+}
+
+@media (max-width: 780px) {
+  .st-key-masthead { flex-wrap: wrap; }
+  .st-key-deck_nav { order: 3; width: 100%; justify-content: center; }
+}
 
 /* ---- Streamlit widget surface alignment ------------------------------- */
 [data-baseweb="select"] > div,
