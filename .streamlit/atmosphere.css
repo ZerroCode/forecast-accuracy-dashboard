@@ -17,6 +17,25 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap");
 
 /* -------------------------------------------------------------------------- */
+/* Streamlit chrome overrides                                                  */
+/*                                                                             */
+/* Streamlit renders an opaque .stApp container using the color from          */
+/* config.toml. That covers our fixed sky stage. These overrides make the     */
+/* Streamlit shell transparent so the sky shows through and the atmosphere   */
+/* palette reaches the viewport. The nav tabs rely on this being dark.        */
+/* -------------------------------------------------------------------------- */
+
+html, body { background: transparent !important; color: var(--ink); font-family: var(--font-sans); }
+[data-testid="stApp"],
+[data-testid="stAppViewContainer"] { background: var(--bg) !important; color: var(--ink); }
+[data-testid="stMain"],
+[data-testid="stMainBlockContainer"],
+[data-testid="stHeader"] { background: transparent !important; }
+[data-testid="stHeader"] { height: 0; }
+[data-testid="stSidebar"] > div { background: var(--paper) !important; color: var(--ink); }
+[data-testid="stMarkdown"] { background: transparent !important; }
+
+/* -------------------------------------------------------------------------- */
 /* Keyframes                                                                   */
 /* -------------------------------------------------------------------------- */
 
