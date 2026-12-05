@@ -69,6 +69,24 @@ def best_forecast(station_id: str, target_date: date, provider: str = "nws") -> 
     return best
 
 
+def upcoming_forecast(
+    station_id: str, from_date: date, provider: str = "nws", lookahead_days: int = 4
+) -> tuple[date, dict] | None:
+    """Return the nearest future-facing forecast + its target date.
+
+    Scans forecast rows for the next ``lookahead_days`` of target dates starting
+    from ``from_date`` and returns the first (date, row) pair that exists. Used
+    so the Tomorrow card can fall back to Today's forecast when the next day's
+    collection hasn't run yet.
+    """
+    for offset in range(lookahead_days):
+        target = from_date + timedelta(days=offset)
+        row = best_forecast(station_id, target, provider)
+        if row is not None:
+            return target, row
+    return None
+
+
 def latest_observation(station_id: str) -> dict | None:
     """Return the most recent `complete` NOAA observation row for the station."""
     today = date.today()
@@ -238,9 +256,13 @@ with st.container():
 
 # --- Hero + tomorrow card -----------------------------------------------------
 
-_tomorrow_nws = best_forecast(_station.id, _tomorrow_local, provider="nws")
+_upcoming = upcoming_forecast(_station.id, _tomorrow_local, provider="nws") \
+    or upcoming_forecast(_station.id, _today_local, provider="nws")
+_tomorrow_date = _upcoming[0] if _upcoming else _tomorrow_local
+_tomorrow_nws = _upcoming[1] if _upcoming else None
 _tomorrow_high_f = _tomorrow_nws.get("forecast_high_f") if _tomorrow_nws else None
 _tomorrow_low_f = _tomorrow_nws.get("forecast_low_f") if _tomorrow_nws else None
+_tomorrow_label = "Tomorrow's high" if _tomorrow_date == _tomorrow_local else "Today's high"
 
 _hero_temp_html = (
     atm.render_readout(f"{round(_weather['temperature_f'])}°")
@@ -275,9 +297,9 @@ if _tomorrow_rows:
     _tomorrow_card_html = f"""
 <section class="deck-card tomorrow-card enter" aria-labelledby="tomorrow-high" style="--delay:80ms">
   <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
-    <h2 id="tomorrow-high">Tomorrow's high</h2>
+    <h2 id="tomorrow-high">{_tomorrow_label}</h2>
   </div>
-  <p class="tomorrow-date">{_tomorrow_local.strftime('%a, %b %-d')} · °F</p>
+  <p class="tomorrow-date">{_tomorrow_date.strftime('%a, %b %-d')} · °F</p>
   <dl>
     {''.join(_tomorrow_rows)}
   </dl>
@@ -312,15 +334,15 @@ if _tomorrow_high_f is not None:
         )
     ]
     # Model + Kalshi markers hidden until live artifacts exist.
-    _model = nullable_model_prediction(_station.id, _tomorrow_local)
-    _market = nullable_kalshi_price(_station.id, _tomorrow_local, "high")
+    _model = nullable_model_prediction(_station.id, _tomorrow_date)
+    _market = nullable_kalshi_price(_station.id, _tomorrow_date, "high")
     st.html(render_thermometer_html(float(_tomorrow_high_f), markers))
 else:
     st.html(
         """
-<section class="deck-card enter" style="--delay:80ms;padding:22px 24px">
+<section class="deck-card enter" style="--delay:80ms;padding:22px 24px;margin-top:16px">
   <h2 style="font-size:24px">Forecast thermometer</h2>
-  <p style="color:var(--muted);margin-top:8px">NWS has not published tomorrow's forecast yet for this station.</p>
+  <p style="color:var(--muted);margin-top:8px">No upcoming NWS forecast is available for this station yet.</p>
 </section>
 """
     )

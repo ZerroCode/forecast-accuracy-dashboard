@@ -335,8 +335,12 @@ def inject_root_theme(theme: str, scene: str) -> None:
     switch rides entirely on cascade re-resolution.
     """
     vars_block = _var_block(theme, scene)
+    color_scheme = "dark" if theme == "dark" else "light"
     st.markdown(
-        f"<style>:root{{{vars_block}}} body{{background:var(--bg);color:var(--ink)}}</style>",
+        f"<style>"
+        f":root{{color-scheme:{color_scheme};{vars_block}}} "
+        f"body{{background:var(--bg);color:var(--ink)}}"
+        f"</style>",
         unsafe_allow_html=True,
     )
 
