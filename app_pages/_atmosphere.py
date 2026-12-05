@@ -435,23 +435,14 @@ def _render_ripples() -> str:
 def render_readout(value: str) -> str:
     """Return a ``<span class='readout'>`` HTML fragment for ``value``.
 
-    Numeric digits become animated flipping strips; everything else renders as
-    literal text. Mirrors the Figma Make `Readout` React component.
+    The original design uses an animated rolling-digit strip; porting that to
+    Streamlit's ``st.html`` context exposed a clipping bug where all intermediate
+    digits were leaking out of the window. This renderer drops the animation and
+    emits the value as plain text within a readout span so tabular-nums + the
+    monospace figure styling still apply. The animated variant can return in a
+    follow-up once the box-model collision is sorted out.
     """
-    chunks: list[str] = ['<span class="readout" aria-label="', _escape(value), '">']
-    for ch in value:
-        if ch.isdigit():
-            n = int(ch)
-            strip = "".join(f"<span>{d}</span>" for d in range(n + 1))
-            chunks.append(
-                f'<span aria-hidden="true" class="digit-window">'
-                f'<span class="digit-strip" style="--digit:{n}">{strip}</span>'
-                f"</span>"
-            )
-        else:
-            chunks.append(f'<span aria-hidden="true">{_escape(ch)}</span>')
-    chunks.append("</span>")
-    return "".join(chunks)
+    return f'<span class="readout">{_escape(value)}</span>'
 
 
 def _escape(text: str) -> str:
