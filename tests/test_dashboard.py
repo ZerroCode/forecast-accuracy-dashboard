@@ -20,7 +20,7 @@ class NavigationTests(unittest.TestCase):
         page = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=120).run()
         self.assertFalse(page.exception)
         self.assertFalse(page.error)
-        page.switch_page("app_pages/provider_accuracy.py").run()
+        page.switch_page("app_pages/accuracy.py").run()
         self.assertFalse(page.exception)
         self.assertFalse(page.error)
 

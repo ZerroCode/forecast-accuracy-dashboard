@@ -55,7 +55,7 @@ st.html(atm.render_sky_stage_html(scene, phase, dark))
 PAGES: list[tuple[str, str, str]] = [
     # (slug, label, file)
     ("", "Today", "app_pages/today.py"),
-    ("accuracy", "Accuracy", "app_pages/provider_accuracy.py"),
+    ("accuracy", "Accuracy", "app_pages/accuracy.py"),
     ("model_vs_market", "Model vs Market", "app_pages/model_vs_market.py"),
     ("how_it_works", "How It Works", "app_pages/how_it_works.py"),
 ]
