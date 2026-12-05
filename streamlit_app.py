@@ -14,7 +14,12 @@ from app_pages import _atmosphere as atm
 
 ROOT = Path(__file__).resolve().parent
 
-st.set_page_config(page_title="Forecast Ledger", page_icon=":material/air:", layout="wide")
+st.set_page_config(
+    page_title="Forecast Ledger",
+    page_icon=":material/air:",
+    layout="wide",
+    initial_sidebar_state="collapsed",
+)
 
 # ---------------------------------------------------------------------------
 # Initial state
