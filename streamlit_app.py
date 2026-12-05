@@ -1,9 +1,8 @@
-"""Streamlit dashboard — atmosphere redesign shell.
+"""Forecast Ledger — Streamlit entry point.
 
-Loads the atmosphere stylesheet, resolves the live weather scene for the
-currently-selected station, injects root CSS variables, paints the fixed
-sky stage, and renders the sticky masthead before dispatching to the
-individual page files via ``st.navigation(position='hidden')``.
+Foundation only. The route table, sticky masthead, fixed sky layer, and sidebar
+toggles live here. Each page's content lives in its own ``app_pages/*.py``
+module.
 """
 
 from pathlib import Path
@@ -11,9 +10,12 @@ from pathlib import Path
 import streamlit as st
 
 from app_pages import _atmosphere as atm
+from app_pages import _sky
+from app_styles import load_css
 
 ROOT = Path(__file__).resolve().parent
 
+# 1 — Page config must come first.
 st.set_page_config(
     page_title="Forecast Ledger",
     page_icon=":material/air:",
@@ -21,10 +23,10 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
-# ---------------------------------------------------------------------------
-# Initial state
-# ---------------------------------------------------------------------------
+# 2 — Load the design-handoff stylesheet immediately after page config.
+load_css()
 
+# 3 — Resolve state + live weather + sky scene.
 atm.init_atmosphere_state()
 stations = atm.load_stations()
 try:
@@ -36,43 +38,18 @@ except KeyError:
 weather = atm.fetch_station_weather(
     active_station.latitude, active_station.longitude, active_station.timezone
 )
-resolved = atm.resolve_scene(
-    st.session_state["atm_sky_preview"], weather, active_station.timezone
-)
-scene = resolved["scene"]
-phase = resolved["phase"]
-condition = resolved["condition"]
-dark = st.session_state["atm_theme"] == "dark"
+scene = _sky.resolve_scene(weather, st.session_state.get("atm_sky_preview", "live"))
 
-# ---------------------------------------------------------------------------
-# Stylesheets + root theme variables + sky stage
-# ---------------------------------------------------------------------------
+# 4 — Fixed sky stage behind every page.
+st.markdown(_sky.render_sky(scene), unsafe_allow_html=True)
 
-st.markdown(
-    f"<style>{(ROOT / '.streamlit/dashboard.css').read_text()}</style>",
-    unsafe_allow_html=True,
-)
-st.markdown(
-    f"<style>{(ROOT / '.streamlit/atmosphere.css').read_text()}</style>",
-    unsafe_allow_html=True,
-)
-atm.inject_root_theme(st.session_state["atm_theme"], scene)
-st.html(atm.render_sky_stage_html(scene, phase, dark))
-
-# ---------------------------------------------------------------------------
-# Masthead
-# ---------------------------------------------------------------------------
-
+# 5 — Navigation (hidden Streamlit nav + custom masthead).
 PAGES: list[tuple[str, str, str]] = [
-    # (slug, label, file)
     ("", "Today", "app_pages/today.py"),
     ("accuracy", "Accuracy", "app_pages/accuracy.py"),
     ("model_vs_market", "Model vs Market", "app_pages/model_vs_market.py"),
     ("how_it_works", "How It Works", "app_pages/how_it_works.py"),
 ]
-
-nav_pairs = [(slug, label) for slug, label, _ in PAGES]
-
 st_pages = [
     st.Page(file, url_path=slug or None, title=label, default=(i == 0))
     for i, (slug, label, file) in enumerate(PAGES)
@@ -80,35 +57,39 @@ st_pages = [
 current = st.navigation(st_pages, position="hidden")
 current_slug = current.url_path or ""
 
-station_chip = None
-condition_tooltip = None
+# 6 — Sticky masthead HTML. Plain <a> tags; Streamlit's path-based routing
+#     handles the clicks via a full navigation.
+_nav_items = "".join(
+    f'<a href="{"/" if slug == PAGES[0][0] else f"/{slug}"}" target="_self"'
+    f'{" aria-current=\"page\"" if slug == current_slug else ""}>'
+    f'<span>{label}</span></a>'
+    for slug, label, _ in PAGES
+)
 if weather is not None:
-    temp = round(weather["temperature_f"])
-    station_chip = f"{active_station.nws_code} · {atm.render_readout(f'{temp}°F')}"
-    condition_tooltip = f"{condition} · Open-Meteo"
+    _chip_temp = f"{round(weather['temperature_f'])}°F"
 else:
-    station_chip = f"{active_station.nws_code} · —°"
-    condition_tooltip = "Current temperature unavailable"
+    _chip_temp = "—°"
+_station_chip = f'<span class="station-chip">{active_station.nws_code} · {_chip_temp}</span>'
 
-st.html(
-    atm.render_masthead_html(
-        pages=nav_pairs,
-        current_slug=current_slug,
-        station_chip=station_chip,
-        condition_tooltip=condition_tooltip,
-        theme=st.session_state["atm_theme"],
-    )
+st.markdown(
+    f"""
+<header class="masthead" data-scrolled="false">
+  <div class="masthead-inner deck-width">
+    <a class="wordmark" href="/" target="_self">Forecast Ledger</a>
+    <nav aria-label="Main navigation" class="deck-nav">{_nav_items}</nav>
+    <div class="station-controls">{_station_chip}</div>
+  </div>
+</header>
+""",
+    unsafe_allow_html=True,
 )
 
-# ---------------------------------------------------------------------------
-# Theme toggle (lightweight widget; polished look lands in a later commit)
-# ---------------------------------------------------------------------------
-
+# 7 — Sidebar widgets (collapsed by default; still accessible via the drawer).
 with st.sidebar:
     st.caption("View options")
     st.toggle(
         "Dark mode",
-        value=dark,
+        value=st.session_state["atm_theme"] == "dark",
         key="atm_dark_toggle",
         on_change=lambda: st.session_state.update(
             atm_theme="dark" if st.session_state["atm_dark_toggle"] else "light"
@@ -116,20 +97,11 @@ with st.sidebar:
     )
     station_labels = {s.id: s.label for s in stations}
     st.selectbox(
-        "Station (used for the sky + Today page)",
+        "Station",
         options=[s.id for s in stations],
         format_func=lambda sid: station_labels[sid],
         key="atm_station",
     )
 
-# ---------------------------------------------------------------------------
-# Page body
-# ---------------------------------------------------------------------------
-
+# 8 — Dispatch to the selected page.
 current.run()
-
-# ---------------------------------------------------------------------------
-# Footer
-# ---------------------------------------------------------------------------
-
-st.html(atm.render_footer_html())
