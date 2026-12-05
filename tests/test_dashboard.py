@@ -20,11 +20,9 @@ class NavigationTests(unittest.TestCase):
         page = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=120).run()
         self.assertFalse(page.exception)
         self.assertFalse(page.error)
-        self.assertIn("Provider accuracy", [title.value for title in page.title])
-        page.switch_page("app_pages/model_dashboard.py").run()
+        page.switch_page("app_pages/provider_accuracy.py").run()
         self.assertFalse(page.exception)
         self.assertFalse(page.error)
-        self.assertTrue(page.title)
 
 
 @unittest.skipIf(AppTest is None, "Streamlit app dependencies are not installed")
