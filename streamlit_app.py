@@ -48,8 +48,8 @@ dark = st.session_state["atm_theme"] == "dark"
 # Stylesheets + root theme variables + sky stage
 # ---------------------------------------------------------------------------
 
-st.html(ROOT / ".streamlit/dashboard.css")
-st.html(ROOT / ".streamlit/atmosphere.css")
+st.html(f"<style>{(ROOT / '.streamlit/dashboard.css').read_text()}</style>")
+st.html(f"<style>{(ROOT / '.streamlit/atmosphere.css').read_text()}</style>")
 atm.inject_root_theme(st.session_state["atm_theme"], scene)
 st.html(atm.render_sky_stage_html(scene, phase, dark))
 
