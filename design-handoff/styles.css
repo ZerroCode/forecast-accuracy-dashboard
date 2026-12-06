@@ -343,13 +343,20 @@ select option { background: #1a293b; color: #f7faff; }
   min-height: 72px; gap: 12px;
   justify-content: space-between; align-items: center;
 }
+/* Gradient fade on scroll, no JS: CSS scroll-driven animation progresses
+ * from opacity 0 → 1 across the first 80px of root scroll. Chromium + Edge
+ * ship this; in Safari/older Firefox the overlay stays at 0 and the header
+ * is just transparent on the sky, which is fine. No hard divider either way. */
 .st-key-masthead::before {
   content: ''; position: absolute; z-index: -1; inset: 0 -40px -18px;
   pointer-events: none;
   background: linear-gradient(#081329eb, #081329bf 52%, #08132900);
-  opacity: 0; transition: opacity 250ms var(--ease);
+  opacity: 0;
+  animation: masthead-fade linear both;
+  animation-timeline: scroll(root);
+  animation-range: 0px 80px;
 }
-.st-key-masthead[data-scrolled='true']::before { opacity: 1; }
+@keyframes masthead-fade { to { opacity: 1; } }
 
 .st-key-masthead_wordmark [data-testid="stPageLink-NavLink"] {
   font: 600 23px/1 'Inter', sans-serif !important;
@@ -366,12 +373,36 @@ select option { background: #1a293b; color: #f7faff; }
 }
 
 .st-key-deck_nav {
-  display: flex !important; align-items: center;
-  gap: 44px; isolation: isolate; position: relative;
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 0 !important;
+  align-items: center;
+  isolation: isolate;
+  position: relative;
+  align-self: stretch;
 }
 .st-key-deck_nav > div[class*="stElementContainer"],
 .st-key-deck_nav [class*="st-key-nav_"] {
   background: transparent !important;
+  min-width: 0;
+}
+/* Sliding cloud marker — sits below the active tab center. Each tab column
+ * is 1/4 of the nav width; the cloud is one column wide and translates by
+ * --active-index * 100% of its own width, so it rides tab centers. */
+.st-key-deck_nav::before {
+  content: '';
+  position: absolute;
+  top: calc(50% + 17px);
+  left: 0;
+  width: 25%;
+  height: 8px;
+  transform: translateX(calc(var(--active-index, 0) * 100%));
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='1 7 40 22'><path d='M8 28a7 7 0 0 1 0-14c1-6 9-9 14-4 5-2 9 2 10 5 9 0 11 13 2 13Z' fill='%23ccecff'/></svg>");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 14px 8px;
+  pointer-events: none;
+  transition: transform 250ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .st-key-deck_nav [data-testid="stPageLink-NavLink"] {
@@ -390,25 +421,9 @@ select option { background: #1a293b; color: #f7faff; }
 .st-key-deck_nav [data-testid="stPageLink-NavLink"]:hover {
   color: var(--nav-text-current, #ffffff) !important;
 }
-[class*="nav_current_"] {
-  position: relative;
-}
 [class*="nav_current_"] [data-testid="stPageLink-NavLink"] {
   color: var(--nav-text-current, #ffffff) !important;
   font-weight: 600 !important;
-}
-/* sky-tab-cloud: the small decorative cloud SVG under the active tab */
-[class*="nav_current_"]::after {
-  content: '';
-  position: absolute;
-  left: 50%; bottom: -8px;
-  width: 14px; height: 8px;
-  transform: translateX(-50%);
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='1 7 40 22'><path d='M8 28a7 7 0 0 1 0-14c1-6 9-9 14-4 5-2 9 2 10 5 9 0 11 13 2 13Z' fill='%23ccecff'/></svg>");
-  background-repeat: no-repeat;
-  background-size: contain;
-  pointer-events: none;
-  transition: transform 250ms var(--ease);
 }
 /* Page-link widgets ship a small chevron icon; hide it. */
 .st-key-deck_nav [data-testid="stPageLinkIcon"],
@@ -433,24 +448,60 @@ select option { background: #1a293b; color: #f7faff; }
 }
 .station-chip__icon { font-family: 'Inter', sans-serif; font-size: 16px; line-height: 1; }
 
-/* Circular theme toggle — Streamlit button, restyled */
+/* Circular theme toggle — same inline sun + crescent moon SVG paths from
+ * App.tsx, drawn as mask-image overlays so the icon color follows currentColor.
+ * The label text is hidden (color transparent). One ::before layer draws the
+ * sun; one ::after draws the moon; opacity + rotate are driven by
+ * --sun-opacity / --moon-opacity / --sun-rotate / --moon-rotate injected by
+ * Python per theme, so each toggle click cross-fades + rotates for 400ms. */
 .st-key-theme_toggle_slot button {
+  position: relative !important;
   width: 40px !important; height: 40px !important;
   min-height: 40px !important;
   padding: 0 !important;
   border-radius: 50% !important;
   border: 1px solid var(--chip-border, #ffffff46) !important;
   background: var(--chip-bg, #182b43a6) !important;
-  color: var(--nav-text-current, #ffffff) !important;
-  font-size: 18px !important;
-  line-height: 1 !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
+  color: transparent !important;
+  overflow: hidden;
+}
+.st-key-theme_toggle_slot button::before,
+.st-key-theme_toggle_slot button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 19px; height: 19px;
+  background-color: var(--nav-text-current, #ffffff);
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-position: center; mask-position: center;
+  -webkit-mask-size: contain; mask-size: contain;
+  transition: opacity 400ms var(--ease), transform 400ms var(--ease);
+  pointer-events: none;
+}
+.st-key-theme_toggle_slot button::before {
+  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z'/></svg>");
+  mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z'/></svg>");
+  opacity: var(--sun-opacity, 1);
+  transform: rotate(var(--sun-rotate, 0deg));
+}
+.st-key-theme_toggle_slot button::after {
+  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z'/></svg>");
+  mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z'/></svg>");
+  opacity: var(--moon-opacity, 0);
+  transform: rotate(var(--moon-rotate, -65deg));
 }
 .st-key-theme_toggle_slot button:hover { filter: brightness(1.15); }
-.st-key-theme_toggle_slot button p { margin: 0 !important; line-height: 1 !important; }
-.st-key-theme_toggle_slot [data-testid="stTooltipHoverTarget"] { display: inline-flex; }
+.st-key-theme_toggle_slot button:focus-visible { outline: 2px solid var(--nav-text-current); outline-offset: 3px; }
+.st-key-theme_toggle_slot button p,
+.st-key-theme_toggle_slot button div { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .st-key-deck_nav::before,
+  .st-key-theme_toggle_slot button::before,
+  .st-key-theme_toggle_slot button::after,
+  .st-key-masthead::before { transition: none !important; animation: none !important; }
+}
 
 @media (max-width: 780px) {
   .st-key-masthead { flex-wrap: wrap; }

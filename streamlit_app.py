@@ -57,6 +57,11 @@ _DARK_VARS = {
     "--nav-text-current": "#ffffff",
     "--chip-bg": "#182b43a6",
     "--chip-border": "#ffffff46",
+    # Theme toggle icon states (dark mode = sun visible, moon hidden)
+    "--sun-opacity": "1",
+    "--sun-rotate": "0deg",
+    "--moon-opacity": "0",
+    "--moon-rotate": "-65deg",
 }
 _LIGHT_VARS = {
     "--bg": "#94afc7",
@@ -73,6 +78,11 @@ _LIGHT_VARS = {
     "--nav-text-current": "#10243a",
     "--chip-bg": "#f5fbffe0",
     "--chip-border": "#234b7044",
+    # Theme toggle icon states (light mode = moon visible, sun hidden)
+    "--sun-opacity": "0",
+    "--sun-rotate": "-65deg",
+    "--moon-opacity": "1",
+    "--moon-rotate": "0deg",
 }
 _theme = st.session_state["atm_theme"]
 _palette = _DARK_VARS if _theme == "dark" else _LIGHT_VARS
@@ -100,6 +110,17 @@ st_pages = [
 ]
 current = st.navigation(st_pages, position="hidden")
 current_slug = current.url_path or ""
+
+# Current page index drives the sliding cloud marker under the active tab.
+_page_slugs = [slug for slug, _, _ in PAGES]
+try:
+    _active_index = _page_slugs.index(current_slug)
+except ValueError:
+    _active_index = 0
+st.markdown(
+    f"<style>.st-key-deck_nav{{--active-index:{_active_index}}}</style>",
+    unsafe_allow_html=True,
+)
 
 # 6 — Masthead built from Streamlit containers + st.page_link widgets so
 #     clicks route through Streamlit's internal navigation (no full reload,
@@ -136,10 +157,11 @@ with st.container(key="masthead", horizontal=True, vertical_alignment="center"):
         key="masthead_station", horizontal=True, vertical_alignment="center"
     ):
         st.markdown(_station_chip_html, unsafe_allow_html=True)
-        _toggle_label = "☀" if _theme == "dark" else "☾"
         with st.container(key="theme_toggle_slot"):
+            # Empty label — the sun + crescent moon SVGs are drawn as
+            # mask-image overlays via :before / :after in the stylesheet.
             if st.button(
-                _toggle_label,
+                " ",
                 key="theme_toggle",
                 help="Toggle dark / light theme",
             ):
