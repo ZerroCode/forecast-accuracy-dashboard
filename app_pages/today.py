@@ -18,6 +18,8 @@ from zoneinfo import ZoneInfo
 
 import streamlit as st
 
+from app_pages import _sky
+
 from app_pages import _atmosphere as atm
 
 DATA_ROOT = Path("data")
@@ -239,45 +241,44 @@ _today_local = _now_local.date()
 _tomorrow_local = _today_local + timedelta(days=1)
 
 
-# --- Hero controls: City + Sky pill pair (Today only) ------------------------
+# --- Sky preview popover (Today only, floating bottom-right) -----------------
+# City switcher is handled by the chip-popover in the masthead. Here we just
+# expose the Sky preview (Live / Clear / Night / Cloudy / Rain / Snow / Fog /
+# Sunrise / Sunset) as a 44px circular floating button bottom-right.
 
-_preview_options: list[tuple[str, str]] = [("live", "Live"), *atm.SCENES]
-_preview_lookup = dict(_preview_options)
-_station_options = [s.id for s in _stations]
-_station_lookup = {s.id: s.city for s in _stations}
+_SKY_ICONS = {
+    "live": "⟳",
+    "rain": "☂",
+    "snow": "❄",
+    "day": "☀",
+    "night": "☾",
+    "cloud": "☁",
+    "fog": "≋",
+    "sunrise": "◒",
+    "sunset": "◒",
+}
+_sky_preview_value = st.session_state.get("atm_sky_preview", "live")
+_sky_trigger_icon = _SKY_ICONS.get(_sky_preview_value, "☀")
+_is_live_sky = _sky_preview_value == "live"
 
-
-def _on_hero_city_change() -> None:
-    st.session_state["atm_station"] = st.session_state["hero_city_select"]
-
-
-with st.container(key="hero_controls"):
-    with st.container(key="hero_city"):
+with st.container(
+    key=f"sky_popover_slot{'' if _is_live_sky else '_preview'}"
+):
+    with st.popover(_sky_trigger_icon, use_container_width=False):
         st.markdown(
-            "<span class='hero-control__label'>City:</span>",
+            '<p class="popover-heading">Sky preview</p>',
             unsafe_allow_html=True,
         )
-        st.selectbox(
-            "City",
-            options=_station_options,
-            index=_station_options.index(_station.id),
-            format_func=lambda sid: _station_lookup[sid],
-            key="hero_city_select",
-            label_visibility="collapsed",
-            on_change=_on_hero_city_change,
-        )
-    with st.container(key="hero_sky", horizontal=True, vertical_alignment="center"):
-        st.markdown(
-            "<span class='hero-control__label'>Sky:</span>",
-            unsafe_allow_html=True,
-        )
-        st.selectbox(
-            "Sky",
-            options=[o[0] for o in _preview_options],
-            format_func=lambda v: _preview_lookup[v],
-            key="atm_sky_preview",
-            label_visibility="collapsed",
-        )
+        for scene_id, scene_label in [("live", "Live"), *_sky.SCENE_LABELS.items()]:
+            is_current_scene = scene_id == _sky_preview_value
+            if st.button(
+                f"{_SKY_ICONS.get(scene_id, '·')}  {scene_label}",
+                key=f"pick_sky_{scene_id}",
+                use_container_width=True,
+                type="primary" if is_current_scene else "secondary",
+            ):
+                st.session_state["atm_sky_preview"] = scene_id
+                st.rerun()
 
 
 # --- Hero + tomorrow card -----------------------------------------------------

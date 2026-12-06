@@ -43,42 +43,90 @@ scene = _sky.resolve_scene(weather, st.session_state.get("atm_sky_preview", "liv
 # Theme palette switcher — inject the correct :root variables so CSS variable
 # references flip between the dark and light atmosphere on rerun.
 _DARK_VARS = {
+    # Palette
     "--bg": "#0d1828",
-    "--paper": "#131f32b8",
+    "--paper": "#131f32e8",
+    "--paper-solid": "#172443",
     "--ink": "#f7faff",
+    "--card-text": "#f7faff",
     "--muted": "#c0d0e4",
+    "--card-muted": "#9db0cf",
     "--blue": "#b6ddff",
     "--line": "#ffffff38",
+    "--card-line": "#ffffff26",
     "--wash": "#31465d",
     "--orange": "#ffd3ac",
-    "--glass-hover": "#26384cce",
-    "--chart-fill": "#f7fbff",
-    "--nav-text": "#ffffffa6",
+    "--glass-hover": "#26384cf0",
+    "--chart-fill": "#9ec9f1",
+    # Scrim darkens the sky so light text contrasts
+    "--sky-scrim": "linear-gradient(96deg, #07101c9c, transparent 80%)",
+    # Masthead dark gradient fading-in on scroll
+    "--masthead-fade": "linear-gradient(#081329eb, #081329bf 52%, #08132900)",
+    # Nav
+    "--nav-text": "#ffffffb0",
     "--nav-text-current": "#ffffff",
-    "--chip-bg": "#182b43a6",
-    "--chip-border": "#ffffff46",
-    # Theme toggle icon states (dark mode = sun visible, moon hidden)
+    "--nav-cloud": "#d7eaff",
+    "--nav-glow": "#eaf5ff",
+    # Chip + toggle + popover-trigger buttons
+    "--chip-bg": "#182b43cc",
+    "--chip-border": "#ffffff52",
+    "--chip-text": "#ffffff",
+    # Popover panel + its buttons
+    "--popover-bg": "#0f1d32f5",
+    "--popover-text": "#f7faff",
+    "--popover-border": "#ffffff40",
+    "--button-bg": "#1b2b47",
+    "--button-bg-hover": "#263c5f",
+    "--button-border": "#ffffff2e",
+    "--button-text": "#f7faff",
+    "--button-primary-bg": "#4a85c8",
+    "--button-primary-text": "#ffffff",
+    # Theme toggle icon state (dark mode = sun visible, moon hidden)
     "--sun-opacity": "1",
     "--sun-rotate": "0deg",
     "--moon-opacity": "0",
     "--moon-rotate": "-65deg",
 }
 _LIGHT_VARS = {
-    "--bg": "#94afc7",
-    "--paper": "#f5fbffe0",
-    "--ink": "#10243a",
-    "--muted": "#324c65",
-    "--blue": "#244d79",
-    "--line": "#234b7044",
-    "--wash": "#d7e8f4",
-    "--orange": "#843f36",
-    "--glass-hover": "#f8fcfff2",
-    "--chart-fill": "#315f84",
-    "--nav-text": "#263e56",
-    "--nav-text-current": "#10243a",
-    "--chip-bg": "#f5fbffe0",
-    "--chip-border": "#234b7044",
-    # Theme toggle icon states (light mode = moon visible, sun hidden)
+    # Palette — daytime sky, dark navy text
+    "--bg": "#b8d4ec",
+    "--paper": "#ffffffe6",
+    "--paper-solid": "#ffffff",
+    "--ink": "#0f2340",
+    "--card-text": "#0f2340",
+    "--muted": "#48607a",
+    "--card-muted": "#48607a",
+    "--blue": "#2a548a",
+    "--line": "#0f234033",
+    "--card-line": "#0f234022",
+    "--wash": "#dae7f3",
+    "--orange": "#a84e2d",
+    "--glass-hover": "#ffffffee",
+    "--chart-fill": "#2a548a",
+    # Scrim brightens the sky so dark text contrasts, even over a night scene
+    "--sky-scrim": "linear-gradient(94deg, #f0f7ffee, #f0f7ffbb 60%, #f0f7ff55)",
+    # Masthead light gradient
+    "--masthead-fade": "linear-gradient(#f0f6ffe6, #f0f6ffb0 52%, #f0f6ff00)",
+    # Nav — dark text on light overlay
+    "--nav-text": "#0f2340a0",
+    "--nav-text-current": "#0f2340",
+    "--nav-cloud": "#4a85c8",
+    "--nav-glow": "#2a548a",
+    # Chip + toggle
+    "--chip-bg": "#ffffffd9",
+    "--chip-border": "#0f234040",
+    "--chip-text": "#0f2340",
+    # Popover panel + buttons
+    "--popover-bg": "#ffffffee",
+    "--popover-text": "#0f2340",
+    "--popover-border": "#0f234022",
+    "--button-bg": "#eef3f9",
+    "--button-bg-hover": "#dce8f3",
+    "--button-border": "#0f234022",
+    "--button-text": "#0f2340",
+    "--button-primary-bg": "#2a548a",
+    "--button-primary-text": "#ffffff",
+    # Theme toggle icon state (light mode = moon visible, sun hidden)
     "--sun-opacity": "0",
     "--sun-rotate": "-65deg",
     "--moon-opacity": "1",
@@ -153,13 +201,28 @@ with st.container(key="masthead", horizontal=True, vertical_alignment="center"):
             key = f"nav_current_{page_slug}" if is_current else f"nav_regular_{page_slug}"
             with st.container(key=key):
                 st.page_link(page)
-    with st.container(
-        key="masthead_station", horizontal=True, vertical_alignment="center"
-    ):
-        st.markdown(_station_chip_html, unsafe_allow_html=True)
+    with st.container(key="masthead_station"):
+        # City is a popover whose trigger IS the station chip. No selectbox.
+        _chip_label = (
+            f"{_condition_icon}  {active_station.nws_code} · {_chip_temp}"
+        )
+        with st.container(key="station_chip_popover_slot"):
+            with st.popover(_chip_label, use_container_width=False):
+                st.markdown(
+                    '<p class="popover-heading">Pick a city</p>',
+                    unsafe_allow_html=True,
+                )
+                for station in stations:
+                    is_current_station = station.id == active_station.id
+                    if st.button(
+                        f"{station.city} — {station.nws_code}",
+                        key=f"pick_city_{station.id}",
+                        use_container_width=True,
+                        type="primary" if is_current_station else "secondary",
+                    ):
+                        st.session_state["atm_station"] = station.id
+                        st.rerun()
         with st.container(key="theme_toggle_slot"):
-            # Empty label — the sun + crescent moon SVGs are drawn as
-            # mask-image overlays via :before / :after in the stylesheet.
             if st.button(
                 " ",
                 key="theme_toggle",

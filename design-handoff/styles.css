@@ -136,22 +136,10 @@ button,select { cursor: pointer; }
 .masthead-inner { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); gap: 8px; min-height: 72px; align-items: center; padding: 0; }
 .wordmark { justify-self: start; font: 600 23px/1 var(--font-sans); min-height: 44px; white-space: nowrap; letter-spacing: -.055em; background: transparent; border: 0; color: inherit; padding: 0; text-decoration: none; }
 .deck-nav { display: flex; align-items: center; gap: 44px; isolation: isolate; position: relative; align-self: stretch; }
-.deck-nav a, .deck-nav button { min-height: 44px; padding: 0; white-space: nowrap; color: #ffffffa6; font-weight: 400; font-size: 16px; transition: color 180ms var(--ease); background: transparent; border: 0; text-decoration: none; }
-.deck-nav a span, .deck-nav button span { display: inline-block; transition: transform 180ms var(--ease); }
-.deck-nav a:hover, .deck-nav button:hover { color: white; }
-.deck-nav a:focus-visible, .deck-nav button:focus-visible { outline-color: #fff; outline-offset: -3px; }
-.deck-nav a[aria-current], .deck-nav button[aria-current] { color: white; font-weight: 600; }
-.sky-tab-cloud { position: absolute; pointer-events: none; top: calc(50% + 17px); left: 0; width: var(--active-width,0px); transform: translateX(var(--active-x,0px)); transition: transform 250ms var(--ease),width 250ms var(--ease); }
-.sky-tab-cloud svg { display: block; width: 14px; height: 8px; margin-inline: auto; color: #ccecff; }
-
-.station-controls { justify-self: end; display: flex; align-items: center; gap: 12px; }
-.station-chip, .theme-button { height: 40px; border: 1px solid #ffffff46; background: #182b43a6; }
-.station-chip { display: flex; gap: .4em; align-items: center; white-space: nowrap; padding: 0 10px; border-radius: 6px; font: 14px/1 var(--font-mono); color: white; }
-.theme-button { position: relative; width: 40px; border-radius: 50%; color: white; }
-.theme-button::before { content: ''; position: absolute; inset: -3px; }
-.theme-icon { position: absolute; inset: 0; display: grid; place-items: center; transition: transform 400ms var(--ease), opacity 400ms var(--ease); }
-.theme-icon.sun { opacity: 1; transform: rotate(0); }
-.theme-icon.moon { opacity: 0; transform: rotate(-65deg); }
+/* (Old plain-HTML .deck-nav / .station-chip / .theme-button rules removed —
+ * we no longer render an HTML masthead. The actual masthead is built from
+ * st.container + st.page_link + st.popover wrappers; those are styled via
+ * .st-key-* selectors further down.) */
 
 /* ---- Enter animation + small chips ------------------------------------ */
 .enter { animation: enter 600ms var(--ease) var(--delay,0ms) backwards; }
@@ -159,8 +147,25 @@ button,select { cursor: pointer; }
 .closest { margin-left: 6px; background: var(--wash); color: var(--ink); }
 
 /* ---- Cards + buttons -------------------------------------------------- */
-.deck-card { position: relative; isolation: isolate; border: 1px solid var(--line); border-radius: 24px; background: var(--paper); backdrop-filter: blur(21px) saturate(125%); transition: transform 220ms var(--ease), background-color 220ms var(--ease), border-color 220ms var(--ease); padding: 22px 24px; }
-.deck-card:hover { background: var(--glass-hover); border-color: color-mix(in srgb, var(--line) 50%, #ffffff30); transform: translateY(-2px); }
+.deck-card {
+  position: relative; isolation: isolate;
+  border: 1px solid var(--card-line, var(--line));
+  border-radius: 24px;
+  background: var(--paper);
+  color: var(--card-text, var(--ink));
+  backdrop-filter: blur(21px) saturate(125%);
+  transition: transform 220ms var(--ease), background-color 220ms var(--ease), border-color 220ms var(--ease);
+  padding: 22px 24px;
+}
+.deck-card:hover { background: var(--glass-hover); border-color: var(--line); transform: translateY(-2px); }
+/* All text inside a card inherits card-text so light/dark cards contrast */
+.deck-card h1, .deck-card h2, .deck-card h3, .deck-card h4,
+.deck-card p, .deck-card dt, .deck-card dd, .deck-card li,
+.deck-card figcaption, .deck-card span,
+.deck-card .bar-value { color: var(--card-text, var(--ink)) !important; }
+.deck-card .muted, .deck-card small, .deck-card figcaption {
+  color: var(--card-muted, var(--muted)) !important;
+}
 .report-glass { padding: 22px 24px; }
 
 .deck-button { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; border-radius: 999px; border: 1px solid var(--ink); background: var(--ink); color: var(--bg); padding-inline: 14px; font: 600 14px/1 var(--font-sans); text-transform: uppercase; text-decoration: none; }
@@ -175,85 +180,10 @@ button,select { cursor: pointer; }
 .digit-strip > span { display: block; height: 1em; }
 
 /* ---- Hero / Today ----------------------------------------------------- */
-/* Pill pair at the top-right of the hero: [City: ▾] [Sky: ▾]. Explicit flex
- * on the parent + flex: 0 0 auto on every wrapper so the pills stay compact
- * (shrink to content) and never stretch to fill the hero. */
-.st-key-hero_controls {
-  display: flex !important;
-  flex-direction: row !important;
-  flex-wrap: nowrap !important;
-  justify-content: flex-end !important;
-  align-items: center !important;
-  gap: 10px !important;
-  margin: 4px 0 12px 0 !important;
-  width: 100% !important;
-}
-.st-key-hero_controls > * {
-  flex: 0 0 auto !important;
-  width: auto !important;
-  max-width: none !important;
-}
-.st-key-hero_city,
-.st-key-hero_sky {
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 6px !important;
-  padding: 0 10px 0 14px !important;
-  height: 36px !important;
-  min-height: 36px !important;
-  border: 1px solid var(--line) !important;
-  border-radius: 999px !important;
-  background: var(--paper) !important;
-  color: var(--ink) !important;
-  flex: 0 0 auto !important;
-  width: auto !important;
-  max-width: none !important;
-}
-.hero-control__label {
-  color: var(--muted);
-  font: 500 14px/1 'Inter', sans-serif;
-  white-space: nowrap;
-  padding-right: 2px;
-}
-/* Strip Streamlit selectbox chrome inside the pills */
-.st-key-hero_city [data-testid="stSelectbox"],
-.st-key-hero_sky  [data-testid="stSelectbox"] {
-  width: auto !important; min-width: 0 !important;
-  margin: 0 !important; padding: 0 !important;
-}
-.st-key-hero_city [data-baseweb="select"] > div,
-.st-key-hero_sky  [data-baseweb="select"] > div {
-  background: transparent !important;
-  border: 0 !important;
-  outline: 0 !important;
-  box-shadow: none !important;
-  min-height: 32px !important;
-  padding-inline: 2px 4px !important;
-  color: var(--ink) !important;
-  font: 600 14px/1 'Inter', sans-serif !important;
-}
-.st-key-hero_city [data-baseweb="select"] > div:focus,
-.st-key-hero_sky  [data-baseweb="select"] > div:focus,
-.st-key-hero_city [data-baseweb="select"] > div:hover,
-.st-key-hero_sky  [data-baseweb="select"] > div:hover {
-  background: transparent !important;
-  border: 0 !important;
-  outline: 0 !important;
-  box-shadow: none !important;
-}
-/* Strip any inner separator / border on the base-ui select value box */
-.st-key-hero_city [data-baseweb="select"] [class*="Separator"],
-.st-key-hero_sky  [data-baseweb="select"] [class*="Separator"] { display: none !important; }
-.st-key-hero_city [data-baseweb="select"] > div > div,
-.st-key-hero_sky  [data-baseweb="select"] > div > div {
-  border: 0 !important; background: transparent !important;
-}
-.st-key-hero_city [data-baseweb="select"] input,
-.st-key-hero_sky  [data-baseweb="select"] input { color: var(--ink) !important; }
-.st-key-hero_city [data-testid="stSelectbox"] label,
-.st-key-hero_sky  [data-testid="stSelectbox"] label { display: none !important; }
-
-.hero-tools { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-bottom: 7px; }
+/* (Old City / Sky selectbox pill rules removed — those UIs are now
+ * popovers: the City selector is the station-chip popover in the masthead
+ * and the Sky selector is the floating 44px round popover bottom-right
+ * on the Today page.) */
 .hero-control { display: flex; align-items: center; gap: 5px; padding-inline: 10px 5px; min-height: 44px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); font-size: 14px; white-space: nowrap; color: var(--ink); }
 .hero-control span { color: var(--muted); }
 .hero-control select { min-width: 0; min-height: 44px; max-width: 100%; padding-inline: 2px 3px; color: var(--ink); font-weight: 600; background: transparent; border: 0; appearance: none; }
@@ -294,9 +224,9 @@ select option { background: #1a293b; color: #f7faff; }
 .marker-label small { font: 600 12px/1.15 var(--font-mono); text-transform: uppercase; }
 .thermo-target::after { content: ''; width: 13px; height: 13px; border: 2px solid; border-radius: 50% 50% 50% 0; rotate: -45deg; position: absolute; bottom: -5px; }
 .nws .thermo-target { padding-left: 10px; padding-bottom: 32px; text-align: left; }
-.nws .thermo-target::after { left: -6px; background: #a3d7ff; border-color: #315e86; }
+.nws .thermo-target::after { left: -6px; background: var(--blue); border-color: var(--ink); }
 .model .thermo-target { right: 0; padding-right: 10px; padding-bottom: 32px; text-align: right; }
-.model .thermo-target::after { right: -6px; background: #fff; border-color: #597a96; }
+.model .thermo-target::after { right: -6px; background: var(--card-text, var(--ink)); border-color: var(--muted); }
 .market .thermo-target { top: 37px; bottom: auto; translate: -26% 0; }
 .market .thermo-target::after { display: none; }
 .thermo-markers { position: absolute; inset: 0; pointer-events: none; }
@@ -512,7 +442,7 @@ select option { background: #1a293b; color: #f7faff; }
 .fl-sky--sunrise .live-sky { --sky-top: #4a5e90; --sky-mid: #a57ea3; --sky-bottom: #ffba8f; --mist: #ffdac8; }
 .fl-sky--sunset .live-sky  { --sky-top: #303860; --sky-mid: #895b87; --sky-bottom: #ee9a76; --mist: #ffc7b0; }
 
-.fl-sky .sky-scrim { position: absolute; inset: 0; background: linear-gradient(96deg, #07101c9c, transparent 80%); pointer-events: none; }
+.fl-sky .sky-scrim { position: absolute; inset: 0; background: var(--sky-scrim); pointer-events: none; }
 .sky-horizon { position: absolute; inset: 0; opacity: .5; }
 .phase-morning .sky-horizon { background: linear-gradient(transparent 60%, #ffd5a957); }
 .phase-evening .sky-horizon { background: linear-gradient(transparent 48%, #f0a0a958); }
@@ -665,7 +595,7 @@ select option { background: #1a293b; color: #f7faff; }
 .st-key-masthead::before {
   content: ''; position: absolute; z-index: -1; inset: 0 -40px -18px;
   pointer-events: none;
-  background: linear-gradient(#081329eb, #081329bf 52%, #08132900);
+  background: var(--masthead-fade);
   opacity: 0;
   animation: masthead-fade linear both;
   animation-timeline: scroll(root);
@@ -809,29 +739,167 @@ select option { background: #1a293b; color: #f7faff; }
   display: flex; justify-content: flex-end; align-items: center; gap: 12px;
 }
 
-/* Station chip: pill + condition glyph + mono KNYC · 64°F. */
-.station-chip,
-.station-chip * {
-  font-family: 'JetBrains Mono', monospace !important;
-  font-size: 15px !important;
-  font-weight: 500 !important;
-  line-height: 1 !important;
-  color: var(--nav-text-current, #ffffff) !important;
+/* --------------------------------------------------------------------- */
+/* Station-chip popover trigger (replaces old st.markdown chip)           */
+/* --------------------------------------------------------------------- */
+.st-key-station_chip_popover_slot { display: inline-flex; align-items: center; }
+.st-key-station_chip_popover_slot [data-testid="stPopover"] {
+  width: auto !important;
 }
-.station-chip {
-  display: inline-flex !important; align-items: center; gap: .6em;
-  height: 40px; padding: 0 14px;
-  border: 1px solid var(--chip-border, #ffffff46);
-  background: var(--chip-bg, #182b43a6);
-  border-radius: 999px;
-  white-space: nowrap;
+.st-key-station_chip_popover_slot [data-testid="stPopover"] > div,
+.st-key-station_chip_popover_slot [data-testid="stPopoverButton"] button,
+.st-key-station_chip_popover_slot [data-testid="stBaseButton-secondary"],
+.st-key-station_chip_popover_slot [data-testid="stBaseButton-primary"] {
+  background: var(--chip-bg) !important;
+  border: 1px solid var(--chip-border) !important;
+  color: var(--chip-text) !important;
+  border-radius: 999px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 14px !important;
+  font: 500 15px/1 'JetBrains Mono', monospace !important;
+  white-space: nowrap !important;
+  box-shadow: none !important;
+  outline: none !important;
+  margin: 0 !important;
+  transition: background 180ms var(--ease), border-color 180ms var(--ease);
+}
+.st-key-station_chip_popover_slot button:hover {
+  background: var(--glass-hover) !important;
+  border-color: var(--chip-border) !important;
+}
+.st-key-station_chip_popover_slot button p,
+.st-key-station_chip_popover_slot button span,
+.st-key-station_chip_popover_slot button div {
+  font: inherit !important;
+  color: var(--chip-text) !important;
   margin: 0 !important;
 }
-.station-chip__icon {
-  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', 'Inter', sans-serif !important;
-  font-size: 18px !important;
-  line-height: 1 !important;
-  display: inline-block;
+/* The popover's little caret icon (chevron) – hide it; the trigger looks
+ * like a chip, not a dropdown. */
+.st-key-station_chip_popover_slot [data-testid="stPopoverChevron"] { display: none !important; }
+
+/* --------------------------------------------------------------------- */
+/* Shared popover panel (both City and Sky)                              */
+/* --------------------------------------------------------------------- */
+[data-baseweb="popover"] { z-index: 200 !important; }
+[data-baseweb="popover"] > div,
+[data-testid="stPopoverBody"] {
+  background: var(--popover-bg) !important;
+  color: var(--popover-text) !important;
+  border: 1px solid var(--popover-border) !important;
+  border-radius: 16px !important;
+  padding: 14px !important;
+  backdrop-filter: blur(24px) saturate(140%);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, .35) !important;
+  font-family: 'Inter', sans-serif !important;
+}
+.popover-heading {
+  margin: 0 0 10px 0 !important;
+  font: 500 12px/1.4 'JetBrains Mono', monospace !important;
+  text-transform: uppercase !important;
+  letter-spacing: .08em !important;
+  color: var(--popover-text) !important;
+  opacity: .72;
+}
+/* Buttons inside the popover (station picker + sky picker). They render as
+ * stButton widgets with their own default chrome — strip it. */
+[data-baseweb="popover"] [data-testid="stButton"] button,
+[data-baseweb="popover"] [data-testid="stBaseButton-secondary"],
+[data-baseweb="popover"] button[kind="secondary"] {
+  background: var(--button-bg) !important;
+  color: var(--button-text) !important;
+  border: 1px solid var(--button-border) !important;
+  border-radius: 10px !important;
+  font: 500 14px/1.3 'Inter', sans-serif !important;
+  padding: 10px 12px !important;
+  min-height: 40px !important;
+  width: 100% !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+  box-shadow: none !important;
+  transition: background 150ms var(--ease);
+  margin-bottom: 4px !important;
+}
+[data-baseweb="popover"] [data-testid="stButton"] button:hover,
+[data-baseweb="popover"] button[kind="secondary"]:hover {
+  background: var(--button-bg-hover) !important;
+}
+[data-baseweb="popover"] [data-testid="stBaseButton-primary"],
+[data-baseweb="popover"] button[kind="primary"] {
+  background: var(--button-primary-bg) !important;
+  color: var(--button-primary-text) !important;
+  border: 1px solid var(--button-primary-bg) !important;
+  border-radius: 10px !important;
+  font: 600 14px/1.3 'Inter', sans-serif !important;
+  padding: 10px 12px !important;
+  min-height: 40px !important;
+  width: 100% !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+  box-shadow: none !important;
+  margin-bottom: 4px !important;
+}
+[data-baseweb="popover"] button p { margin: 0 !important; color: inherit !important; }
+
+/* --------------------------------------------------------------------- */
+/* Floating sky popover (Today page only, bottom-right)                  */
+/* --------------------------------------------------------------------- */
+.st-key-sky_popover_slot,
+.st-key-sky_popover_slot_preview {
+  position: fixed !important;
+  bottom: 24px !important;
+  right: 24px !important;
+  z-index: 60 !important;
+  width: 44px !important;
+  height: 44px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.st-key-sky_popover_slot [data-testid="stPopover"],
+.st-key-sky_popover_slot_preview [data-testid="stPopover"] {
+  width: 44px !important;
+  min-width: 44px !important;
+}
+.st-key-sky_popover_slot button,
+.st-key-sky_popover_slot_preview button {
+  width: 44px !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  background: var(--chip-bg) !important;
+  border: 1px solid var(--chip-border) !important;
+  color: var(--chip-text) !important;
+  font-size: 20px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .28) !important;
+  position: relative;
+  overflow: visible !important;
+}
+.st-key-sky_popover_slot button:hover,
+.st-key-sky_popover_slot_preview button:hover {
+  background: var(--glass-hover) !important;
+}
+.st-key-sky_popover_slot [data-testid="stPopoverChevron"],
+.st-key-sky_popover_slot_preview [data-testid="stPopoverChevron"] { display: none !important; }
+.st-key-sky_popover_slot button p,
+.st-key-sky_popover_slot_preview button p {
+  margin: 0 !important; color: inherit !important;
+  font: inherit !important;
+}
+/* Tiny indicator dot when sky preview is NOT Live */
+.st-key-sky_popover_slot_preview button::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--blue);
+  box-shadow: 0 0 0 2px var(--chip-bg);
 }
 /* Streamlit wraps st.markdown output in a <p> — zero its margins so the
  * chip doesn't float oddly inside the masthead station slot. */
@@ -897,24 +965,30 @@ select option { background: #1a293b; color: #f7faff; }
   .st-key-deck_nav { order: 3; width: 100%; justify-content: center; }
 }
 
-/* ---- Streamlit widget surface alignment ------------------------------- */
+/* ---- Streamlit widget surface alignment (theme-aware) ----------------- */
+/* Any lingering selectbox (e.g. the model picker on Model vs Market) uses
+ * theme variables so it reads correctly in light + dark. */
 [data-baseweb="select"] > div,
 [data-baseweb="select"] > div:hover,
 [data-baseweb="select"] > div:focus {
-  background: #182b43a6 !important;
+  background: var(--paper) !important;
   color: var(--ink) !important;
   border: 1px solid var(--line) !important;
-  border-radius: 999px !important;
-  min-height: 44px !important;
+  border-radius: 10px !important;
+  min-height: 42px !important;
   font-family: var(--font-sans) !important;
 }
-[data-baseweb="select"] [role="listbox"],
-[data-baseweb="popover"] { background: #1a293b !important; color: var(--ink) !important; }
+[data-baseweb="select"] [role="listbox"] {
+  background: var(--popover-bg) !important;
+  color: var(--popover-text) !important;
+  border: 1px solid var(--popover-border) !important;
+}
 [data-baseweb="select"] input { color: var(--ink) !important; }
+/* Native <option> inside the base-ui select dropdown */
+select option { background: var(--paper-solid) !important; color: var(--ink) !important; }
 [data-testid="stSelectbox"] label,
 [data-testid="stToggle"] label,
 [data-testid="stRadio"] label { color: var(--muted) !important; }
-
 [data-testid="stToggle"] > div { gap: 10px; }
 
 /* ---- Media queries ---------------------------------------------------- */
