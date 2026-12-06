@@ -145,13 +145,24 @@ _LIGHT_VARS = {
     "--moon-rotate": "0deg",
 }
 _theme = st.session_state["atm_theme"]
-_palette = _DARK_VARS if _theme == "dark" else _LIGHT_VARS
-_scheme = "dark" if _theme == "dark" else "light"
-st.markdown(
-    "<style>:root{color-scheme:" + _scheme + ";"
-    + ";".join(f"{k}:{v}" for k, v in _palette.items())
-    + "}</style>",
-    unsafe_allow_html=True,
+
+# Set data-theme on <html> so CSS attribute selectors (including rules scoped
+# to React-portaled elements like popovers and tooltips) match reliably.
+# Using a zero-height components iframe is the only way to run JS from a
+# Streamlit script; its window.parent reaches the main page's documentElement.
+import streamlit.components.v1 as _components  # noqa: E402
+
+_components.html(
+    f"""
+<script>
+(function(){{
+  try {{
+    window.parent.document.documentElement.setAttribute('data-theme', '{_theme}');
+  }} catch (e) {{}}
+}})();
+</script>
+""",
+    height=0,
 )
 
 # 4 — Fixed sky stage behind every page.
