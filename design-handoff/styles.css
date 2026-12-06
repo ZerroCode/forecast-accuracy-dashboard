@@ -524,6 +524,8 @@ select option { background: #1a293b; color: #f7faff; }
  * stMainBlockContainer / stLayoutWrapper emotion classes are applying —
  * fixed takes the masthead out of normal flow entirely. The block-
  * container below gets a matching padding-top to account for it. */
+/* Fixed masthead so it hugs viewport-top no matter what Streamlit padding
+ * is above it. padding-block keeps it off pixel 0 for breathing room. */
 .st-key-masthead {
   position: fixed !important;
   top: 0 !important;
@@ -534,18 +536,54 @@ select option { background: #1a293b; color: #f7faff; }
   display: grid !important;
   grid-template-columns: auto 1fr auto !important;
   align-items: center !important;
-  gap: 32px !important;
+  gap: clamp(16px, 3vw, 40px) !important;
   width: 100vw !important;
   max-width: none !important;
   margin: 0 !important;
-  padding-inline: clamp(24px, 4vw, 48px) !important;
-  min-height: 56px !important;
-  padding-block: 8px 12px !important;
+  padding-inline: clamp(20px, 4vw, 56px) !important;
+  padding-block: 18px 16px !important;
+  min-height: 60px !important;
   flex-wrap: nowrap !important;
 }
-/* Give the page content the masthead's height back so it isn't hidden
- * under the fixed header. */
-.block-container { padding-top: 76px !important; }
+/* Content below the fixed masthead gets padding equal to its total height. */
+.block-container { padding-top: 96px !important; }
+
+/* ---- Masthead responsive breakpoints ---------------------------------- */
+@media (max-width: 960px) {
+  .st-key-masthead {
+    padding-inline: clamp(16px, 3vw, 28px) !important;
+    gap: 16px !important;
+  }
+  .st-key-masthead_wordmark,
+  .st-key-masthead_wordmark * { font-size: 20px !important; }
+  .st-key-deck_nav [data-testid="stPageLink-NavLink"],
+  .st-key-deck_nav [data-testid="stPageLink-NavLink"] * { font-size: 14px !important; }
+  .station-chip, .station-chip * { font-size: 13px !important; }
+}
+@media (max-width: 720px) {
+  .st-key-masthead {
+    grid-template-columns: auto 1fr !important;
+    grid-template-rows: auto auto !important;
+    gap: 8px 12px !important;
+    padding-block: 14px 12px !important;
+  }
+  .st-key-masthead_wordmark { grid-column: 1; grid-row: 1; }
+  .st-key-masthead_station  { grid-column: 2; grid-row: 1; }
+  .st-key-deck_nav          { grid-column: 1 / -1; grid-row: 2; width: 100% !important; }
+  .block-container { padding-top: 120px !important; }
+}
+@media (max-width: 480px) {
+  .st-key-masthead_wordmark,
+  .st-key-masthead_wordmark * { font-size: 17px !important; letter-spacing: -.03em !important; }
+  .station-chip { padding: 0 10px !important; height: 34px !important; }
+  .station-chip, .station-chip * { font-size: 12px !important; }
+  .station-chip__icon { font-size: 15px !important; }
+  .st-key-theme_toggle_slot,
+  .st-key-theme_toggle_slot button { width: 34px !important; height: 34px !important; min-height: 34px !important; }
+  .st-key-deck_nav [data-testid="stPageLink-NavLink"],
+  .st-key-deck_nav [data-testid="stPageLink-NavLink"] * { font-size: 13px !important; }
+  .block-container { padding-top: 110px !important; }
+}
 .st-key-masthead_wordmark { justify-self: start !important; }
 
 /* Right slot: chip + circular theme toggle. Must stay on ONE row — Streamlit's
