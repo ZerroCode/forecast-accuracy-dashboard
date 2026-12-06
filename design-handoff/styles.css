@@ -282,10 +282,54 @@ button,select { cursor: pointer; }
 }
 .report-glass { padding: 22px 24px; }
 
-.deck-button { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; border-radius: 999px; border: 1px solid var(--ink); background: var(--ink); color: var(--bg); padding-inline: 14px; font: 600 14px/1 var(--font-sans); text-transform: uppercase; text-decoration: none; }
-.deck-button span { display: inline-block; transition: transform 180ms var(--ease); }
-.deck-button:is(:hover,:focus-visible) span { transform: translateX(4px); }
-.deck-button:focus-visible { outline-color: var(--ink); }
+/* Pill-shape CTA button with a label on the left and an animated arrow on
+ * the right. Equal 24px padding both sides, label + arrow justify-space-
+ * between so they sit exactly on the inner edges of the pill. */
+.deck-button {
+  position: relative; isolation: isolate;
+  display: inline-flex; align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 0 24px;
+  min-height: 52px;
+  border-radius: 999px;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+  font: 700 13px/1 var(--font-sans);
+  text-transform: uppercase;
+  text-decoration: none;
+  letter-spacing: .06em;
+  transition: transform 180ms var(--ease),
+              background 180ms var(--ease),
+              box-shadow 220ms var(--ease);
+}
+.deck-button__label { display: inline-block; white-space: nowrap; }
+.deck-button__arrow {
+  display: inline-flex;
+  align-items: center; justify-content: center;
+  width: 22px; height: 22px;
+  color: inherit;
+  transition: transform 220ms var(--ease);
+}
+.deck-button__arrow svg { width: 22px; height: 22px; display: block; }
+.deck-button:hover,
+.deck-button:focus-visible {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px -14px color-mix(in srgb, var(--ink) 55%, transparent);
+}
+.deck-button:hover .deck-button__arrow,
+.deck-button:focus-visible .deck-button__arrow {
+  transform: translateX(6px);
+}
+.deck-button:active { transform: translateY(0); }
+.deck-button:active .deck-button__arrow { transform: translateX(10px); }
+.deck-button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .deck-button, .deck-button__arrow { transition: none !important; }
+  .deck-button:hover, .deck-button:focus-visible { transform: none !important; }
+  .deck-button:hover .deck-button__arrow { transform: none !important; }
+}
 
 /* ---- Readout (rolling digits) ----------------------------------------- */
 .readout { display: inline-flex; align-items: baseline; white-space: nowrap; font-variant-numeric: tabular-nums; line-height: 1; }

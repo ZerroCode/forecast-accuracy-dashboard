@@ -449,7 +449,15 @@ st.html(
     <h2 style="font-size:28px">This is Kalshi. Can a model beat it?</h2>
     <p style="margin-top:8px;font-size:14px;color:var(--muted)">Historical evaluation compares our model against NWS and the Kalshi market on the same dates.</p>
   </div>
-  <a class="deck-button" href="/model_vs_market" target="_self">See the results <span aria-hidden="true">→</span></a>
+  <a class="deck-button deck-button--cta" href="/model_vs_market" target="_self">
+    <span class="deck-button__label">See the results</span>
+    <span class="deck-button__arrow" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12h14"/>
+        <path d="M13 6l6 6-6 6"/>
+      </svg>
+    </span>
+  </a>
 </section>
 """
 )
