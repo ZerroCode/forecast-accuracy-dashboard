@@ -775,9 +775,20 @@ select option { background: #1a293b; color: #f7faff; }
   color: var(--chip-text) !important;
   margin: 0 !important;
 }
-/* The popover's little caret icon (chevron) – hide it; the trigger looks
- * like a chip, not a dropdown. */
-.st-key-station_chip_popover_slot [data-testid="stPopoverChevron"] { display: none !important; }
+/* Streamlit renders a Material Symbols "expand_more" icon inside the
+ * popover button. In some builds the icon font loads slowly so the
+ * ligature text leaks through as the literal string "expand_more". Hide
+ * every variant of that chrome so the chip is clean. */
+.st-key-station_chip_popover_slot button [data-testid="stPopoverChevron"],
+.st-key-station_chip_popover_slot button [data-testid*="Icon"],
+.st-key-station_chip_popover_slot button [data-testid*="icon"],
+.st-key-station_chip_popover_slot button [class*="material-symbols"],
+.st-key-station_chip_popover_slot button [class*="iconColor"],
+.st-key-station_chip_popover_slot button span[class*="Icon"],
+.st-key-station_chip_popover_slot button svg { display: none !important; }
+/* The label text itself lives inside a <p> or <div> that we want to keep. */
+.st-key-station_chip_popover_slot button > div > p,
+.st-key-station_chip_popover_slot button > div > div { display: inline-flex !important; }
 
 /* --------------------------------------------------------------------- */
 /* Shared popover panel (both City and Sky)                              */
@@ -883,8 +894,20 @@ select option { background: #1a293b; color: #f7faff; }
 .st-key-sky_popover_slot_preview button:hover {
   background: var(--glass-hover) !important;
 }
-.st-key-sky_popover_slot [data-testid="stPopoverChevron"],
-.st-key-sky_popover_slot_preview [data-testid="stPopoverChevron"] { display: none !important; }
+.st-key-sky_popover_slot button [data-testid="stPopoverChevron"],
+.st-key-sky_popover_slot_preview button [data-testid="stPopoverChevron"],
+.st-key-sky_popover_slot button [data-testid*="Icon"],
+.st-key-sky_popover_slot_preview button [data-testid*="Icon"],
+.st-key-sky_popover_slot button [data-testid*="icon"],
+.st-key-sky_popover_slot_preview button [data-testid*="icon"],
+.st-key-sky_popover_slot button [class*="material-symbols"],
+.st-key-sky_popover_slot_preview button [class*="material-symbols"],
+.st-key-sky_popover_slot button [class*="iconColor"],
+.st-key-sky_popover_slot_preview button [class*="iconColor"],
+.st-key-sky_popover_slot button span[class*="Icon"],
+.st-key-sky_popover_slot_preview button span[class*="Icon"],
+.st-key-sky_popover_slot button svg,
+.st-key-sky_popover_slot_preview button svg { display: none !important; }
 .st-key-sky_popover_slot button p,
 .st-key-sky_popover_slot_preview button p {
   margin: 0 !important; color: inherit !important;
