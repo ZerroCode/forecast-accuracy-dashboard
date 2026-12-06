@@ -337,12 +337,23 @@ select option { background: #1a293b; color: #f7faff; }
 .rain-ripples i { position: absolute; width: 54px; height: 11px; border-radius: 50%; border: 1px solid #b7dfff7d; opacity: 0; animation: ripple 5.6s var(--ease) infinite; }
 
 /* ---- Masthead built from st.container + st.page_link widgets ---------- */
+/* Force grid 1fr auto 1fr so wordmark / nav / station land exactly where they
+ * should regardless of Streamlit's own horizontal-flex defaults. */
 .st-key-masthead {
-  position: sticky; top: 0; z-index: 20; isolation: isolate;
-  width: min(calc(100% - 40px), 1200px); margin-inline: auto;
-  min-height: 72px; gap: 12px;
-  justify-content: space-between; align-items: center;
+  position: sticky !important; top: 0 !important; z-index: 20 !important;
+  isolation: isolate !important;
+  display: grid !important;
+  grid-template-columns: 1fr auto 1fr !important;
+  align-items: center !important;
+  gap: 16px !important;
+  width: min(calc(100% - 40px), 1200px) !important;
+  margin-inline: auto !important;
+  min-height: 72px !important;
+  padding-block: 10px !important;
+  flex-wrap: nowrap !important;
 }
+.st-key-masthead_wordmark { justify-self: start !important; }
+.st-key-masthead_station  { justify-self: end !important; display: flex !important; align-items: center !important; gap: 10px !important; }
 /* Gradient fade on scroll, no JS: CSS scroll-driven animation progresses
  * from opacity 0 → 1 across the first 80px of root scroll. Chromium + Edge
  * ship this; in Safari/older Firefox the overlay stays at 0 and the header
@@ -358,70 +369,100 @@ select option { background: #1a293b; color: #f7faff; }
 }
 @keyframes masthead-fade { to { opacity: 1; } }
 
-.st-key-masthead_wordmark [data-testid="stPageLink-NavLink"] {
-  font: 600 23px/1 'Inter', sans-serif !important;
-  color: #ffffff !important;
+/* Wordmark: force the Figma 23px Inter 600 on EVERY descendant so Streamlit's
+ * inner <p> inside the page_link anchor can't shrink it. */
+.st-key-masthead_wordmark [data-testid="stPageLink-NavLink"],
+.st-key-masthead_wordmark [data-testid="stPageLink-NavLink"] p,
+.st-key-masthead_wordmark [data-testid="stPageLink-NavLink"] span,
+.st-key-masthead_wordmark [data-testid="stPageLink-NavLink"] div {
+  font-family: 'Inter', sans-serif !important;
+  font-size: 23px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  letter-spacing: -.055em !important;
+  color: var(--nav-text-current, #ffffff) !important;
   text-decoration: none !important;
-  letter-spacing: -.055em;
-  min-height: 44px;
+  margin: 0 !important;
   padding: 0 !important;
   background: transparent !important;
   border: 0 !important;
+  white-space: nowrap;
 }
-.st-key-masthead_wordmark [data-testid="stPageLink-NavLink"]:hover {
-  color: #ffffff !important; text-decoration: none !important;
+.st-key-masthead_wordmark [data-testid="stPageLink-NavLink"] { min-height: 44px; display: flex; align-items: center; }
+.st-key-masthead_wordmark [data-testid="stPageLink-NavLink"]:hover,
+.st-key-masthead_wordmark [data-testid="stPageLink-NavLink"]:hover * {
+  color: var(--nav-text-current, #ffffff) !important;
+  text-decoration: none !important;
 }
 
 .st-key-deck_nav {
   display: grid !important;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  grid-template-columns: repeat(4, minmax(120px, 1fr)) !important;
   gap: 0 !important;
-  align-items: center;
+  align-items: center !important;
   isolation: isolate;
   position: relative;
-  align-self: stretch;
+  min-width: 520px !important;
+  padding-bottom: 14px !important; /* room for the floating cloud */
 }
 .st-key-deck_nav > div[class*="stElementContainer"],
 .st-key-deck_nav [class*="st-key-nav_"] {
   background: transparent !important;
-  min-width: 0;
+  min-width: 0 !important;
+  width: 100% !important;
+  margin: 0 !important;
 }
-/* Sliding cloud marker — sits below the active tab center. Each tab column
- * is 1/4 of the nav width; the cloud is one column wide and translates by
- * --active-index * 100% of its own width, so it rides tab centers. */
+/* Sliding cloud marker — one column wide (25% of nav), translated by
+ * --active-index * 100% of its own width so it rides tab centers exactly.
+ * Mask + background-color lets it follow var(--nav-cloud), with a soft
+ * drop-shadow glow so it floats above the sky instead of sitting flat. */
 .st-key-deck_nav::before {
   content: '';
   position: absolute;
-  top: calc(50% + 17px);
+  bottom: 0;
   left: 0;
   width: 25%;
-  height: 8px;
+  height: 10px;
   transform: translateX(calc(var(--active-index, 0) * 100%));
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='1 7 40 22'><path d='M8 28a7 7 0 0 1 0-14c1-6 9-9 14-4 5-2 9 2 10 5 9 0 11 13 2 13Z' fill='%23ccecff'/></svg>");
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: 14px 8px;
+  background-color: var(--nav-cloud, #d7eaff);
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='1 7 40 22'><path d='M8 28a7 7 0 0 1 0-14c1-6 9-9 14-4 5-2 9 2 10 5 9 0 11 13 2 13Z'/></svg>") center / 18px 10px no-repeat;
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='1 7 40 22'><path d='M8 28a7 7 0 0 1 0-14c1-6 9-9 14-4 5-2 9 2 10 5 9 0 11 13 2 13Z'/></svg>") center / 18px 10px no-repeat;
+  filter: drop-shadow(0 2px 6px rgba(199, 227, 255, .35));
   pointer-events: none;
   transition: transform 250ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.st-key-deck_nav [data-testid="stPageLink-NavLink"] {
-  color: var(--nav-text, #ffffffa6) !important;
-  font-weight: 400 !important;
+/* Nav labels: force 16px / 500 on EVERY descendant so Streamlit's inner <p>
+ * inside stPageLink-NavLink can't shrink or override. */
+.st-key-deck_nav [data-testid="stPageLink-NavLink"],
+.st-key-deck_nav [data-testid="stPageLink-NavLink"] p,
+.st-key-deck_nav [data-testid="stPageLink-NavLink"] span,
+.st-key-deck_nav [data-testid="stPageLink-NavLink"] div {
+  font-family: 'Inter', sans-serif !important;
   font-size: 16px !important;
-  text-decoration: none !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  color: var(--nav-text, #ffffffa6) !important;
+  margin: 0 !important;
+  padding: 0 !important;
   background: transparent !important;
   border: 0 !important;
-  min-height: 44px;
-  padding: 0 !important;
-  display: flex; align-items: center; justify-content: center;
+  text-decoration: none !important;
   white-space: nowrap;
+}
+.st-key-deck_nav [data-testid="stPageLink-NavLink"] {
+  min-height: 44px !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  width: 100% !important;
+  padding-inline: 10px !important;
   transition: color 180ms var(--ease);
 }
-.st-key-deck_nav [data-testid="stPageLink-NavLink"]:hover {
+.st-key-deck_nav [data-testid="stPageLink-NavLink"]:hover,
+.st-key-deck_nav [data-testid="stPageLink-NavLink"]:hover * {
   color: var(--nav-text-current, #ffffff) !important;
 }
-[class*="nav_current_"] [data-testid="stPageLink-NavLink"] {
+[class*="nav_current_"] [data-testid="stPageLink-NavLink"],
+[class*="nav_current_"] [data-testid="stPageLink-NavLink"] * {
   color: var(--nav-text-current, #ffffff) !important;
   font-weight: 600 !important;
 }
@@ -435,18 +476,35 @@ select option { background: #1a293b; color: #f7faff; }
   display: flex; justify-content: flex-end; align-items: center; gap: 12px;
 }
 
-/* Station chip: pill + condition glyph + mono KNYC · 64°F */
+/* Station chip: pill + condition glyph + mono KNYC · 64°F.
+ * All !important and descendant overrides because the chip is injected via
+ * st.markdown and Streamlit wraps it in a <p> that would otherwise re-rule
+ * the font. */
+.station-chip,
+.station-chip * {
+  font-family: 'JetBrains Mono', monospace !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  color: var(--nav-text-current, #ffffff) !important;
+}
 .station-chip {
-  display: inline-flex; align-items: center; gap: .5em;
-  height: 40px; padding: 0 12px;
+  display: inline-flex !important; align-items: center; gap: .5em;
+  height: 40px; padding: 0 14px;
   border: 1px solid var(--chip-border, #ffffff46);
   background: var(--chip-bg, #182b43a6);
   border-radius: 999px;
-  color: var(--nav-text-current, #ffffff);
-  font: 500 14px/1 'JetBrains Mono', monospace;
   white-space: nowrap;
+  margin: 0 !important;
 }
-.station-chip__icon { font-family: 'Inter', sans-serif; font-size: 16px; line-height: 1; }
+.station-chip__icon {
+  font-family: 'Inter', sans-serif !important;
+  font-size: 16px !important;
+  line-height: 1 !important;
+}
+/* Streamlit wraps st.markdown output in a <p> — zero its margins so the
+ * chip doesn't float oddly inside the masthead station slot. */
+.st-key-masthead_station [data-testid="stMarkdown"] p { margin: 0 !important; line-height: 1 !important; }
 
 /* Circular theme toggle — same inline sun + crescent moon SVG paths from
  * App.tsx, drawn as mask-image overlays so the icon color follows currentColor.
