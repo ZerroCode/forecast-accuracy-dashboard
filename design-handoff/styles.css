@@ -878,15 +878,18 @@ select option { background: #1a293b; color: #f7faff; }
   color: var(--popover-text) !important;
   opacity: .72;
 }
-/* Buttons inside the popover (station picker + sky picker). Streamlit's
- * secondaryBackgroundColor from config.toml wins by default for secondary
- * buttons, so we must override with high specificity on every variant. */
-[data-baseweb="popover"] button,
-div[data-baseweb="popover"] button,
-[data-baseweb="popover"] [data-testid="stButton"] button,
-[data-baseweb="popover"] [data-testid="stBaseButton-secondary"],
-[data-baseweb="popover"] button[kind="secondary"] {
+/* Buttons inside the popover (station picker + sky picker). Streamlit sets
+ * background via inline styles that reference config.toml values; higher
+ * specificity + targeting background-color AND background-image explicitly
+ * so even if the font-family inherits Streamlit's inline chrome, our colors
+ * win. The `html body` prefix raises specificity without needing !important
+ * wars. */
+html body [data-baseweb="popover"] button,
+html body [data-baseweb="popover"] button[kind="secondary"],
+html body [data-baseweb="popover"] [data-testid="stBaseButton-secondary"],
+html body [data-baseweb="popover"] [data-testid="stButton"] button {
   background: var(--button-bg) !important;
+  background-color: var(--button-bg) !important;
   background-image: none !important;
   color: var(--button-text) !important;
   border: 1px solid var(--button-border) !important;
@@ -898,7 +901,7 @@ div[data-baseweb="popover"] button,
   justify-content: flex-start !important;
   text-align: left !important;
   box-shadow: none !important;
-  transition: background 150ms var(--ease);
+  transition: background-color 150ms var(--ease) !important;
   margin: 0 0 6px 0 !important;
 }
 [data-baseweb="popover"] button p,
@@ -914,10 +917,11 @@ div[data-baseweb="popover"] button:hover {
   background: var(--button-bg-hover) !important;
   border-color: var(--button-border) !important;
 }
-[data-baseweb="popover"] [data-testid="stBaseButton-primary"],
-[data-baseweb="popover"] button[kind="primary"],
-div[data-baseweb="popover"] button[kind="primary"] {
+html body [data-baseweb="popover"] [data-testid="stBaseButton-primary"],
+html body [data-baseweb="popover"] button[kind="primary"] {
   background: var(--button-primary-bg) !important;
+  background-color: var(--button-primary-bg) !important;
+  background-image: none !important;
   color: var(--button-primary-text) !important;
   border: 1px solid var(--button-primary-bg) !important;
   font-weight: 600 !important;

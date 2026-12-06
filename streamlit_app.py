@@ -81,6 +81,13 @@ _DARK_VARS = {
     "--button-text": "#f7faff",
     "--button-primary-bg": "#4a85c8",
     "--button-primary-text": "#ffffff",
+    # Streamlit's own CSS variables (from config.toml) — overridden per theme
+    # so native widgets (buttons, selectboxes) re-color on toggle instead of
+    # staying at their boot-time config.toml values.
+    "--background-color": "#0d1828",
+    "--secondary-background-color": "#1b2b47",
+    "--primary-color": "#4a85c8",
+    "--text-color": "#f7faff",
     # Theme toggle icon state (dark mode = sun visible, moon hidden)
     "--sun-opacity": "1",
     "--sun-rotate": "0deg",
@@ -126,6 +133,11 @@ _LIGHT_VARS = {
     "--button-text": "#0f2340",
     "--button-primary-bg": "#2a548a",
     "--button-primary-text": "#ffffff",
+    # Streamlit-native variable names flipped for light mode
+    "--background-color": "#b8d4ec",
+    "--secondary-background-color": "#eef3f9",
+    "--primary-color": "#2a548a",
+    "--text-color": "#0f2340",
     # Theme toggle icon state (light mode = moon visible, sun hidden)
     "--sun-opacity": "0",
     "--sun-rotate": "-65deg",
