@@ -37,7 +37,13 @@ header[data-testid="stHeader"],
 [data-testid="stToolbar"],
 [data-testid="stDecoration"],
 [data-testid="stStatusWidget"],
-[data-testid="stAppDeployButton"] { display: none !important; height: 0 !important; }
+[data-testid="stAppDeployButton"],
+[data-testid="stAppRunningIndicator"],
+[data-testid="stAppRunningContainer"] { display: none !important; height: 0 !important; }
+
+/* The default Streamlit running "dot" that pulses in the top-right — hide it;
+ * our masthead already reflects live state via the station chip. */
+.stRunningIndicator, .stApp > [class*="runningIndicator"] { display: none !important; }
 
 /* Kill every default margin/padding on the top of the document so the
  * masthead can sit at pixel 0. */
@@ -153,8 +159,8 @@ button,select { cursor: pointer; }
 .closest { margin-left: 6px; background: var(--wash); color: var(--ink); }
 
 /* ---- Cards + buttons -------------------------------------------------- */
-.deck-card { position: relative; isolation: isolate; border: 1px solid var(--line); border-radius: 24px; background: var(--paper); backdrop-filter: blur(21px) saturate(125%); transition: transform 180ms var(--ease), background-color 180ms var(--ease), box-shadow 180ms var(--ease); padding: 22px 24px; }
-.deck-card:hover { background: var(--glass-hover); box-shadow: 0 0 22px #c9e5ff28, inset 0 0 0 1px #e7f3ff2a; }
+.deck-card { position: relative; isolation: isolate; border: 1px solid var(--line); border-radius: 24px; background: var(--paper); backdrop-filter: blur(21px) saturate(125%); transition: transform 220ms var(--ease), background-color 220ms var(--ease), border-color 220ms var(--ease); padding: 22px 24px; }
+.deck-card:hover { background: var(--glass-hover); border-color: color-mix(in srgb, var(--line) 50%, #ffffff30); transform: translateY(-2px); }
 .report-glass { padding: 22px 24px; }
 
 .deck-button { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; border-radius: 999px; border: 1px solid var(--ink); background: var(--ink); color: var(--bg); padding-inline: 14px; font: 600 14px/1 var(--font-sans); text-transform: uppercase; text-decoration: none; }
@@ -169,12 +175,23 @@ button,select { cursor: pointer; }
 .digit-strip > span { display: block; height: 1em; }
 
 /* ---- Hero / Today ----------------------------------------------------- */
-/* Pill pair at the top-right of the hero: [City: ▾] [Sky: ▾] */
+/* Pill pair at the top-right of the hero: [City: ▾] [Sky: ▾]. Explicit flex
+ * on the parent + flex: 0 0 auto on every wrapper so the pills stay compact
+ * (shrink to content) and never stretch to fill the hero. */
 .st-key-hero_controls {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
   justify-content: flex-end !important;
-  gap: 8px !important;
-  margin: 8px 0 7px !important;
+  align-items: center !important;
+  gap: 10px !important;
+  margin: 4px 0 12px 0 !important;
   width: 100% !important;
+}
+.st-key-hero_controls > * {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  max-width: none !important;
 }
 .st-key-hero_city,
 .st-key-hero_sky {
@@ -182,14 +199,15 @@ button,select { cursor: pointer; }
   align-items: center !important;
   gap: 6px !important;
   padding: 0 10px 0 14px !important;
-  min-height: 44px !important;
+  height: 36px !important;
+  min-height: 36px !important;
   border: 1px solid var(--line) !important;
   border-radius: 999px !important;
   background: var(--paper) !important;
   color: var(--ink) !important;
   flex: 0 0 auto !important;
   width: auto !important;
-  gap: 4px !important;
+  max-width: none !important;
 }
 .hero-control__label {
   color: var(--muted);
@@ -207,10 +225,28 @@ button,select { cursor: pointer; }
 .st-key-hero_sky  [data-baseweb="select"] > div {
   background: transparent !important;
   border: 0 !important;
-  min-height: 36px !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  min-height: 32px !important;
   padding-inline: 2px 4px !important;
   color: var(--ink) !important;
   font: 600 14px/1 'Inter', sans-serif !important;
+}
+.st-key-hero_city [data-baseweb="select"] > div:focus,
+.st-key-hero_sky  [data-baseweb="select"] > div:focus,
+.st-key-hero_city [data-baseweb="select"] > div:hover,
+.st-key-hero_sky  [data-baseweb="select"] > div:hover {
+  background: transparent !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+/* Strip any inner separator / border on the base-ui select value box */
+.st-key-hero_city [data-baseweb="select"] [class*="Separator"],
+.st-key-hero_sky  [data-baseweb="select"] [class*="Separator"] { display: none !important; }
+.st-key-hero_city [data-baseweb="select"] > div > div,
+.st-key-hero_sky  [data-baseweb="select"] > div > div {
+  border: 0 !important; background: transparent !important;
 }
 .st-key-hero_city [data-baseweb="select"] input,
 .st-key-hero_sky  [data-baseweb="select"] input { color: var(--ink) !important; }
@@ -225,7 +261,7 @@ select option { background: #1a293b; color: #f7faff; }
 
 .weather-hero { display: grid; grid-template-columns: minmax(0,1.16fr) minmax(0,1fr); position: relative; align-items: end; gap: clamp(18px,5vw,64px); padding: 6px 0 23px; }
 .weather-kicker { display: flex; align-items: center; gap: 8px; text-transform: uppercase; font: 500 12px/1.4 var(--font-mono); letter-spacing: .12em; color: var(--muted); }
-.weather-kicker > span { width: 7px; height: 7px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 12px var(--blue); }
+.weather-kicker > span { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); opacity: .8; }
 .hero-observation h1 { font-size: clamp(2.45rem,5.3vw,4.7rem); line-height: 1.05; margin-top: 8px; color: var(--ink); }
 .hero-temperature { font-size: clamp(5.5rem,11vw,9rem); line-height: 1; font-weight: 200; letter-spacing: -.095em; margin-top: 2px; color: var(--ink); }
 .hero-condition { font-size: clamp(1.15rem,3vw,1.6rem); font-weight: 500; }
@@ -246,7 +282,7 @@ select option { background: #1a293b; color: #f7faff; }
 .thermo-card { padding: 19px 24px 13px; }
 .thermometer { position: relative; height: 175px; margin: 2px 18px 0; }
 .thermo-axis { position: absolute; inset: 81px 0 auto; height: 2px; background: currentColor; animation: grow 550ms var(--ease) both; transform-origin: left; }
-.thermo-band { position: absolute; top: 51px; height: 31px; background: color-mix(in srgb, var(--blue) 18%, transparent); border: 1px solid var(--line); text-align: center; padding-top: 5px; font: 600 12px/1.2 var(--font-mono); text-transform: uppercase; transform-origin: 50% center; animation: grow 550ms var(--ease) 180ms both; box-shadow: 0 0 18px #a4d7ff65, inset 0 0 10px #bde8ff38; }
+.thermo-band { position: absolute; top: 51px; height: 31px; background: color-mix(in srgb, var(--blue) 14%, transparent); border: 1px solid var(--line); text-align: center; padding-top: 5px; font: 600 12px/1.2 var(--font-mono); text-transform: uppercase; transform-origin: 50% center; animation: grow 550ms var(--ease) 180ms both; }
 .thermo-tick { position: absolute; top: 83px; height: 6px; border-left: 1px solid; transform-origin: top; animation: tick 500ms var(--ease) var(--delay) both; }
 .thermo-tick.major { height: 12px; }
 .thermo-tick span { position: absolute; top: 15px; left: 0; transform: translateX(-50%); font: 12px/1 var(--font-mono); white-space: nowrap; }
@@ -292,7 +328,7 @@ select option { background: #1a293b; color: #f7faff; }
 .bar-value { text-align: right; font: 600 18px/1 var(--font-sans); transition: transform 180ms var(--ease); }
 .bar-list:has(.bar-row:is(:hover,:focus-visible)) .bar-row:not(:hover,:focus-visible) { opacity: .35; }
 .bar-row:is(:hover,:focus-visible) .bar-value { transform: scale(1.1); }
-.bar-row:is(:hover,:focus-visible) .bar-fill { background: var(--chart-fill); box-shadow: 0 0 13px #9dccf4a6; }
+.bar-row:is(:hover,:focus-visible) .bar-fill { background: var(--chart-fill); filter: brightness(1.08); }
 .bar-row .chart-tip { bottom: calc(100% - 2px); right: 0; }
 
 /* ---- Heatmap ---------------------------------------------------------- */
@@ -705,9 +741,7 @@ select option { background: #1a293b; color: #f7faff; }
   background-color: var(--nav-cloud, #e0edff);
   -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='1 7 40 22'><path d='M8 28a7 7 0 0 1 0-14c1-6 9-9 14-4 5-2 9 2 10 5 9 0 11 13 2 13Z'/></svg>") center / 28px 16px no-repeat;
           mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='1 7 40 22'><path d='M8 28a7 7 0 0 1 0-14c1-6 9-9 14-4 5-2 9 2 10 5 9 0 11 13 2 13Z'/></svg>") center / 28px 16px no-repeat;
-  filter:
-    drop-shadow(0 4px 10px rgba(180, 216, 248, .55))
-    drop-shadow(0 1px 2px rgba(255, 255, 255, .25));
+  filter: drop-shadow(0 2px 6px rgba(180, 216, 248, .30));
   pointer-events: none;
   transition: transform 250ms cubic-bezier(0.2, 0.8, 0.2, 1);
   animation: cloud-bob 4.2s ease-in-out infinite;

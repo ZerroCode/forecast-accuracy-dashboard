@@ -251,10 +251,8 @@ def _on_hero_city_change() -> None:
     st.session_state["atm_station"] = st.session_state["hero_city_select"]
 
 
-with st.container(
-    key="hero_controls", horizontal=True, vertical_alignment="center"
-):
-    with st.container(key="hero_city", horizontal=True, vertical_alignment="center"):
+with st.container(key="hero_controls"):
+    with st.container(key="hero_city"):
         st.markdown(
             "<span class='hero-control__label'>City:</span>",
             unsafe_allow_html=True,
