@@ -247,15 +247,15 @@ _tomorrow_local = _today_local + timedelta(days=1)
 # Sunrise / Sunset) as a 44px circular floating button bottom-right.
 
 _SKY_ICONS = {
-    "live": "🔄",
-    "rain": "🌧️",
-    "snow": "🌨️",
-    "day": "☀️",
-    "night": "🌙",
-    "cloud": "☁️",
-    "fog": "🌫️",
-    "sunrise": "🌅",
-    "sunset": "🌇",
+    "live": "⟳",
+    "rain": "☂",
+    "snow": "❄",
+    "day": "☀",
+    "night": "☾",
+    "cloud": "☁",
+    "fog": "≋",
+    "sunrise": "◒",
+    "sunset": "◒",
 }
 _sky_preview_value = st.session_state.get("atm_sky_preview", "live")
 _sky_trigger_icon = _SKY_ICONS.get(_sky_preview_value, "☀")

@@ -175,8 +175,8 @@ st.markdown(
 #     no white flash). CSS in design-handoff/styles.css targets the
 #     generated .st-key-* classes to make it look like the Figma deck-nav.
 CONDITION_ICONS = {
-    "rain": "🌧️", "snow": "🌨️", "day": "☀️", "night": "🌙",
-    "cloud": "☁️", "fog": "🌫️", "sunrise": "🌅", "sunset": "🌇",
+    "rain": "☂", "snow": "❄", "day": "☀", "night": "☾",
+    "cloud": "☁", "fog": "≋", "sunrise": "◒", "sunset": "◒",
 }
 _condition_icon = CONDITION_ICONS.get(scene, "")
 

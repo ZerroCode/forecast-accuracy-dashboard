@@ -881,30 +881,34 @@ div[data-baseweb="popover"] button[kind="primary"] {
   bottom: 24px !important;
   right: 24px !important;
   z-index: 60 !important;
-  width: 44px !important;
-  height: 44px !important;
+  width: 48px !important;
+  height: 48px !important;
   margin: 0 !important;
   padding: 0 !important;
 }
 .st-key-sky_popover_slot [data-testid="stPopover"],
 .st-key-sky_popover_slot_preview [data-testid="stPopover"] {
-  width: 44px !important;
-  min-width: 44px !important;
+  width: 48px !important;
+  min-width: 48px !important;
 }
 .st-key-sky_popover_slot button,
 .st-key-sky_popover_slot_preview button {
-  width: 44px !important;
-  height: 44px !important;
-  min-height: 44px !important;
+  width: 48px !important;
+  height: 48px !important;
+  min-height: 48px !important;
   padding: 0 !important;
   border-radius: 50% !important;
   background: var(--chip-bg) !important;
   border: 1px solid var(--chip-border) !important;
   color: var(--chip-text) !important;
-  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', 'Inter', sans-serif !important;
-  font-size: 22px !important;
+  /* Unicode dingbats (⟳ ☀ ☾ ☁ etc.) render at about 60% of the nominal
+   * font-size in system fonts, so pump the font-size up to 34px to make the
+   * glyph itself read at ~20-22px visual inside a 48px circle. */
+  font-family: 'Inter', sans-serif !important;
+  font-size: 34px !important;
+  font-weight: 400 !important;
   line-height: 1 !important;
-  display: inline-flex !important;
+  display: flex !important;
   align-items: center !important;
   justify-content: center !important;
   text-align: center !important;
@@ -912,21 +916,25 @@ div[data-baseweb="popover"] button[kind="primary"] {
   position: relative;
   overflow: visible !important;
 }
-.st-key-sky_popover_slot button p,
-.st-key-sky_popover_slot_preview button p,
+/* Streamlit wraps the label in an inner <div><p>…</p></div>. Force it to
+ * fill the button and center its content in both axes so there is no
+ * residual indent from Streamlit's default padding. */
 .st-key-sky_popover_slot button > div,
-.st-key-sky_popover_slot_preview button > div {
+.st-key-sky_popover_slot_preview button > div,
+.st-key-sky_popover_slot button p,
+.st-key-sky_popover_slot_preview button p {
   margin: 0 !important;
   padding: 0 !important;
   line-height: 1 !important;
-  font-size: 22px !important;
+  font-size: inherit !important;
   font-family: inherit !important;
   color: inherit !important;
-  display: inline-flex !important;
+  display: flex !important;
   align-items: center !important;
   justify-content: center !important;
   width: 100% !important;
   height: 100% !important;
+  text-align: center !important;
 }
 .st-key-sky_popover_slot button:hover,
 .st-key-sky_popover_slot_preview button:hover {
