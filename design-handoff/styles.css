@@ -39,7 +39,9 @@ header[data-testid="stHeader"],
 [data-testid="stAppViewContainer"] { background: transparent !important; }
 [data-testid="stMain"],
 [data-testid="stMainBlockContainer"] { background: transparent !important; }
-.block-container { padding-top: 1rem; max-width: 1200px; }
+/* Zero top padding so the masthead can sit snug against the top edge; the
+ * masthead's own padding creates the breathing room. */
+.block-container { padding-top: 0 !important; max-width: 1200px; }
 
 /* Navy background painted directly on html/body so a Streamlit rerun or
  * route change never flashes white. var(--bg) carries through to light mode
@@ -345,11 +347,11 @@ select option { background: #1a293b; color: #f7faff; }
   display: grid !important;
   grid-template-columns: 1fr auto 1fr !important;
   align-items: center !important;
-  gap: 16px !important;
+  gap: 24px !important;
   width: min(calc(100% - 40px), 1200px) !important;
   margin-inline: auto !important;
-  min-height: 72px !important;
-  padding-block: 10px !important;
+  min-height: 64px !important;
+  padding-block: 18px !important;
   flex-wrap: nowrap !important;
 }
 .st-key-masthead_wordmark { justify-self: start !important; }
@@ -407,12 +409,20 @@ select option { background: #1a293b; color: #f7faff; }
   min-width: 520px !important;
   padding-bottom: 14px !important; /* room for the floating cloud */
 }
-.st-key-deck_nav > div[class*="stElementContainer"],
+/* Nuke every bit of padding, margin and gap Streamlit tries to add to the
+ * stElementContainer / container wrappers so each tab's text ends up exactly
+ * centered inside its grid column. Without this the first tab ends up ~8px
+ * to the right of its column center and the cloud looks offset. */
+.st-key-deck_nav > *,
+.st-key-deck_nav > * > *,
+.st-key-deck_nav [class*="stElementContainer"],
 .st-key-deck_nav [class*="st-key-nav_"] {
   background: transparent !important;
   min-width: 0 !important;
   width: 100% !important;
   margin: 0 !important;
+  padding: 0 !important;
+  gap: 0 !important;
 }
 /* Sliding cloud marker — one column wide (25% of nav), translated by
  * --active-index * 100% of its own width so it rides tab centers exactly.
@@ -466,9 +476,23 @@ select option { background: #1a293b; color: #f7faff; }
   padding-inline: 10px !important;
   transition: color 180ms var(--ease);
 }
+/* Hover polish: label text brightens + lifts 1px, and the whole nav column
+ * inner span gets a soft glow so hover feels tactile. */
+.st-key-deck_nav [data-testid="stPageLink-NavLink"] {
+  transition: color 180ms var(--ease), transform 180ms var(--ease), text-shadow 180ms var(--ease);
+}
 .st-key-deck_nav [data-testid="stPageLink-NavLink"]:hover,
 .st-key-deck_nav [data-testid="stPageLink-NavLink"]:hover * {
   color: var(--nav-text-current, #ffffff) !important;
+  text-shadow: 0 0 12px rgba(224, 237, 255, .35);
+}
+.st-key-deck_nav [data-testid="stPageLink-NavLink"]:hover {
+  transform: translateY(-1px);
+}
+.st-key-deck_nav [data-testid="stPageLink-NavLink"]:focus-visible {
+  outline: 2px solid var(--nav-text-current, #ffffff);
+  outline-offset: 4px;
+  border-radius: 6px;
 }
 [class*="nav_current_"] [data-testid="stPageLink-NavLink"],
 [class*="nav_current_"] [data-testid="stPageLink-NavLink"] * {
