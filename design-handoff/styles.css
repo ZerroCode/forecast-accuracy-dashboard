@@ -784,10 +784,18 @@ select option { background: #1a293b; color: #f7faff; }
   color: var(--chip-text) !important;
   margin: 0 !important;
 }
-/* Hide ONLY the dropdown chevron Streamlit adds to the popover trigger; keep
- * our intentional condition Material icon (passed as icon=":material/...") */
+/* Hide the dropdown chevron. Streamlit's chevron is the SECOND Material
+ * Symbols span inside the button (the first is our intentional icon from
+ * icon=":material/..."). Target it via the general sibling combinator so
+ * ANY icon-shaped element coming AFTER the first one is removed, no matter
+ * what testid or class version this Streamlit build uses. */
 .st-key-station_chip_popover_slot button [data-testid="stPopoverChevron"],
-.st-key-station_chip_popover_slot button [data-testid*="hevron"] { display: none !important; }
+.st-key-station_chip_popover_slot button [data-testid*="hevron"],
+.st-key-station_chip_popover_slot button [class*="material-symbols"] ~ [class*="material-symbols"],
+.st-key-station_chip_popover_slot button [data-testid*="stIconMaterial"] ~ [data-testid*="stIconMaterial"],
+.st-key-station_chip_popover_slot button [class*="material-symbols"]:nth-of-type(n+2),
+.st-key-station_chip_popover_slot button > div > div:last-child [class*="material-symbols"],
+.st-key-station_chip_popover_slot button > div > div:last-child [data-testid*="stIconMaterial"] { display: none !important; }
 
 /* Size + color the Material Symbol that renders before the chip label */
 .st-key-station_chip_popover_slot button [data-testid*="stIconMaterial"],
@@ -945,12 +953,29 @@ div[data-baseweb="popover"] button[kind="primary"] {
 .st-key-sky_popover_slot_preview button:hover {
   background: var(--glass-hover) !important;
 }
-/* Hide ONLY the dropdown chevron Streamlit adds; keep the intentional
- * Material icon passed via icon=":material/...". */
+/* Hide every chevron variant: explicit testid, the second+ Material icon
+ * via sibling combinator, and nth-of-type fallback. Keeps ONLY the first
+ * Material icon (our intentional scene glyph). */
 .st-key-sky_popover_slot button [data-testid="stPopoverChevron"],
 .st-key-sky_popover_slot_preview button [data-testid="stPopoverChevron"],
 .st-key-sky_popover_slot button [data-testid*="hevron"],
-.st-key-sky_popover_slot_preview button [data-testid*="hevron"] { display: none !important; }
+.st-key-sky_popover_slot_preview button [data-testid*="hevron"],
+.st-key-sky_popover_slot button [class*="material-symbols"] ~ [class*="material-symbols"],
+.st-key-sky_popover_slot_preview button [class*="material-symbols"] ~ [class*="material-symbols"],
+.st-key-sky_popover_slot button [data-testid*="stIconMaterial"] ~ [data-testid*="stIconMaterial"],
+.st-key-sky_popover_slot_preview button [data-testid*="stIconMaterial"] ~ [data-testid*="stIconMaterial"],
+.st-key-sky_popover_slot button [class*="material-symbols"]:nth-of-type(n+2),
+.st-key-sky_popover_slot_preview button [class*="material-symbols"]:nth-of-type(n+2),
+.st-key-sky_popover_slot button > div > div:last-child [class*="material-symbols"],
+.st-key-sky_popover_slot_preview button > div > div:last-child [class*="material-symbols"],
+.st-key-sky_popover_slot button > div > div:last-child [data-testid*="stIconMaterial"],
+.st-key-sky_popover_slot_preview button > div > div:last-child [data-testid*="stIconMaterial"] { display: none !important; }
+
+/* Belt-and-suspenders: if the font hasn't fully loaded and the chevron is
+ * still rendering as text, clip it. The intentional icon (first child of
+ * the button's inner <div>) is unaffected. */
+.st-key-sky_popover_slot button > div > div:last-child,
+.st-key-sky_popover_slot_preview button > div > div:last-child { overflow: hidden !important; max-width: 0 !important; font-size: 0 !important; }
 
 /* Size the Material Symbol so it fills the 48px circle cleanly. Material
  * icons render dead-center via their own font box, so no flex trickery needed. */
