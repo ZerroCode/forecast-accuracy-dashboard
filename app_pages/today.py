@@ -246,25 +246,28 @@ _tomorrow_local = _today_local + timedelta(days=1)
 # expose the Sky preview (Live / Clear / Night / Cloudy / Rain / Snow / Fog /
 # Sunrise / Sunset) as a 44px circular floating button bottom-right.
 
-_SKY_ICONS = {
-    "live": "⟳",
-    "rain": "☂",
-    "snow": "❄",
-    "day": "☀",
-    "night": "☾",
-    "cloud": "☁",
-    "fog": "≋",
-    "sunrise": "◒",
-    "sunset": "◒",
+_SKY_MATERIAL = {
+    "live": ":material/sync:",
+    "rain": ":material/rainy:",
+    "snow": ":material/weather_snowy:",
+    "day": ":material/light_mode:",
+    "night": ":material/dark_mode:",
+    "cloud": ":material/cloud:",
+    "fog": ":material/foggy:",
+    "sunrise": ":material/wb_twilight:",
+    "sunset": ":material/wb_twilight:",
 }
 _sky_preview_value = st.session_state.get("atm_sky_preview", "live")
-_sky_trigger_icon = _SKY_ICONS.get(_sky_preview_value, "☀")
+_sky_trigger_icon = _SKY_MATERIAL.get(_sky_preview_value, ":material/sync:")
 _is_live_sky = _sky_preview_value == "live"
 
 with st.container(
     key=f"sky_popover_slot{'' if _is_live_sky else '_preview'}"
 ):
-    with st.popover(_sky_trigger_icon, use_container_width=False):
+    with st.popover(
+        "", icon=_sky_trigger_icon, use_container_width=False,
+        help="Sky preview",
+    ):
         st.markdown(
             '<p class="popover-heading">Sky preview</p>',
             unsafe_allow_html=True,
@@ -272,7 +275,8 @@ with st.container(
         for scene_id, scene_label in [("live", "Live"), *_sky.SCENE_LABELS.items()]:
             is_current_scene = scene_id == _sky_preview_value
             if st.button(
-                f"{_SKY_ICONS.get(scene_id, '·')}  {scene_label}",
+                scene_label,
+                icon=_SKY_MATERIAL.get(scene_id, ":material/circle:"),
                 key=f"pick_sky_{scene_id}",
                 use_container_width=True,
                 type="primary" if is_current_scene else "secondary",

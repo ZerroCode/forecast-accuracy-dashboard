@@ -784,20 +784,25 @@ select option { background: #1a293b; color: #f7faff; }
   color: var(--chip-text) !important;
   margin: 0 !important;
 }
-/* Streamlit renders a Material Symbols "expand_more" icon inside the
- * popover button. In some builds the icon font loads slowly so the
- * ligature text leaks through as the literal string "expand_more". Hide
- * every variant of that chrome so the chip is clean. */
+/* Hide ONLY the dropdown chevron Streamlit adds to the popover trigger; keep
+ * our intentional condition Material icon (passed as icon=":material/...") */
 .st-key-station_chip_popover_slot button [data-testid="stPopoverChevron"],
-.st-key-station_chip_popover_slot button [data-testid*="Icon"],
-.st-key-station_chip_popover_slot button [data-testid*="icon"],
+.st-key-station_chip_popover_slot button [data-testid*="hevron"] { display: none !important; }
+
+/* Size + color the Material Symbol that renders before the chip label */
+.st-key-station_chip_popover_slot button [data-testid*="stIconMaterial"],
 .st-key-station_chip_popover_slot button [class*="material-symbols"],
-.st-key-station_chip_popover_slot button [class*="iconColor"],
-.st-key-station_chip_popover_slot button span[class*="Icon"],
-.st-key-station_chip_popover_slot button svg { display: none !important; }
-/* The label text itself lives inside a <p> or <div> that we want to keep. */
-.st-key-station_chip_popover_slot button > div > p,
-.st-key-station_chip_popover_slot button > div > div { display: inline-flex !important; }
+.st-key-station_chip_popover_slot button [data-testid*="IconMaterial"] {
+  font-size: 18px !important;
+  width: 18px !important;
+  height: 18px !important;
+  line-height: 1 !important;
+  color: var(--chip-text) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin-right: 4px !important;
+}
 
 /* --------------------------------------------------------------------- */
 /* Shared popover panel (both City and Sky)                              */
@@ -940,20 +945,29 @@ div[data-baseweb="popover"] button[kind="primary"] {
 .st-key-sky_popover_slot_preview button:hover {
   background: var(--glass-hover) !important;
 }
+/* Hide ONLY the dropdown chevron Streamlit adds; keep the intentional
+ * Material icon passed via icon=":material/...". */
 .st-key-sky_popover_slot button [data-testid="stPopoverChevron"],
 .st-key-sky_popover_slot_preview button [data-testid="stPopoverChevron"],
-.st-key-sky_popover_slot button [data-testid*="Icon"],
-.st-key-sky_popover_slot_preview button [data-testid*="Icon"],
-.st-key-sky_popover_slot button [data-testid*="icon"],
-.st-key-sky_popover_slot_preview button [data-testid*="icon"],
+.st-key-sky_popover_slot button [data-testid*="hevron"],
+.st-key-sky_popover_slot_preview button [data-testid*="hevron"] { display: none !important; }
+
+/* Size the Material Symbol so it fills the 48px circle cleanly. Material
+ * icons render dead-center via their own font box, so no flex trickery needed. */
+.st-key-sky_popover_slot button [data-testid*="stIconMaterial"],
+.st-key-sky_popover_slot_preview button [data-testid*="stIconMaterial"],
 .st-key-sky_popover_slot button [class*="material-symbols"],
-.st-key-sky_popover_slot_preview button [class*="material-symbols"],
-.st-key-sky_popover_slot button [class*="iconColor"],
-.st-key-sky_popover_slot_preview button [class*="iconColor"],
-.st-key-sky_popover_slot button span[class*="Icon"],
-.st-key-sky_popover_slot_preview button span[class*="Icon"],
-.st-key-sky_popover_slot button svg,
-.st-key-sky_popover_slot_preview button svg { display: none !important; }
+.st-key-sky_popover_slot_preview button [class*="material-symbols"] {
+  font-size: 28px !important;
+  width: 28px !important;
+  height: 28px !important;
+  line-height: 1 !important;
+  color: var(--chip-text) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 !important;
+}
 .st-key-sky_popover_slot button p,
 .st-key-sky_popover_slot_preview button p {
   margin: 0 !important; color: inherit !important;

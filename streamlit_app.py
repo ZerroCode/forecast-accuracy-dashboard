@@ -174,22 +174,22 @@ st.markdown(
 #     clicks route through Streamlit's internal navigation (no full reload,
 #     no white flash). CSS in design-handoff/styles.css targets the
 #     generated .st-key-* classes to make it look like the Figma deck-nav.
-CONDITION_ICONS = {
-    "rain": "☂", "snow": "❄", "day": "☀", "night": "☾",
-    "cloud": "☁", "fog": "≋", "sunrise": "◒", "sunset": "◒",
+CONDITION_MATERIAL = {
+    "rain": ":material/rainy:",
+    "snow": ":material/weather_snowy:",
+    "day": ":material/light_mode:",
+    "night": ":material/dark_mode:",
+    "cloud": ":material/cloud:",
+    "fog": ":material/foggy:",
+    "sunrise": ":material/wb_twilight:",
+    "sunset": ":material/wb_twilight:",
 }
-_condition_icon = CONDITION_ICONS.get(scene, "")
+_condition_icon_material = CONDITION_MATERIAL.get(scene, ":material/cloud:")
 
 if weather is not None:
     _chip_temp = f"{round(weather['temperature_f'])}°F"
 else:
     _chip_temp = "—°"
-_station_chip_html = (
-    f'<span class="station-chip">'
-    f'<span aria-hidden="true" class="station-chip__icon">{_condition_icon}</span>'
-    f"{active_station.nws_code} · {_chip_temp}"
-    f"</span>"
-)
 
 with st.container(key="masthead", horizontal=True, vertical_alignment="center"):
     with st.container(key="masthead_wordmark"):
@@ -202,12 +202,16 @@ with st.container(key="masthead", horizontal=True, vertical_alignment="center"):
             with st.container(key=key):
                 st.page_link(page)
     with st.container(key="masthead_station"):
-        # City is a popover whose trigger IS the station chip. No selectbox.
-        _chip_label = (
-            f"{_condition_icon}  {active_station.nws_code} · {_chip_temp}"
-        )
+        # City is a popover whose trigger IS the station chip. The condition
+        # icon is a Material Symbol so it renders big + perfectly centered
+        # inside the chip; the label carries the station code and current
+        # temperature.
         with st.container(key="station_chip_popover_slot"):
-            with st.popover(_chip_label, use_container_width=False):
+            with st.popover(
+                f"{active_station.nws_code} · {_chip_temp}",
+                icon=_condition_icon_material,
+                use_container_width=False,
+            ):
                 st.markdown(
                     '<p class="popover-heading">Pick a city</p>',
                     unsafe_allow_html=True,
