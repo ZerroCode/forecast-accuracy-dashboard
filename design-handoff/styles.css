@@ -34,7 +34,14 @@ header[data-testid="stHeader"],
 [data-testid="stSidebar"],
 [data-testid="stSidebarCollapsedControl"],
 [data-testid="collapsedControl"],
-[data-testid="stToolbar"] { display: none !important; }
+[data-testid="stToolbar"],
+[data-testid="stDecoration"],
+[data-testid="stStatusWidget"],
+[data-testid="stAppDeployButton"] { display: none !important; height: 0 !important; }
+
+/* Kill every default margin/padding on the top of the document so the
+ * masthead can sit at pixel 0. */
+html, body { margin: 0 !important; padding: 0 !important; }
 .stApp { background: transparent !important; }
 [data-testid="stAppViewContainer"] { background: transparent !important; }
 [data-testid="stMain"],
@@ -47,8 +54,14 @@ header[data-testid="stHeader"],
 [data-testid="stMain"],
 [data-testid="stMainBlockContainer"],
 [data-testid="stAppViewContainer"],
+[data-testid="stAppScrollToBottomContainer"],
+.main,
+.stApp,
 .stApp > header,
-.stApp > div:first-child { padding-top: 0 !important; margin-top: 0 !important; }
+.stApp > div,
+.stApp > div:first-child,
+section.main,
+section.main > div { padding-top: 0 !important; margin-top: 0 !important; }
 
 /* Navy background painted directly on html/body so a Streamlit rerun or
  * route change never flashes white. var(--bg) carries through to light mode
