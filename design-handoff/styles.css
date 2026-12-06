@@ -315,14 +315,22 @@ button,select { cursor: pointer; }
               box-shadow 220ms var(--ease);
 }
 .deck-button__label { display: inline-block; white-space: nowrap; }
+/* Pure-CSS chevron arrow drawn with borders. 10x10 square, top + right
+ * borders, rotated 45° = right-pointing chevron. No SVG, no font, no
+ * dependency on anything that could get stripped or recolored. */
 .deck-button__arrow {
-  display: inline-flex;
-  align-items: center; justify-content: center;
-  width: 22px; height: 22px;
-  color: inherit;
-  transition: transform 220ms var(--ease);
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-top: 2.5px solid currentColor;
+  border-right: 2.5px solid currentColor;
+  transform: rotate(45deg);
+  transform-origin: center;
+  transition: transform 220ms var(--ease), margin 220ms var(--ease);
+  flex: 0 0 auto;
+  /* Hide the SVG child so it doesn't double-draw. */
 }
-.deck-button__arrow svg { width: 22px; height: 22px; display: block; }
+.deck-button__arrow svg { display: none !important; }
 .deck-button:hover,
 .deck-button:focus-visible {
   transform: translateY(-1px);
@@ -330,10 +338,10 @@ button,select { cursor: pointer; }
 }
 .deck-button:hover .deck-button__arrow,
 .deck-button:focus-visible .deck-button__arrow {
-  transform: translateX(6px);
+  transform: rotate(45deg) translate(3px, -3px);
 }
 .deck-button:active { transform: translateY(0); }
-.deck-button:active .deck-button__arrow { transform: translateX(10px); }
+.deck-button:active .deck-button__arrow { transform: rotate(45deg) translate(5px, -5px); }
 .deck-button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
   .deck-button, .deck-button__arrow { transition: none !important; }
