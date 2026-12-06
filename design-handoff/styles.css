@@ -39,9 +39,16 @@ header[data-testid="stHeader"],
 [data-testid="stAppViewContainer"] { background: transparent !important; }
 [data-testid="stMain"],
 [data-testid="stMainBlockContainer"] { background: transparent !important; }
-/* Zero top padding so the masthead can sit snug against the top edge; the
- * masthead's own padding creates the breathing room. */
+/* Zero EVERY top padding in Streamlit's wrapper stack so the masthead can
+ * sit flush against the top edge. Streamlit's own stylesheet pads
+ * stMain / stMainBlockContainer / stAppViewContainer independently of
+ * .block-container — any one of them left non-zero shows up as the gap. */
 .block-container { padding-top: 0 !important; max-width: 1200px; }
+[data-testid="stMain"],
+[data-testid="stMainBlockContainer"],
+[data-testid="stAppViewContainer"],
+.stApp > header,
+.stApp > div:first-child { padding-top: 0 !important; margin-top: 0 !important; }
 
 /* Navy background painted directly on html/body so a Streamlit rerun or
  * route change never flashes white. var(--bg) carries through to light mode
@@ -516,8 +523,8 @@ select option { background: #1a293b; color: #f7faff; }
   max-width: none !important;
   margin-inline: calc(50% - 50vw) !important; /* break out of .block-container */
   padding-inline: clamp(24px, 4vw, 48px) !important;
-  min-height: 64px !important;
-  padding-block: 16px !important;
+  min-height: 56px !important;
+  padding-block: 6px 10px !important; /* tiny top, a bit more bottom for the cloud */
   flex-wrap: nowrap !important;
 }
 .st-key-masthead_wordmark { justify-self: start !important; }
