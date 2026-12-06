@@ -1,4 +1,4 @@
-"""Forecast Ledger — Streamlit entry point.
+"""Forecast Accuracy — Streamlit entry point.
 
 Foundation only. The route table, sticky masthead, fixed sky layer, and sidebar
 toggles live here. Each page's content lives in its own ``app_pages/*.py``
@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent
 
 # 1 — Page config must come first.
 st.set_page_config(
-    page_title="Forecast Ledger",
+    page_title="Forecast Accuracy",
     page_icon=":material/air:",
     layout="wide",
     initial_sidebar_state="collapsed",
@@ -211,7 +211,7 @@ else:
 
 with st.container(key="masthead", horizontal=True, vertical_alignment="center"):
     with st.container(key="masthead_wordmark"):
-        st.page_link(st_pages[0], label="Forecast Ledger")
+        st.page_link(st_pages[0], label="Forecast Accuracy")
     with st.container(key="deck_nav", horizontal=True, vertical_alignment="center"):
         for page in st_pages:
             page_slug = page.url_path or "today"
@@ -256,3 +256,94 @@ with st.container(key="masthead", horizontal=True, vertical_alignment="center"):
 
 # 7 — Dispatch to the selected page.
 current.run()
+
+# 8 — Navbar auto-hide-on-scroll-down / show-on-scroll-up. Runs in a 1px
+# components iframe so the <script> isn't stripped by st.markdown's
+# sanitizer. window.parent reaches the main page; we find the actual
+# scrolling element (Streamlit's main container, not window) and toggle
+# two classes on the masthead: fl-nav--hidden (slide up + fade) and
+# fl-nav--scrolled (gradient background appears). Survives reruns by
+# detaching any previously-registered handler before re-attaching.
+_components.html(
+    """
+<script>
+(function() {
+  try {
+    var win = window.parent;
+    var doc = win.document;
+
+    // Detach any listener we installed in a previous rerun.
+    var KEY = '__fl_nav_scroll_state__';
+    var prev = win[KEY];
+    if (prev && prev.scroller && prev.handler) {
+      prev.scroller.removeEventListener('scroll', prev.handler);
+    }
+
+    // Pick whichever element is actually scrolling. Streamlit may
+    // scroll inside stMain, stAppViewContainer, stAppScrollToBottomContainer,
+    // or the document scrollingElement — try in order.
+    var scroller =
+      doc.querySelector('[data-testid="stAppScrollToBottomContainer"]')
+      || doc.querySelector('[data-testid="stMain"]')
+      || doc.querySelector('[data-testid="stAppViewContainer"]')
+      || doc.scrollingElement
+      || doc.documentElement;
+
+    var findNav = function() { return doc.querySelector('.st-key-masthead'); };
+
+    var lastY = scroller.scrollTop || win.scrollY || 0;
+    var ticking = false;
+    var JITTER = 10;
+    var TOP_THRESHOLD = 80;
+
+    var handler = function() {
+      if (ticking) return;
+      ticking = true;
+      win.requestAnimationFrame(function() {
+        var nav = findNav();
+        if (!nav) { ticking = false; return; }
+        var y = scroller.scrollTop || win.scrollY || 0;
+        var delta = y - lastY;
+
+        // At the very top: always visible, no scrolled background.
+        if (y < TOP_THRESHOLD) {
+          nav.classList.remove('fl-nav--hidden');
+          nav.classList.remove('fl-nav--scrolled');
+          lastY = y;
+          ticking = false;
+          return;
+        }
+
+        // Ignore tiny jitter.
+        if (Math.abs(delta) < JITTER) {
+          ticking = false;
+          return;
+        }
+
+        if (delta > 0) {
+          // Scrolling down: hide.
+          nav.classList.add('fl-nav--hidden');
+        } else {
+          // Scrolling up: show + scrolled background.
+          nav.classList.remove('fl-nav--hidden');
+          nav.classList.add('fl-nav--scrolled');
+        }
+        lastY = y;
+        ticking = false;
+      });
+    };
+
+    scroller.addEventListener('scroll', handler, { passive: true });
+    // Window-level scroll as a fallback if the main container doesn't scroll
+    win.addEventListener('scroll', handler, { passive: true });
+    win[KEY] = { scroller: scroller, handler: handler };
+    // Kick once so initial state is correct after each rerun.
+    handler();
+  } catch (err) {
+    // silent — this is purely decorative
+  }
+})();
+</script>
+""",
+    height=1,
+)

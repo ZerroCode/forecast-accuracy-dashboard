@@ -486,7 +486,7 @@ def render_masthead_html(
     return f"""
 <header class="masthead" data-scrolled="false">
   <div class="masthead-inner deck-width">
-    <a class="wordmark" href="/">Forecast Ledger</a>
+    <a class="wordmark" href="/">Forecast Accuracy</a>
     <nav aria-label="Main navigation" class="deck-nav">
       {nav_html}
     </nav>
@@ -504,7 +504,7 @@ def render_masthead_html(
 def render_footer_html() -> str:
     return """
 <footer class="atmosphere-footer deck-width">
-  <span>Forecast Ledger · 8 U.S. stations</span>
+  <span>Forecast Accuracy · 8 U.S. stations</span>
   <a href="https://open-meteo.com/" target="_blank" rel="noopener">Current temperature by Open-Meteo</a>
 </footer>
 """

@@ -764,20 +764,47 @@ select option { background: #1a293b; color: #f7faff; }
   margin: 0 !important;
   padding: 0 !important;
 }
-/* Gradient fade on scroll, no JS: CSS scroll-driven animation progresses
- * from opacity 0 → 1 across the first 80px of root scroll. Chromium + Edge
- * ship this; in Safari/older Firefox the overlay stays at 0 and the header
- * is just transparent on the sky, which is fine. No hard divider either way. */
+/* Gradient fade in / out driven by the JS scroll listener in streamlit_app.py.
+ * - At the very top of the page: masthead has no classes, overlay stays
+ *   transparent (melts into the sky).
+ * - Scrolling up mid-page: masthead gets .fl-nav--scrolled, overlay fades
+ *   in to a deep navy → transparent gradient and backdrop-blurs.
+ * - Scrolling down mid-page: masthead gets .fl-nav--hidden; slides up and
+ *   fades to opacity 0. */
+.st-key-masthead {
+  transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1),
+              opacity 300ms cubic-bezier(0.2, 0.8, 0.2, 1),
+              background 300ms cubic-bezier(0.2, 0.8, 0.2, 1),
+              backdrop-filter 300ms cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+}
 .st-key-masthead::before {
   content: ''; position: absolute; z-index: -1; inset: 0 -40px -18px;
   pointer-events: none;
   background: var(--masthead-fade);
   opacity: 0;
-  animation: masthead-fade linear both;
-  animation-timeline: scroll(root);
-  animation-range: 0px 80px;
+  transition: opacity 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-@keyframes masthead-fade { to { opacity: 1; } }
+.st-key-masthead.fl-nav--scrolled::before { opacity: 1; }
+.st-key-masthead.fl-nav--scrolled {
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+}
+.st-key-masthead.fl-nav--hidden {
+  transform: translateY(-100%) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-key-masthead {
+    transition: opacity 250ms linear !important;
+  }
+  .st-key-masthead.fl-nav--hidden {
+    transform: none !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+  .st-key-masthead::before { transition: opacity 250ms linear; }
+}
 
 /* Wordmark: 24px Inter 600, forced on the NavLink and every descendant.
  * Streamlit renders the label inside multiple nested elements, so we use
