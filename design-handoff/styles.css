@@ -272,14 +272,24 @@ button,select { cursor: pointer; }
   padding: 22px 24px;
 }
 .deck-card:hover { background: var(--glass-hover); border-color: var(--line); transform: translateY(-2px); }
-/* All text inside a card inherits card-text so light/dark cards contrast */
-.deck-card h1, .deck-card h2, .deck-card h3, .deck-card h4,
-.deck-card p, .deck-card dt, .deck-card dd, .deck-card li,
-.deck-card figcaption, .deck-card span,
-.deck-card .bar-value { color: var(--card-text, var(--ink)) !important; }
-.deck-card .muted, .deck-card small, .deck-card figcaption {
+/* All text inside a card inherits card-text so light/dark cards contrast.
+ * EXCEPTION: anything inside a .deck-button is deliberately inverted (the
+ * button's background is the ink color, so the label + arrow must stay as
+ * var(--bg)). The :not(...) chain excludes those descendants. */
+.deck-card :is(h1, h2, h3, h4, p, dt, dd, li, figcaption, span, .bar-value):not(.deck-button):not(.deck-button *) {
+  color: var(--card-text, var(--ink)) !important;
+}
+.deck-card :is(.muted, small, figcaption):not(.deck-button):not(.deck-button *) {
   color: var(--card-muted, var(--muted)) !important;
 }
+/* CTA button inside a card keeps its intended "ink background + bg-colored
+ * text" scheme — explicit high-specificity override beats any stray
+ * descendant rule that still tries to color the label. */
+.deck-card .deck-button,
+.deck-card .deck-button * {
+  color: var(--bg) !important;
+}
+.deck-card .deck-button svg { stroke: var(--bg) !important; }
 .report-glass { padding: 22px 24px; }
 
 /* Pill-shape CTA button with a label on the left and an animated arrow on
