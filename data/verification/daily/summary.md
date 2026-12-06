@@ -1,21 +1,21 @@
 # Live forecast collection
 
-As of 2026-12-05T20:41:35Z — complete analysis.
+As of 2026-12-06T20:42:36Z — complete analysis.
 
-Expected captures: 3912. Ranking: available.
+Expected captures: 3928. Ranking: available.
 
 | Measure | Status | Count |
 | --- | --- | ---: |
 | Collection | missed_before_measurement_start | 104 |
 | Collection | missing | 93 |
 | Collection | request_failed | 3 |
-| Collection | saved | 3712 |
+| Collection | saved | 3728 |
 | Timing | daily_before_schedule | 80 |
 | Timing | daily_late | 1188 |
-| Timing | market_late | 2380 |
+| Timing | market_late | 2396 |
 | Timing | market_near_open | 64 |
 | Outcome | measurement_pending | 320 |
-| Outcome | ready | 3702 |
+| Outcome | ready | 3798 |
 
 ## Market openings
 
@@ -42,51 +42,51 @@ Waiting for 5 common target dates.
 
 ### Late daily forecasts · high temperatures
 
-Verified against Kalshi settlement from The Weather Company over 117 shared station-days and 15 distinct target dates.
+Verified against Kalshi settlement from The Weather Company over 125 shared station-days and 16 distinct target dates.
 
 | Provider | Mean absolute error (°F) | Signed bias (°F) |
 | --- | ---: | ---: |
-| NWS | 1.74 | -0.68 |
-| Visual Crossing | 2.16 | -1.94 |
-| Pirate Weather | 2.17 | -1.48 |
-| OpenWeather | 2.39 | -0.34 |
-| Open-Meteo | 2.50 | -1.88 |
+| NWS | 1.77 | -0.78 |
+| Pirate Weather | 2.22 | -1.58 |
+| Visual Crossing | 2.23 | -2.03 |
+| OpenWeather | 2.43 | -0.45 |
+| Open-Meteo | 2.54 | -1.95 |
 
 ### Late daily forecasts · low temperatures
 
-Verified against Kalshi settlement from The Weather Company over 117 shared station-days and 15 distinct target dates.
+Verified against Kalshi settlement from The Weather Company over 125 shared station-days and 16 distinct target dates.
 
 | Provider | Mean absolute error (°F) | Signed bias (°F) |
 | --- | ---: | ---: |
-| NWS | 1.62 | +0.43 |
-| Pirate Weather | 1.67 | +0.43 |
-| Visual Crossing | 1.93 | +0.57 |
-| OpenWeather | 2.42 | -0.06 |
-| Open-Meteo | 3.10 | -2.46 |
+| NWS | 1.61 | +0.42 |
+| Pirate Weather | 1.65 | +0.47 |
+| Visual Crossing | 1.90 | +0.61 |
+| OpenWeather | 2.40 | +0.06 |
+| Open-Meteo | 3.07 | -2.40 |
 
 ### Late market forecasts · high temperatures
 
-Verified against Kalshi settlement from The Weather Company over 169 shared station-days and 22 distinct target dates.
+Verified against Kalshi settlement from The Weather Company over 177 shared station-days and 23 distinct target dates.
 
 | Provider | Mean absolute error (°F) | Signed bias (°F) |
 | --- | ---: | ---: |
-| NWS | 1.78 | -0.84 |
-| Pirate Weather | 2.22 | -1.62 |
-| OpenWeather | 2.37 | -0.60 |
-| Visual Crossing | 2.37 | -2.19 |
-| Open-Meteo | 2.92 | -2.56 |
+| NWS | 1.80 | -0.90 |
+| Pirate Weather | 2.26 | -1.68 |
+| OpenWeather | 2.41 | -0.68 |
+| Visual Crossing | 2.42 | -2.24 |
+| Open-Meteo | 2.96 | -2.59 |
 
 ### Late market forecasts · low temperatures
 
-Verified against Kalshi settlement from The Weather Company over 169 shared station-days and 22 distinct target dates.
+Verified against Kalshi settlement from The Weather Company over 177 shared station-days and 23 distinct target dates.
 
 | Provider | Mean absolute error (°F) | Signed bias (°F) |
 | --- | ---: | ---: |
-| Pirate Weather | 1.65 | +0.41 |
-| NWS | 1.68 | +0.31 |
-| Visual Crossing | 1.94 | +0.53 |
-| OpenWeather | 2.47 | -0.07 |
-| Open-Meteo | 2.88 | -2.35 |
+| Pirate Weather | 1.64 | +0.44 |
+| NWS | 1.66 | +0.33 |
+| Visual Crossing | 1.92 | +0.56 |
+| OpenWeather | 2.45 | +0.03 |
+| Open-Meteo | 2.88 | -2.31 |
 
 ### Near-opening market forecasts · high temperatures
 
