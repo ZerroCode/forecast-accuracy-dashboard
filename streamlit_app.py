@@ -146,10 +146,10 @@ _LIGHT_VARS = {
 }
 _theme = st.session_state["atm_theme"]
 
-# Set data-theme on <html> so CSS attribute selectors (including rules scoped
-# to React-portaled elements like popovers and tooltips) match reliably.
-# Using a zero-height components iframe is the only way to run JS from a
-# Streamlit script; its window.parent reaches the main page's documentElement.
+# Set data-theme on <html> via a tiny 1-px components iframe so CSS
+# attribute selectors apply to React-portaled elements (popovers, tooltips).
+# st.components.v1.html is marked for 2026-06-01 removal but is still the
+# supported path for 0-height inline scripts in current Streamlit.
 import streamlit.components.v1 as _components  # noqa: E402
 
 _components.html(
@@ -162,7 +162,7 @@ _components.html(
 }})();
 </script>
 """,
-    height=0,
+    height=1,
 )
 
 # 4 — Fixed sky stage behind every page.
