@@ -126,6 +126,104 @@ def render_sky(scene: str = "day") -> str:
     )
 
 
+# ---------------------------------------------------------------------------
+# SVG icon library for sky scenes (used by the chip popover + sky popover).
+# Rendered via CSS mask-image so the icon color follows currentColor + the
+# theme. No font dependency.
+# ---------------------------------------------------------------------------
+
+SCENE_SVGS: dict[str, str] = {
+    "live": (
+        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' "
+        "stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'>"
+        "<polyline points='23 4 23 10 17 10'/>"
+        "<polyline points='1 20 1 14 7 14'/>"
+        "<path d='M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15'/>"
+        "</svg>"
+    ),
+    "day": (
+        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' "
+        "stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'>"
+        "<circle cx='12' cy='12' r='4'/>"
+        "<path d='M12 2v2M12 20v2M4 12H2M22 12h-2M5.6 5.6 4.2 4.2M19.8 19.8l-1.4-1.4M5.6 18.4l-1.4 1.4M19.8 4.2l-1.4 1.4'/>"
+        "</svg>"
+    ),
+    "night": (
+        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' "
+        "stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'>"
+        "<path d='M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z'/>"
+        "</svg>"
+    ),
+    "cloud": (
+        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' "
+        "stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'>"
+        "<path d='M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z'/>"
+        "</svg>"
+    ),
+    "rain": (
+        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' "
+        "stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'>"
+        "<path d='M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25'/>"
+        "<line x1='16' y1='14' x2='15' y2='18'/>"
+        "<line x1='8' y1='14' x2='7' y2='18'/>"
+        "<line x1='12' y1='16' x2='11' y2='20'/>"
+        "</svg>"
+    ),
+    "snow": (
+        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' "
+        "stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'>"
+        "<line x1='12' y1='2' x2='12' y2='22'/>"
+        "<line x1='2' y1='12' x2='22' y2='12'/>"
+        "<line x1='4.9' y1='4.9' x2='19.1' y2='19.1'/>"
+        "<line x1='4.9' y1='19.1' x2='19.1' y2='4.9'/>"
+        "</svg>"
+    ),
+    "fog": (
+        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' "
+        "stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'>"
+        "<line x1='3' y1='8' x2='21' y2='8'/>"
+        "<line x1='5' y1='13' x2='19' y2='13'/>"
+        "<line x1='3' y1='18' x2='21' y2='18'/>"
+        "</svg>"
+    ),
+    "sunrise": (
+        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' "
+        "stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'>"
+        "<path d='M17 18a5 5 0 0 0-10 0'/>"
+        "<line x1='12' y1='9' x2='12' y2='2'/>"
+        "<line x1='4.2' y1='10.2' x2='5.6' y2='11.6'/>"
+        "<line x1='1' y1='18' x2='3' y2='18'/>"
+        "<line x1='21' y1='18' x2='23' y2='18'/>"
+        "<line x1='18.4' y1='11.6' x2='19.8' y2='10.2'/>"
+        "<line x1='23' y1='22' x2='1' y2='22'/>"
+        "<polyline points='8 6 12 2 16 6'/>"
+        "</svg>"
+    ),
+    "sunset": (
+        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' "
+        "stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'>"
+        "<path d='M17 18a5 5 0 0 0-10 0'/>"
+        "<line x1='12' y1='9' x2='12' y2='2'/>"
+        "<line x1='4.2' y1='10.2' x2='5.6' y2='11.6'/>"
+        "<line x1='1' y1='18' x2='3' y2='18'/>"
+        "<line x1='21' y1='18' x2='23' y2='18'/>"
+        "<line x1='18.4' y1='11.6' x2='19.8' y2='10.2'/>"
+        "<line x1='23' y1='22' x2='1' y2='22'/>"
+        "<polyline points='16 5 12 9 8 5'/>"
+        "</svg>"
+    ),
+}
+
+
+def icon_mask_url(scene: str) -> str:
+    """Return a ready-to-use ``url("data:image/svg+xml;utf8,...")`` for the
+    given scene, suitable for CSS ``mask-image``. Falls back to "live"."""
+    import urllib.parse as _url
+
+    svg = SCENE_SVGS.get(scene, SCENE_SVGS["live"])
+    return "url(\"data:image/svg+xml;utf8," + _url.quote(svg, safe="") + "\")"
+
+
 def resolve_scene(weather: dict | None, preview: str | None = "live") -> str:
     """Pick the scene id from weather data, or honour the preview override.
 

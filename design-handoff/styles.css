@@ -787,13 +787,34 @@ select option { background: #1a293b; color: #f7faff; }
   border-radius: 999px !important;
   height: 40px !important;
   min-height: 40px !important;
-  padding: 0 14px !important;
+  padding: 0 14px 0 38px !important; /* room for the 20px icon on the left */
   font: 500 15px/1 'JetBrains Mono', monospace !important;
   white-space: nowrap !important;
   box-shadow: none !important;
   outline: none !important;
   margin: 0 !important;
+  position: relative;
   transition: background 180ms var(--ease), border-color 180ms var(--ease);
+}
+/* Condition icon drawn via CSS mask at the left of the chip label.
+ * --chip-icon-mask is injected per-rerun from Python. */
+.st-key-station_chip_popover_slot button::before {
+  content: '';
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px; height: 20px;
+  background-color: var(--chip-text);
+  -webkit-mask-image: var(--chip-icon-mask);
+          mask-image: var(--chip-icon-mask);
+  -webkit-mask-size: contain;
+          mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+          mask-position: center;
+  pointer-events: none;
 }
 .st-key-station_chip_popover_slot button:hover {
   background: var(--glass-hover) !important;
@@ -936,23 +957,43 @@ div[data-baseweb="popover"] button[kind="primary"] {
   background: var(--chip-bg) !important;
   border: 1px solid var(--chip-border) !important;
   color: var(--chip-text) !important;
-  font-family: 'Material Symbols Rounded', sans-serif !important;
-  font-size: 28px !important;
-  font-weight: 400 !important;
-  line-height: 1 !important;
+  /* No text ever shows in this button — font-size 0 kills any leaked
+   * ligature identifier (expand_more / sync / etc). The icon is drawn by
+   * the ::before pseudo-element below using an inline SVG mask. */
+  font-size: 0 !important;
+  color: transparent !important;
+  line-height: 0 !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  text-align: center !important;
   box-shadow: 0 6px 18px rgba(0, 0, 0, .28) !important;
   position: relative;
-  /* overflow: hidden stops the ligature identifier ("sync", "light_mode")
-   * from leaking out if the Material Symbols font fails to load. The
-   * "not Live" indicator dot moved to the parent container below so it's
-   * unaffected by this clip. */
   overflow: hidden !important;
-  font-feature-settings: 'liga' !important;
 }
+/* Inline SVG icon drawn via CSS mask — zero font dependency. The mask URL
+ * is set per-rerun by Python via --sky-icon-mask on the parent slot. */
+.st-key-sky_popover_slot button::before,
+.st-key-sky_popover_slot_preview button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 26px; height: 26px;
+  background-color: var(--chip-text);
+  -webkit-mask-image: var(--sky-icon-mask);
+          mask-image: var(--sky-icon-mask);
+  -webkit-mask-size: contain;
+          mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+          mask-position: center;
+  pointer-events: none;
+}
+/* Hide every element Streamlit renders inside the button — our ::before is
+ * the only visible content. */
+.st-key-sky_popover_slot button > *,
+.st-key-sky_popover_slot_preview button > * { visibility: hidden !important; }
 /* Streamlit wraps the label in an inner <div><p>…</p></div>. Force it to
  * fill the button and center its content in both axes so there is no
  * residual indent from Streamlit's default padding. */

@@ -174,17 +174,12 @@ st.markdown(
 #     clicks route through Streamlit's internal navigation (no full reload,
 #     no white flash). CSS in design-handoff/styles.css targets the
 #     generated .st-key-* classes to make it look like the Figma deck-nav.
-CONDITION_MATERIAL = {
-    "rain": ":material/rainy:",
-    "snow": ":material/weather_snowy:",
-    "day": ":material/light_mode:",
-    "night": ":material/dark_mode:",
-    "cloud": ":material/cloud:",
-    "fog": ":material/foggy:",
-    "sunrise": ":material/wb_twilight:",
-    "sunset": ":material/wb_twilight:",
-}
-_condition_icon_material = CONDITION_MATERIAL.get(scene, ":material/cloud:")
+_chip_mask_url = _sky.icon_mask_url(scene)
+st.markdown(
+    f"<style>.st-key-station_chip_popover_slot "
+    f"{{--chip-icon-mask: {_chip_mask_url};}}</style>",
+    unsafe_allow_html=True,
+)
 
 if weather is not None:
     _chip_temp = f"{round(weather['temperature_f'])}°F"
@@ -209,7 +204,6 @@ with st.container(key="masthead", horizontal=True, vertical_alignment="center"):
         with st.container(key="station_chip_popover_slot"):
             with st.popover(
                 f"{active_station.nws_code} · {_chip_temp}",
-                icon=_condition_icon_material,
                 use_container_width=False,
             ):
                 st.markdown(

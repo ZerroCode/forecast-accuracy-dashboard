@@ -246,28 +246,23 @@ _tomorrow_local = _today_local + timedelta(days=1)
 # expose the Sky preview (Live / Clear / Night / Cloudy / Rain / Snow / Fog /
 # Sunrise / Sunset) as a 44px circular floating button bottom-right.
 
-_SKY_MATERIAL = {
-    "live": ":material/sync:",
-    "rain": ":material/rainy:",
-    "snow": ":material/weather_snowy:",
-    "day": ":material/light_mode:",
-    "night": ":material/dark_mode:",
-    "cloud": ":material/cloud:",
-    "fog": ":material/foggy:",
-    "sunrise": ":material/wb_twilight:",
-    "sunset": ":material/wb_twilight:",
-}
 _sky_preview_value = st.session_state.get("atm_sky_preview", "live")
-_sky_trigger_icon = _SKY_MATERIAL.get(_sky_preview_value, ":material/sync:")
 _is_live_sky = _sky_preview_value == "live"
+
+# Inject the CSS mask url for the current sky scene into a CSS variable
+# scoped to the sky-popover container. The button ::before pseudo-element
+# in styles.css reads --sky-icon-mask to render the inline SVG icon.
+_sky_mask = _sky.icon_mask_url(_sky_preview_value)
+st.markdown(
+    f"<style>.st-key-sky_popover_slot, .st-key-sky_popover_slot_preview "
+    f"{{--sky-icon-mask: {_sky_mask};}}</style>",
+    unsafe_allow_html=True,
+)
 
 with st.container(
     key=f"sky_popover_slot{'' if _is_live_sky else '_preview'}"
 ):
-    with st.popover(
-        "", icon=_sky_trigger_icon, use_container_width=False,
-        help="Sky preview",
-    ):
+    with st.popover("", use_container_width=False, help="Sky preview"):
         st.markdown(
             '<p class="popover-heading">Sky preview</p>',
             unsafe_allow_html=True,
@@ -276,7 +271,6 @@ with st.container(
             is_current_scene = scene_id == _sky_preview_value
             if st.button(
                 scene_label,
-                icon=_SKY_MATERIAL.get(scene_id, ":material/circle:"),
                 key=f"pick_sky_{scene_id}",
                 use_container_width=True,
                 type="primary" if is_current_scene else "secondary",
