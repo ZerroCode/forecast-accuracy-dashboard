@@ -383,28 +383,28 @@ if _obs is not None:
     _obs_nws_high = round(_obs_nws["forecast_high_f"]) if _obs_nws and _obs_nws.get("forecast_high_f") else None
     _obs_kalshi = kalshi_winning_bracket(_station.id, _obs_date, "high")
 
+    # All .score-line typography (dt / dd / p) is controlled by styles.css now.
+    # No inline font-size / line-height here — those were overriding the
+    # stylesheet and fighting the browser's default <dd> left margin.
     scorecard_cols: list[str] = []
-    # Actual (always)
     scorecard_cols.append(
         "<div>"
         "<dt>Actual high</dt>"
-        f'<dd class="display" style="font-size:34px;line-height:1">{atm.render_readout(f"{_actual_high}°")}</dd>'
-        "<p style=\"font-size:14px\">Observed</p>"
+        f'<dd class="display">{atm.render_readout(f"{_actual_high}°")}</dd>'
+        "<p>Observed</p>"
         "</div>"
     )
-    # NWS (if available)
     if _obs_nws_high is not None:
         _diff = _obs_nws_high - _actual_high
         _note = "Nailed it" if _diff == 0 else f"Missed by {abs(_diff)}°F"
         scorecard_cols.append(
             "<div>"
             "<dt>NWS forecast</dt>"
-            f'<dd class="display" style="font-size:34px;line-height:1">{atm.render_readout(f"{_obs_nws_high}°")}</dd>'
-            f'<p style="font-size:14px">{_note}</p>'
+            f'<dd class="display">{atm.render_readout(f"{_obs_nws_high}°")}</dd>'
+            f"<p>{_note}</p>"
             "</div>"
         )
-    # Model — hidden until live predictions exist
-    # Kalshi (if settled)
+    # Model column hidden until live predictions file exists.
     if _obs_kalshi:
         floor = _obs_kalshi.get("floor_strike") or ""
         cap = _obs_kalshi.get("cap_strike") or ""
@@ -420,8 +420,8 @@ if _obs is not None:
         scorecard_cols.append(
             "<div>"
             "<dt>Kalshi winner</dt>"
-            f'<dd class="display" style="font-size:34px;line-height:1">{atm.render_readout(value_str)}</dd>'
-            "<p style=\"font-size:14px\">Winning bracket</p>"
+            f'<dd class="display">{atm.render_readout(value_str)}</dd>'
+            "<p>Winning bracket</p>"
             "</div>"
         )
 
