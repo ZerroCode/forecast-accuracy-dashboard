@@ -96,6 +96,26 @@ section.main > div { padding-top: 0 !important; margin-top: 0 !important; }
  * once the theme toggle rewrites :root; fallback is dark navy. */
 html, body { background: var(--bg, #0d1828) !important; }
 
+/* Hide the tiny components.v1.html iframes we use for the theme-script
+ * and scroll-listener. They're purely functional; without this they show
+ * as dark rectangles in Streamlit's main layout because their wrapper
+ * stElementContainer inherits the theme background. position: absolute
+ * off-screen keeps the iframe mounted (script still runs) while removing
+ * it from layout and visual flow. */
+[data-testid="stElementContainer"]:has(> iframe[height="1"]),
+[data-testid="stElementContainer"]:has(> div > iframe[height="1"]) {
+  position: absolute !important;
+  top: -9999px !important;
+  left: -9999px !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+
 /* Force the atmosphere fonts everywhere, including Streamlit's native widgets */
 html, body, .stApp, .stApp * { font-family: 'Inter', sans-serif; }
 code, pre, kbd, samp, .font-mono { font-family: 'JetBrains Mono', monospace; }
