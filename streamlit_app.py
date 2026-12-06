@@ -215,7 +215,7 @@ with st.container(key="masthead", horizontal=True, vertical_alignment="center"):
                 for station in stations:
                     is_current_station = station.id == active_station.id
                     if st.button(
-                        f"{station.city} — {station.nws_code}",
+                        f"{station.city}  ({station.nws_code})",
                         key=f"pick_city_{station.id}",
                         use_container_width=True,
                         type="primary" if is_current_station else "secondary",

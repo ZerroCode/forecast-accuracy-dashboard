@@ -740,16 +740,25 @@ select option { background: #1a293b; color: #f7faff; }
 }
 
 /* --------------------------------------------------------------------- */
-/* Station-chip popover trigger (replaces old st.markdown chip)           */
+/* Station-chip popover trigger (replaces old st.markdown chip)          */
+/* ONLY the <button> itself gets the pill styling. Every Streamlit       */
+/* wrapper (the key'd container, stPopover wrapper, element container)   */
+/* is flat transparent so there's no nested "pill inside a pill".        */
 /* --------------------------------------------------------------------- */
-.st-key-station_chip_popover_slot { display: inline-flex; align-items: center; }
-.st-key-station_chip_popover_slot [data-testid="stPopover"] {
-  width: auto !important;
-}
+.st-key-station_chip_popover_slot,
+.st-key-station_chip_popover_slot > div,
+.st-key-station_chip_popover_slot [data-testid="stPopover"],
 .st-key-station_chip_popover_slot [data-testid="stPopover"] > div,
-.st-key-station_chip_popover_slot [data-testid="stPopoverButton"] button,
-.st-key-station_chip_popover_slot [data-testid="stBaseButton-secondary"],
-.st-key-station_chip_popover_slot [data-testid="stBaseButton-primary"] {
+.st-key-station_chip_popover_slot [data-testid="stElementContainer"] {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  width: auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+.st-key-station_chip_popover_slot button {
   background: var(--chip-bg) !important;
   border: 1px solid var(--chip-border) !important;
   color: var(--chip-text) !important;
@@ -813,45 +822,55 @@ select option { background: #1a293b; color: #f7faff; }
   color: var(--popover-text) !important;
   opacity: .72;
 }
-/* Buttons inside the popover (station picker + sky picker). They render as
- * stButton widgets with their own default chrome — strip it. */
+/* Buttons inside the popover (station picker + sky picker). Streamlit's
+ * secondaryBackgroundColor from config.toml wins by default for secondary
+ * buttons, so we must override with high specificity on every variant. */
+[data-baseweb="popover"] button,
+div[data-baseweb="popover"] button,
 [data-baseweb="popover"] [data-testid="stButton"] button,
 [data-baseweb="popover"] [data-testid="stBaseButton-secondary"],
 [data-baseweb="popover"] button[kind="secondary"] {
   background: var(--button-bg) !important;
+  background-image: none !important;
   color: var(--button-text) !important;
   border: 1px solid var(--button-border) !important;
   border-radius: 10px !important;
   font: 500 14px/1.3 'Inter', sans-serif !important;
-  padding: 10px 12px !important;
-  min-height: 40px !important;
+  padding: 10px 14px !important;
+  min-height: 42px !important;
   width: 100% !important;
   justify-content: flex-start !important;
   text-align: left !important;
   box-shadow: none !important;
   transition: background 150ms var(--ease);
-  margin-bottom: 4px !important;
+  margin: 0 0 6px 0 !important;
 }
-[data-baseweb="popover"] [data-testid="stButton"] button:hover,
-[data-baseweb="popover"] button[kind="secondary"]:hover {
+[data-baseweb="popover"] button p,
+[data-baseweb="popover"] button div,
+[data-baseweb="popover"] button span {
+  color: var(--button-text) !important;
+  background: transparent !important;
+  margin: 0 !important;
+  line-height: 1.3 !important;
+}
+[data-baseweb="popover"] button:hover,
+div[data-baseweb="popover"] button:hover {
   background: var(--button-bg-hover) !important;
+  border-color: var(--button-border) !important;
 }
 [data-baseweb="popover"] [data-testid="stBaseButton-primary"],
-[data-baseweb="popover"] button[kind="primary"] {
+[data-baseweb="popover"] button[kind="primary"],
+div[data-baseweb="popover"] button[kind="primary"] {
   background: var(--button-primary-bg) !important;
   color: var(--button-primary-text) !important;
   border: 1px solid var(--button-primary-bg) !important;
-  border-radius: 10px !important;
-  font: 600 14px/1.3 'Inter', sans-serif !important;
-  padding: 10px 12px !important;
-  min-height: 40px !important;
-  width: 100% !important;
-  justify-content: flex-start !important;
-  text-align: left !important;
-  box-shadow: none !important;
-  margin-bottom: 4px !important;
+  font-weight: 600 !important;
 }
-[data-baseweb="popover"] button p { margin: 0 !important; color: inherit !important; }
+[data-baseweb="popover"] button[kind="primary"] p,
+[data-baseweb="popover"] button[kind="primary"] div,
+[data-baseweb="popover"] button[kind="primary"] span {
+  color: var(--button-primary-text) !important;
+}
 
 /* --------------------------------------------------------------------- */
 /* Floating sky popover (Today page only, bottom-right)                  */
@@ -882,13 +901,32 @@ select option { background: #1a293b; color: #f7faff; }
   background: var(--chip-bg) !important;
   border: 1px solid var(--chip-border) !important;
   color: var(--chip-text) !important;
-  font-size: 20px !important;
+  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', 'Inter', sans-serif !important;
+  font-size: 22px !important;
+  line-height: 1 !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
+  text-align: center !important;
   box-shadow: 0 6px 18px rgba(0, 0, 0, .28) !important;
   position: relative;
   overflow: visible !important;
+}
+.st-key-sky_popover_slot button p,
+.st-key-sky_popover_slot_preview button p,
+.st-key-sky_popover_slot button > div,
+.st-key-sky_popover_slot_preview button > div {
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: 1 !important;
+  font-size: 22px !important;
+  font-family: inherit !important;
+  color: inherit !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: 100% !important;
 }
 .st-key-sky_popover_slot button:hover,
 .st-key-sky_popover_slot_preview button:hover {
