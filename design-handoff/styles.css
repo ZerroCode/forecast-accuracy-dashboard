@@ -519,14 +519,17 @@ select option { background: #1a293b; color: #f7faff; }
 /* ---- Masthead built from st.container + st.page_link widgets ---------- */
 /* Force grid 1fr auto 1fr so wordmark / nav / station land exactly where they
  * should regardless of Streamlit's own horizontal-flex defaults. */
-/* Edge-to-edge masthead so the nav tabs can spread across the full viewport
- * width (Goonies-style), while the hero + cards below still live inside the
- * 1200px block-container.
- *   - auto | 1fr | auto columns: wordmark hugs the left padding, nav
- *     occupies all the remaining middle space (and spreads its 4 tabs
- *     evenly inside), chip + toggle hug the right padding. */
+/* Edge-to-edge masthead pinned to viewport-top via position: fixed.
+ * This is the only reliable way to beat whatever padding Streamlit's
+ * stMainBlockContainer / stLayoutWrapper emotion classes are applying —
+ * fixed takes the masthead out of normal flow entirely. The block-
+ * container below gets a matching padding-top to account for it. */
 .st-key-masthead {
-  position: sticky !important; top: 0 !important; z-index: 20 !important;
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 100 !important;
   isolation: isolate !important;
   display: grid !important;
   grid-template-columns: auto 1fr auto !important;
@@ -534,12 +537,15 @@ select option { background: #1a293b; color: #f7faff; }
   gap: 32px !important;
   width: 100vw !important;
   max-width: none !important;
-  margin-inline: calc(50% - 50vw) !important; /* break out of .block-container */
+  margin: 0 !important;
   padding-inline: clamp(24px, 4vw, 48px) !important;
   min-height: 56px !important;
-  padding-block: 6px 10px !important; /* tiny top, a bit more bottom for the cloud */
+  padding-block: 8px 12px !important;
   flex-wrap: nowrap !important;
 }
+/* Give the page content the masthead's height back so it isn't hidden
+ * under the fixed header. */
+.block-container { padding-top: 76px !important; }
 .st-key-masthead_wordmark { justify-self: start !important; }
 
 /* Right slot: chip + circular theme toggle. Must stay on ONE row — Streamlit's
