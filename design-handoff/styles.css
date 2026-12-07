@@ -1,0 +1,1510 @@
+/* ==========================================================================
+ * Forecast Ledger — flattened stylesheet for Streamlit
+ *
+ * Combines design-handoff/index.css + design-handoff/sky.css from the Figma
+ * Make source. Every color, size, spacing, variable, hover effect and
+ * @keyframes is preserved verbatim.
+ *
+ * Minimum Streamlit adaptations (noted in-place):
+ *   - `@import 'tailwindcss'` and `@theme { ... }` removed (Tailwind-only syntax).
+ *     The font variables that lived in @theme are moved into :root.
+ *   - `@layer base { ... }` and `@layer components { ... }` wrappers are
+ *     unwrapped.
+ *   - The Figma source scoped nearly every rule under `.deck`, `.atmosphere`,
+ *     or `.deck.atmosphere` — classes set on the React root. Streamlit's
+ *     HTML sanitizer strips the `<script>` we'd use to add those classes to
+ *     body, so the scoping prefixes have been dropped and rules apply at
+ *     document scope. :root carries the dark atmosphere palette as default.
+ *   - `url('/forecast-storm.webp')` becomes `url('./app/static/forecast-storm.webp')`
+ *     for Streamlit's static-serving prefix.
+ *   - The top-level sky container is renamed `.fl-sky.fl-sky--{scene}` per
+ *     the handoff brief. Inner element names (`.sky-cloud-plate`,
+ *     `.sky-horizon`, `.precipitation`, etc.) are unchanged.
+ *   - A short "Streamlit chrome" block at the top hides Streamlit's menu,
+ *     header, sidebar toggles, and makes `.stApp` transparent so the sky
+ *     renders behind the main content.
+ * ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&display=swap');
+
+/* Force Material Symbols font on any element that carries an icon class or
+ * testid Streamlit generates. Without this the ligature identifier
+ * ("sync", "light_mode", "expand_more") renders as plain text when the
+ * font hasn't finished loading in time. */
+[class*="material-symbols"],
+[data-testid*="stIconMaterial"],
+[data-testid*="IconMaterial"],
+.material-symbols-rounded,
+.material-symbols-outlined {
+  font-family: 'Material Symbols Rounded' !important;
+  font-weight: normal !important;
+  font-style: normal !important;
+  letter-spacing: normal !important;
+  text-transform: none !important;
+  white-space: nowrap !important;
+  word-wrap: normal !important;
+  direction: ltr !important;
+  font-feature-settings: 'liga' !important;
+  -webkit-font-feature-settings: 'liga' !important;
+  -webkit-font-smoothing: antialiased !important;
+}
+
+/* ---- Streamlit chrome -------------------------------------------------- */
+#MainMenu,
+footer,
+header[data-testid="stHeader"],
+[data-testid="stSidebar"],
+[data-testid="stSidebarCollapsedControl"],
+[data-testid="collapsedControl"],
+[data-testid="stToolbar"],
+[data-testid="stDecoration"],
+[data-testid="stStatusWidget"],
+[data-testid="stAppDeployButton"],
+[data-testid="stAppRunningIndicator"],
+[data-testid="stAppRunningContainer"] { display: none !important; height: 0 !important; }
+
+/* The default Streamlit running "dot" that pulses in the top-right — hide it;
+ * our masthead already reflects live state via the station chip. */
+.stRunningIndicator, .stApp > [class*="runningIndicator"] { display: none !important; }
+
+/* Kill every default margin/padding on the top of the document so the
+ * masthead can sit at pixel 0. */
+html, body { margin: 0 !important; padding: 0 !important; }
+.stApp { background: transparent !important; }
+[data-testid="stAppViewContainer"] { background: transparent !important; }
+[data-testid="stMain"],
+[data-testid="stMainBlockContainer"] { background: transparent !important; }
+/* Zero EVERY top padding in Streamlit's wrapper stack so the masthead can
+ * sit flush against the top edge. Streamlit's own stylesheet pads
+ * stMain / stMainBlockContainer / stAppViewContainer independently of
+ * .block-container — any one of them left non-zero shows up as the gap. */
+.block-container { padding-top: 0 !important; max-width: 1200px; }
+[data-testid="stMain"],
+[data-testid="stMainBlockContainer"],
+[data-testid="stAppViewContainer"],
+[data-testid="stAppScrollToBottomContainer"],
+.main,
+.stApp,
+.stApp > header,
+.stApp > div,
+.stApp > div:first-child,
+section.main,
+section.main > div { padding-top: 0 !important; margin-top: 0 !important; }
+
+/* Navy background painted directly on html/body so a Streamlit rerun or
+ * route change never flashes white. var(--bg) carries through to light mode
+ * once the theme toggle rewrites :root; fallback is dark navy. */
+html, body { background: var(--bg, #0d1828) !important; }
+
+/* Hide the tiny components.v1.html iframes we use for the theme-script
+ * and scroll-listener. They're purely functional; without this they show
+ * as dark rectangles in Streamlit's main layout because their wrapper
+ * stElementContainer inherits the theme background. position: absolute
+ * off-screen keeps the iframe mounted (script still runs) while removing
+ * it from layout and visual flow. */
+[data-testid="stElementContainer"]:has(> iframe[height="1"]),
+[data-testid="stElementContainer"]:has(> div > iframe[height="1"]) {
+  position: absolute !important;
+  top: -9999px !important;
+  left: -9999px !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+/* Force the atmosphere fonts everywhere, including Streamlit's native widgets */
+html, body, .stApp, .stApp * { font-family: 'Inter', sans-serif; }
+code, pre, kbd, samp, .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+/* ---- Theme tokens ------------------------------------------------------
+ *
+ * Every theme-dependent color is defined once per mode on :root[data-theme=…].
+ * data-theme is set on <html> by a tiny components-iframe script in
+ * streamlit_app.py so React-portaled elements (popovers, tooltips) inherit
+ * the right mode too.
+ * ----------------------------------------------------------------------- */
+:root {
+  --ease: cubic-bezier(.2,.8,.2,1);
+  --font-sans: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-display: 'Inter', sans-serif;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0d1828;
+  --paper: #131f32e8;
+  --paper-solid: #172443;
+  --ink: #f7faff;
+  --card-text: #f7faff;
+  --muted: #c0d0e4;
+  --card-muted: #9db0cf;
+  --blue: #b6ddff;
+  --line: #ffffff38;
+  --card-line: #ffffff26;
+  --wash: #31465d;
+  --orange: #ffd3ac;
+  --shadow: #1E2D6E;
+  --nav-cloud: #d7eaff;
+  --nav-glow: #eaf5ff;
+  --glass-hover: #26384cf0;
+  --chart-fill: #9ec9f1;
+  --sky-scrim: linear-gradient(96deg, #07101c9c, transparent 80%);
+  --masthead-fade: linear-gradient(#081329eb, #081329bf 52%, #08132900);
+  --nav-text: #ffffffb0;
+  --nav-text-current: #ffffff;
+  --chip-bg: #182b43cc;
+  --chip-border: #ffffff52;
+  --chip-text: #ffffff;
+  --popover-bg: #0f1d32f5;
+  --popover-text: #f7faff;
+  --popover-border: #ffffff40;
+  /* Popover buttons: secondary = translucent glass + white text; primary =
+   * solid blue + white text (strong contrast). */
+  --button-bg: #1b2b47;
+  --button-bg-hover: #263c5f;
+  --button-border: #ffffff2e;
+  --button-text: #f7faff;
+  --button-primary-bg: #4a85c8;
+  --button-primary-text: #ffffff;
+  --sun-opacity: 1;
+  --sun-rotate: 0deg;
+  --moon-opacity: 0;
+  --moon-rotate: -65deg;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #b8d4ec;
+  --paper: #ffffffe6;
+  --paper-solid: #ffffff;
+  --ink: #0f2340;
+  --card-text: #0f2340;
+  --muted: #48607a;
+  --card-muted: #48607a;
+  --blue: #2a548a;
+  --line: #0f234033;
+  --card-line: #0f234022;
+  --wash: #dae7f3;
+  --orange: #a84e2d;
+  --shadow: #0f234022;
+  --nav-cloud: #4a85c8;
+  --nav-glow: #2a548a;
+  --glass-hover: #ffffffee;
+  --chart-fill: #2a548a;
+  --sky-scrim: linear-gradient(94deg, #f0f7ffee, #f0f7ffbb 60%, #f0f7ff55);
+  --masthead-fade: linear-gradient(#f0f6ffe6, #f0f6ffb0 52%, #f0f6ff00);
+  --nav-text: #0f2340a0;
+  --nav-text-current: #0f2340;
+  --chip-bg: #ffffffd9;
+  --chip-border: #0f234040;
+  --chip-text: #0f2340;
+  --popover-bg: #ffffffee;
+  --popover-text: #0f2340;
+  --popover-border: #0f234022;
+  /* Popover buttons: secondary = white glass + navy text (readable at rest);
+   * primary = solid navy + white text (strong contrast — not light-blue). */
+  --button-bg: #ffffff;
+  --button-bg-hover: #eef3f9;
+  --button-border: #0f234028;
+  --button-text: #0f2340;
+  --button-primary-bg: #0f2340;
+  --button-primary-text: #ffffff;
+  --sun-opacity: 0;
+  --sun-rotate: -65deg;
+  --moon-opacity: 1;
+  --moon-rotate: 0deg;
+}
+/* Default (no data-theme set yet, e.g. before the iframe script fires):
+ * dark palette so the first paint matches the saved first-visit preference. */
+:root:not([data-theme]) {
+  color-scheme: dark;
+  --bg: #0d1828;
+  --paper: #131f32e8;
+  --ink: #f7faff;
+  --card-text: #f7faff;
+  --muted: #c0d0e4;
+  --blue: #b6ddff;
+  --line: #ffffff38;
+  --nav-text: #ffffffb0;
+  --nav-text-current: #ffffff;
+  --chip-bg: #182b43cc;
+  --chip-border: #ffffff52;
+  --chip-text: #ffffff;
+}
+body { background: var(--bg); color: var(--ink); }
+
+/* ---- Keyframes (verbatim, index.css + sky.css) ------------------------- */
+@keyframes enter { from { transform: translateY(16px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes grow { from { transform: scaleX(0); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
+@keyframes tick { from { transform: scaleY(0); opacity: 0; } to { transform: scaleY(1); opacity: 1; } }
+@keyframes drop { 0% { transform: translateY(-14px); opacity: 0; } 68% { transform: translateY(2px); opacity: 1; } 100% { transform: translateY(0); opacity: 1; } }
+@keyframes roll { from { transform: translateY(0); } to { transform: translateY(calc(-1em * var(--digit))); } }
+@keyframes paper-drift { to { transform: translate(24px, 24px); } }
+@keyframes sky-reveal { from { opacity: 0; } to { opacity: 1; } }
+@keyframes vapor-drift { from { transform: translateX(-4%) scale(1); } to { transform: translateX(5%) scale(1.08); } }
+@keyframes rainfall { from { transform: translate(90px,-165px) rotate(17deg); opacity: 0; } 18% { opacity: var(--particle-alpha); } 82% { opacity: var(--particle-alpha); } to { transform: translate(-78px,390px) rotate(17deg); opacity: 0; } }
+@keyframes snowfall { from { transform: translate(0,-110px); opacity: 0; } 25% { transform: translate(38px,40px); opacity: var(--particle-alpha); } 70% { transform: translate(-18px,230px); opacity: var(--particle-alpha); } to { transform: translate(27px,400px); opacity: 0; } }
+@keyframes twinkle { from { opacity: .13; transform: scale(.8); } to { opacity: var(--particle-alpha); transform: scale(1.12); } }
+@keyframes ripple { from { transform: scale(.18); opacity: .32; } to { transform: scale(1.55); opacity: 0; } }
+@keyframes sun-pulse { from { opacity: .55; transform: scale(.97); } to { opacity: .91; transform: scale(1.06); } }
+
+/* ---- Base ------------------------------------------------------------- */
+html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+h1,h2,h3,.display { font-family: var(--font-display); font-weight: 600; text-transform: none; letter-spacing: -.035em; }
+h1 { letter-spacing: -.055em; }
+button,select { cursor: pointer; }
+:where(a,button,select,summary,[tabindex]):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+/* ---- Layout + masthead ------------------------------------------------ */
+.deck-width { width: min(calc(100% - 40px), 1200px); margin-inline: auto; }
+.graph-paper { position: fixed; inset: 0; z-index: -1; overflow: hidden; opacity: .05; pointer-events: none; }
+.graph-paper svg { position: absolute; inset: -24px 0 0 -24px; width: calc(100% + 24px); height: calc(100% + 24px); animation: paper-drift 60s var(--ease) infinite; }
+
+.masthead { position: sticky; top: 0; z-index: 20; isolation: isolate; color: white; border: 0; background: transparent; }
+.masthead::before { content: ''; position: absolute; z-index: -1; inset: 0 0 -18px; pointer-events: none; background: linear-gradient(#081329eb,#081329bf 52%,#08132900); opacity: 0; transition: opacity 250ms var(--ease); }
+.masthead[data-scrolled='true']::before { opacity: 1; }
+.masthead,.deck-card,.station-chip,.theme-button { transition: background-color 400ms var(--ease), color 400ms var(--ease), transform 180ms var(--ease); }
+.masthead-inner { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); gap: 8px; min-height: 72px; align-items: center; padding: 0; }
+.wordmark { justify-self: start; font: 600 23px/1 var(--font-sans); min-height: 44px; white-space: nowrap; letter-spacing: -.055em; background: transparent; border: 0; color: inherit; padding: 0; text-decoration: none; }
+.deck-nav { display: flex; align-items: center; gap: 44px; isolation: isolate; position: relative; align-self: stretch; }
+/* (Old plain-HTML .deck-nav / .station-chip / .theme-button rules removed —
+ * we no longer render an HTML masthead. The actual masthead is built from
+ * st.container + st.page_link + st.popover wrappers; those are styled via
+ * .st-key-* selectors further down.) */
+
+/* ---- Enter animation + small chips ------------------------------------ */
+.enter { animation: enter 600ms var(--ease) var(--delay,0ms) backwards; }
+.sample, .closest { display: inline-block; font: 600 12px/1.2 var(--font-mono); text-transform: uppercase; letter-spacing: .07em; border: 1px solid currentColor; padding: 3px 6px; }
+.closest { margin-left: 6px; background: var(--wash); color: var(--ink); }
+
+/* ---- Cards + buttons -------------------------------------------------- */
+.deck-card {
+  position: relative; isolation: isolate;
+  border: 1px solid var(--card-line, var(--line));
+  border-radius: 24px;
+  background: var(--paper);
+  color: var(--card-text, var(--ink));
+  backdrop-filter: blur(21px) saturate(125%);
+  transition: transform 220ms var(--ease), background-color 220ms var(--ease), border-color 220ms var(--ease);
+  padding: 22px 24px;
+}
+.deck-card:hover { background: var(--glass-hover); border-color: var(--line); transform: translateY(-2px); }
+/* All text inside a card inherits card-text so light/dark cards contrast.
+ * EXCEPTION: anything inside a .deck-button is deliberately inverted (the
+ * button's background is the ink color, so the label + arrow must stay as
+ * var(--bg)). The :not(...) chain excludes those descendants. */
+.deck-card :is(h1, h2, h3, h4, p, dt, dd, li, figcaption, span, .bar-value):not(.deck-button):not(.deck-button *) {
+  color: var(--card-text, var(--ink)) !important;
+}
+.deck-card :is(.muted, small, figcaption):not(.deck-button):not(.deck-button *) {
+  color: var(--card-muted, var(--muted)) !important;
+}
+/* CTA button inside a card keeps its intended "ink background + bg-colored
+ * text" scheme — explicit high-specificity override beats any stray
+ * descendant rule that still tries to color the label. */
+.deck-card .deck-button,
+.deck-card .deck-button * {
+  color: var(--bg) !important;
+}
+.deck-card .deck-button svg { stroke: var(--bg) !important; }
+.report-glass { padding: 22px 24px; }
+
+/* Pill-shape CTA button with a label on the left and an animated arrow on
+ * the right. Equal 24px padding both sides, label + arrow justify-space-
+ * between so they sit exactly on the inner edges of the pill. */
+.deck-button {
+  position: relative; isolation: isolate;
+  display: inline-flex; align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 0 24px;
+  min-height: 52px;
+  border-radius: 999px;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+  font: 700 13px/1 var(--font-sans);
+  text-transform: uppercase;
+  text-decoration: none;
+  letter-spacing: .06em;
+  transition: transform 180ms var(--ease),
+              background 180ms var(--ease),
+              box-shadow 220ms var(--ease);
+}
+.deck-button__label { display: inline-block; white-space: nowrap; }
+/* Pure-CSS chevron arrow drawn with borders. 10x10 square, top + right
+ * borders, rotated 45° = right-pointing chevron. No SVG, no font, no
+ * dependency on anything that could get stripped or recolored. */
+.deck-button__arrow {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-top: 2.5px solid currentColor;
+  border-right: 2.5px solid currentColor;
+  transform: rotate(45deg);
+  transform-origin: center;
+  transition: transform 220ms var(--ease), margin 220ms var(--ease);
+  flex: 0 0 auto;
+  /* Hide the SVG child so it doesn't double-draw. */
+}
+.deck-button__arrow svg { display: none !important; }
+.deck-button:hover,
+.deck-button:focus-visible {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px -14px color-mix(in srgb, var(--ink) 55%, transparent);
+}
+.deck-button:hover .deck-button__arrow,
+.deck-button:focus-visible .deck-button__arrow {
+  transform: rotate(45deg) translate(3px, -3px);
+}
+.deck-button:active { transform: translateY(0); }
+.deck-button:active .deck-button__arrow { transform: rotate(45deg) translate(5px, -5px); }
+.deck-button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .deck-button, .deck-button__arrow { transition: none !important; }
+  .deck-button:hover, .deck-button:focus-visible { transform: none !important; }
+  .deck-button:hover .deck-button__arrow { transform: none !important; }
+}
+
+/* ---- Readout (rolling digits) ----------------------------------------- */
+.readout { display: inline-flex; align-items: baseline; white-space: nowrap; font-variant-numeric: tabular-nums; line-height: 1; }
+.digit-window { display: inline-block; height: 1em; overflow: hidden; vertical-align: bottom; }
+.digit-strip { display: grid; transform: translateY(calc(-1em * var(--digit))); animation: roll 700ms var(--ease) both; }
+.digit-strip > span { display: block; height: 1em; }
+
+/* ---- Hero / Today ----------------------------------------------------- */
+/* (Old City / Sky selectbox pill rules removed — those UIs are now
+ * popovers: the City selector is the station-chip popover in the masthead
+ * and the Sky selector is the floating 44px round popover bottom-right
+ * on the Today page.) */
+.hero-control { display: flex; align-items: center; gap: 5px; padding-inline: 10px 5px; min-height: 44px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); font-size: 14px; white-space: nowrap; color: var(--ink); }
+.hero-control span { color: var(--muted); }
+.hero-control select { min-width: 0; min-height: 44px; max-width: 100%; padding-inline: 2px 3px; color: var(--ink); font-weight: 600; background: transparent; border: 0; appearance: none; }
+select option { background: #1a293b; color: #f7faff; }
+
+.weather-hero { display: grid; grid-template-columns: minmax(0,1.16fr) minmax(0,1fr); position: relative; align-items: end; gap: clamp(18px,5vw,64px); padding: 6px 0 23px; }
+.weather-kicker { display: flex; align-items: center; gap: 8px; text-transform: uppercase; font: 500 12px/1.4 var(--font-mono); letter-spacing: .12em; color: var(--muted); }
+.weather-kicker > span { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); opacity: .8; }
+.hero-observation h1 { font-size: clamp(2.45rem,5.3vw,4.7rem); line-height: 1.05; margin-top: 8px; color: var(--ink); }
+.hero-temperature { font-size: clamp(5.5rem,11vw,9rem); line-height: 1; font-weight: 200; letter-spacing: -.095em; margin-top: 2px; color: var(--ink); }
+.hero-condition { font-size: clamp(1.15rem,3vw,1.6rem); font-weight: 500; }
+.hero-range { margin-top: 4px; }
+.hero-station { margin-top: 9px; color: var(--muted); font-family: var(--font-mono); font-size: 14px; }
+
+.tomorrow-card { padding: 19px 21px 12px; }
+.tomorrow-card h2 { font-size: clamp(20px,3vw,27px); }
+.tomorrow-date { margin-top: 3px; color: var(--muted); font: 12px/1.4 var(--font-mono); }
+.tomorrow-card dl { margin-top: 11px; }
+.tomorrow-row { display: grid; grid-template-columns: 27px minmax(0,1fr) auto; gap: 9px; align-items: center; border-top: 1px solid var(--line); min-height: 54px; padding: 7px 0; }
+.tomorrow-icon { color: var(--blue); }
+.tomorrow-row dt { font-size: 15px; font-weight: 600; }
+.tomorrow-row dt small { display: block; margin-top: 2px; color: var(--muted); font-size: 14px; font-weight: 400; }
+.tomorrow-row dd { font-weight: 300; font-size: clamp(23px,3vw,33px); line-height: 1; letter-spacing: -.055em; padding-right: 2px; }
+
+/* ---- Thermometer ------------------------------------------------------ */
+.thermo-card { padding: 19px 24px 13px; }
+.thermometer { position: relative; height: 175px; margin: 2px 18px 0; }
+.thermo-axis { position: absolute; inset: 81px 0 auto; height: 2px; background: currentColor; animation: grow 550ms var(--ease) both; transform-origin: left; }
+.thermo-band { position: absolute; top: 51px; height: 31px; background: color-mix(in srgb, var(--blue) 14%, transparent); border: 1px solid var(--line); text-align: center; padding-top: 5px; font: 600 12px/1.2 var(--font-mono); text-transform: uppercase; transform-origin: 50% center; animation: grow 550ms var(--ease) 180ms both; }
+.thermo-tick { position: absolute; top: 83px; height: 6px; border-left: 1px solid; transform-origin: top; animation: tick 500ms var(--ease) var(--delay) both; }
+.thermo-tick.major { height: 12px; }
+.thermo-tick span { position: absolute; top: 15px; left: 0; transform: translateX(-50%); font: 12px/1 var(--font-mono); white-space: nowrap; }
+.thermo-marker { position: absolute; top: 81px; width: 0; animation: drop 560ms var(--ease) var(--delay) backwards; transition: opacity 180ms var(--ease); }
+.thermo-markers:has(.thermo-marker:is(:hover,:focus-within)) .thermo-marker:not(:hover,:focus-within) { opacity: .4; }
+.thermo-marker:is(:hover,:focus-within) { z-index: 4; }
+.thermo-target { display: block; position: absolute; bottom: 0; min-width: 44px; min-height: 44px; white-space: nowrap; transition: transform 180ms var(--ease); background: transparent; border: 0; color: inherit; }
+.marker-label { display: grid; row-gap: 2px; font: 600 clamp(17px,3vw,26px)/1.05 var(--font-sans); transition: transform 180ms var(--ease); }
+.marker-label small { font: 600 12px/1.15 var(--font-mono); text-transform: uppercase; }
+.thermo-target::after { content: ''; width: 13px; height: 13px; border: 2px solid; border-radius: 50% 50% 50% 0; rotate: -45deg; position: absolute; bottom: -5px; }
+.nws .thermo-target { padding-left: 10px; padding-bottom: 32px; text-align: left; }
+.nws .thermo-target::after { left: -6px; background: var(--blue); border-color: var(--ink); }
+.model .thermo-target { right: 0; padding-right: 10px; padding-bottom: 32px; text-align: right; }
+.model .thermo-target::after { right: -6px; background: var(--card-text, var(--ink)); border-color: var(--muted); }
+.market .thermo-target { top: 37px; bottom: auto; translate: -26% 0; }
+.market .thermo-target::after { display: none; }
+.thermo-markers { position: absolute; inset: 0; pointer-events: none; }
+.thermo-target { pointer-events: auto; }
+.market { width: var(--bracket); }
+.market::before { content: ''; position: absolute; inset: 3px 0 auto; height: 7px; background: var(--orange); box-shadow: 0 0 10px var(--orange); }
+.thermo-marker:is(:hover,:focus-within) .thermo-target { transform: translateY(-4px); }
+.thermo-marker:is(:hover,:focus-within) .marker-label { transform: scale(1.05); }
+.chart-tip { position: absolute; z-index: 5; pointer-events: none; opacity: 0; padding: 7px 9px; background: var(--ink); color: var(--bg); border: 1px solid var(--bg); font: 12px/1.4 var(--font-mono); white-space: nowrap; transition: opacity 180ms var(--ease); }
+.thermo-marker .chart-tip { left: 0; bottom: 76px; translate: -50% 0; }
+.thermo-marker:is(:hover,:focus-within) .chart-tip,
+.bar-row:is(:hover,:focus-visible) .chart-tip { opacity: 1; }
+
+/* ---- Scorecard ("How did yesterday go?") ------------------------------ */
+/* Horizontal scorecard row with evenly-shared columns (1-4 depending on
+ * which data is present). flex: 1 means every column always gets equal
+ * share, so a single-column state fills the card width instead of being
+ * crammed into 25%. */
+.score-line {
+  display: flex;
+  margin-top: 16px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  gap: 0;
+}
+.score-line > div {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.score-line > div:first-child { padding-left: 0; }
+.score-line > div:last-child  { padding-right: 0; }
+.score-line > div + div { border-left: 1px solid var(--line); padding-left: 24px; }
+
+.score-line dt {
+  font: 600 12px/1.2 var(--font-mono);
+  margin: 0 0 10px 0;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--card-muted, var(--muted));
+}
+/* Browser's default <dd> margin-left is ~40px — zero it so the number
+ * aligns with the label above and the caption below. */
+.score-line dd {
+  margin: 0 !important;
+  padding: 0 !important;
+  font-weight: 300;
+  font-size: clamp(2.1rem, 3.4vw, 2.8rem);
+  line-height: 1;
+  letter-spacing: -.035em;
+  color: var(--card-text, var(--ink));
+  font-variant-numeric: tabular-nums;
+}
+.score-line p {
+  margin: 10px 0 0 0;
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--card-muted, var(--muted));
+}
+
+/* ---- Bar list (Accuracy, Model vs Market) ----------------------------- */
+.bar-list { display: grid; gap: 8px; }
+.bar-row { position: relative; display: grid; grid-template-columns: minmax(88px,1fr) minmax(30px,3fr) 63px; align-items: center; gap: 9px; min-height: 44px; font-size: 14px; transition: opacity 180ms var(--ease); }
+.bar-row.with-rate { grid-template-columns: minmax(88px,1fr) minmax(30px,3fr) 63px 69px; }
+.bar-track { position: relative; height: 24px; border-bottom: 1px solid var(--line); }
+.bar-fill { position: absolute; inset-block: 0; border: 1px solid transparent; background: var(--chart-fill); transform-origin: left; animation: grow 540ms var(--ease) var(--delay) both; }
+.bar-fill.negative { transform-origin: right; }
+.bar-fill.filled { background: var(--chart-fill); }
+.bar-value { text-align: right; font: 600 18px/1 var(--font-sans); transition: transform 180ms var(--ease); }
+.bar-list:has(.bar-row:is(:hover,:focus-visible)) .bar-row:not(:hover,:focus-visible) { opacity: .35; }
+.bar-row:is(:hover,:focus-visible) .bar-value { transform: scale(1.1); }
+.bar-row:is(:hover,:focus-visible) .bar-fill { background: var(--chart-fill); filter: brightness(1.08); }
+.bar-row .chart-tip { bottom: calc(100% - 2px); right: 0; }
+
+/* ---- Heatmap ---------------------------------------------------------- */
+.heatmap { width: 100%; border-collapse: separate; border-spacing: 4px; text-align: center; font-size: 14px; }
+.heatmap th { font-weight: 600; }
+.heatmap th[scope="row"] { text-align: left; font-weight: 500; padding-right: 8px; }
+.heatmap td { padding: 0; }
+.heatmap td button { min-height: 44px; width: 100%; font: 500 14px/1 var(--font-mono); border: 0; background: transparent; color: inherit; border-radius: 4px; cursor: pointer; }
+.heatmap td, .heatmap button { transition: opacity 180ms var(--ease), transform 180ms var(--ease); }
+.heatmap [data-dim='true'] { opacity: .5; }
+.heatmap [data-match='true'] { text-decoration: underline; text-underline-offset: 4px; }
+.heatmap [data-hot='true'] { position: relative; z-index: 1; transform: scale(1.05); outline: 2px solid var(--ink); outline-offset: 1px; box-shadow: 0 0 12px #d3e9ff7a; }
+
+/* ---- Page title (Accuracy / Model vs Market / How It Works hero) ----- */
+.page-title {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 24px;
+  margin-top: 8px;
+  margin-bottom: 8px;
+}
+.page-title p.eyebrow {
+  font: 500 12px/1.4 'JetBrains Mono', monospace !important;
+  letter-spacing: .12em !important;
+  text-transform: uppercase !important;
+  color: var(--muted) !important;
+  margin: 0 0 12px 0 !important;
+}
+.page-title h1 {
+  font-family: 'Inter', sans-serif !important;
+  font-size: clamp(2.8rem, 6vw, 4.8rem) !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  letter-spacing: -.055em !important;
+  color: var(--ink) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  text-transform: none !important;
+}
+.page-title p.subhead {
+  margin: 16px 0 0 0 !important;
+  max-width: 48rem !important;
+  color: var(--muted) !important;
+  font-size: clamp(1rem, 1.4vw, 1.1rem) !important;
+  line-height: 1.5 !important;
+}
+
+/* ---- Pipeline timeline (How It Works) -------------------------------- */
+.pipeline-steps {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0;
+  margin-top: 32px;
+  list-style: none;
+  padding: 0;
+}
+.pipeline-steps li {
+  position: relative;
+  padding: 0 24px 0 0;
+  list-style: none;
+}
+.pipeline-steps li::before {
+  content: '';
+  position: absolute;
+  top: 9px;
+  left: 7px;
+  right: 0;
+  border-top: 1px dashed var(--blue);
+}
+.pipeline-steps li:last-child::before { display: none; }
+.pipeline-steps li::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 0;
+  width: 15px; height: 15px;
+  border: 1px solid var(--blue);
+  border-radius: 50%;
+  background: var(--bg);
+}
+.pipeline-steps li > span.dot {
+  position: absolute;
+  top: 8px;
+  left: 5px;
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--blue);
+  z-index: 1;
+}
+.pipeline-steps li p.index {
+  font: 500 12px/1.4 'JetBrains Mono', monospace !important;
+  color: var(--blue) !important;
+  margin: 36px 0 4px 0 !important;
+  letter-spacing: .08em !important;
+}
+.pipeline-steps li h3 {
+  font: 600 18px/1.2 'Inter', sans-serif !important;
+  margin: 4px 0 8px 0 !important;
+  color: var(--ink) !important;
+  text-transform: none !important;
+}
+.pipeline-steps li p.desc {
+  margin: 0 !important;
+  max-width: 34ch !important;
+  font-size: 14px !important;
+  line-height: 1.5 !important;
+  color: var(--muted) !important;
+}
+
+.pipeline-health {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: 1fr 2fr;
+  padding-top: 40px;
+  border-top: 1px solid var(--line);
+  margin-top: 32px;
+}
+.pipeline-health > div:first-child h2 {
+  font-size: clamp(1.75rem, 3vw, 2.25rem) !important;
+  font-weight: 600 !important;
+  margin: 0 !important;
+  color: var(--ink) !important;
+}
+.pipeline-health dl {
+  border-top: 1px solid var(--line);
+  margin: 0;
+  padding: 0;
+}
+.pipeline-health dl > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.pipeline-health dt { color: var(--muted); font-size: 14px; margin: 0; }
+.pipeline-health dd {
+  font-weight: 300 !important;
+  font-size: clamp(2rem, 3.5vw, 2.75rem) !important;
+  line-height: 1 !important;
+  letter-spacing: -.045em !important;
+  margin: 0 !important;
+  color: var(--ink) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Deck-card content styling: ensure inside-card h2 renders big ----- */
+.deck-card h2 {
+  font-family: 'Inter', sans-serif !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  letter-spacing: -.02em !important;
+  color: var(--ink) !important;
+  margin: 0 !important;
+}
+
+/* ---- Footer ----------------------------------------------------------- */
+.atmosphere-footer {
+  margin-top: 40px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding: 16px 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.atmosphere-footer a { color: inherit; text-underline-offset: 4px; }
+
+/* ---- Sky stage (renamed from .sky-stage/.live-sky/.scene-X to .fl-sky--X) */
+.fl-sky { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.fl-sky .live-sky { position: absolute; inset: 0; background: linear-gradient(164deg, var(--sky-top), var(--sky-mid) 57%, var(--sky-bottom)); overflow: hidden; --sky-top: #202f44; --sky-mid: #455d76; --sky-bottom: #899daa; --mist: #a3bacb; }
+.fl-sky--rain .live-sky    { --sky-top: #26364c; --sky-mid: #435d76; --sky-bottom: #8195a9; --mist: #a7bdd0; }
+.fl-sky--snow .live-sky    { --sky-top: #526b84; --sky-mid: #829aaf; --sky-bottom: #c5d1e0; --mist: #e0ebf6; }
+.fl-sky--day .live-sky     { --sky-top: #245aa4; --sky-mid: #5a9ad1; --sky-bottom: #b5def0; --mist: #d6edff; }
+.fl-sky--night .live-sky   { --sky-top: #070d22; --sky-mid: #15294b; --sky-bottom: #3f5574; --mist: #829abd; }
+.fl-sky--cloud .live-sky   { --sky-top: #41566d; --sky-mid: #8097ae; --sky-bottom: #c8d6e1; --mist: #d7e3e9; }
+.fl-sky--fog .live-sky     { --sky-top: #566a7e; --sky-mid: #96a9b6; --sky-bottom: #c9d5da; --mist: #e7edf0; }
+.fl-sky--sunrise .live-sky { --sky-top: #4a5e90; --sky-mid: #a57ea3; --sky-bottom: #ffba8f; --mist: #ffdac8; }
+.fl-sky--sunset .live-sky  { --sky-top: #303860; --sky-mid: #895b87; --sky-bottom: #ee9a76; --mist: #ffc7b0; }
+
+.fl-sky .sky-scrim { position: absolute; inset: 0; background: var(--sky-scrim); pointer-events: none; }
+.sky-horizon { position: absolute; inset: 0; opacity: .5; }
+.phase-morning .sky-horizon { background: linear-gradient(transparent 60%, #ffd5a957); }
+.phase-evening .sky-horizon { background: linear-gradient(transparent 48%, #f0a0a958); }
+
+.sky-cloud-plate, .sky-cloud-veil { position: absolute; inset: -9%; background: url('./app/static/forecast-storm.webp') center 42% / cover no-repeat; animation: vapor-drift 70s var(--ease) infinite alternate; }
+.sky-cloud-plate { opacity: .7; }
+.sky-cloud-veil  { opacity: .33; filter: blur(12px); mask-image: radial-gradient(ellipse at 76% 29%, #000, transparent 65%); background-position: 80% 30%; animation-duration: 43s; animation-direction: alternate-reverse; }
+.fl-sky--rain .sky-cloud-plate { opacity: .88; }
+.fl-sky--cloud .sky-cloud-plate { opacity: .85; filter: brightness(1.38) saturate(.72); }
+.fl-sky--snow .sky-cloud-plate,
+.fl-sky--fog .sky-cloud-plate { opacity: .43; filter: brightness(1.65) saturate(.56) blur(3px); mix-blend-mode: luminosity; }
+.fl-sky--day .sky-cloud-plate { opacity: .56; filter: brightness(1.7) saturate(.65); mix-blend-mode: screen; mask-image: linear-gradient(transparent 18%, #0006 43%, #000 81%); }
+.fl-sky--day .sky-cloud-veil,
+.fl-sky--night .sky-cloud-veil { opacity: .15; }
+.fl-sky--night .sky-cloud-plate { opacity: .44; mask-image: linear-gradient(transparent 22%, #000 84%); }
+.fl-sky--sunrise .sky-cloud-plate,
+.fl-sky--sunset .sky-cloud-plate { opacity: .76; filter: sepia(.5) hue-rotate(304deg) saturate(1.55) brightness(1.4); mix-blend-mode: screen; }
+
+.natural-sun { position: absolute; inset: -12% -14% 0 22%; background: radial-gradient(circle at 72% 32%, #fffef4 0 1.3%, #fff6d5e5 2%, #ffdf8c8a 6%, #ffd68a44 12%, transparent 32%), conic-gradient(from 25deg at 72% 32%, transparent, #fff3c124, transparent 20%, #ffe7a61b, transparent 50%, #ffe2a21c, transparent 78%); mask-image: radial-gradient(circle at 72% 32%, #000, transparent 51%); animation: sun-pulse 18s var(--ease) infinite alternate; }
+.natural-moon { position: absolute; width: clamp(38px, 6vw, 86px); aspect-ratio: 1; right: 17%; top: 19%; filter: drop-shadow(0 0 18px #d4e8ff66); }
+.natural-moon span { display: block; width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle at 40% 65%, #899ab15d, transparent 22%), radial-gradient(circle at 60% 58%, #a2b5ca8a, transparent 15%), linear-gradient(135deg, #f6fbff, #becfe5); mask-image: radial-gradient(circle at 70% 25%, transparent 45%, #000 47%); }
+.natural-horizon { position: absolute; inset: 24% -10% 0; background: radial-gradient(ellipse at 69% 79%, #ffe0a7c9, #ffc09168 16%, #e5848d45 35%, transparent 68%); }
+
+.fog-lines { position: absolute; inset: 42% -20% 0; }
+.fog-lines span { display: block; height: 17%; margin: 3% 12%; border-radius: 100vw; background: #d5e8f3; opacity: .29; filter: blur(32px); animation: vapor-drift 26s var(--ease) infinite alternate; }
+.fog-lines span:nth-child(even) { animation-direction: alternate-reverse; }
+
+.precipitation { position: absolute; inset: 0; pointer-events: none; }
+.precipitation i { position: absolute; left: var(--x); top: var(--y); --particle-alpha: .32; }
+.precipitation i.near { --particle-alpha: .61; }
+.fl-sky--rain .precipitation i { width: 1px; height: var(--streak); border-radius: 6px; background: linear-gradient(transparent, #bce0ffb3 72%, #d9edff20); animation: rainfall var(--time) linear var(--lag) infinite; }
+.fl-sky--rain .precipitation i.near { width: 1.5px; filter: blur(.35px); }
+.fl-sky--snow .precipitation i,
+.fl-sky--night .precipitation i { width: var(--size); height: var(--size); border-radius: 50%; background: #f5fbff; }
+.fl-sky--snow .precipitation i { animation: snowfall var(--time) var(--ease) var(--lag) infinite; }
+.fl-sky--snow .precipitation i.near { filter: blur(.6px); box-shadow: 0 0 5px #e2f3ff72; }
+.fl-sky--night .precipitation i { width: calc(var(--size) * .58); height: calc(var(--size) * .58); animation: twinkle var(--time) var(--ease) var(--lag) infinite alternate; }
+.rain-ripples i { position: absolute; width: 54px; height: 11px; border-radius: 50%; border: 1px solid #b7dfff7d; opacity: 0; animation: ripple 5.6s var(--ease) infinite; }
+
+/* ---- Masthead built from st.container + st.page_link widgets ---------- */
+/* Force grid 1fr auto 1fr so wordmark / nav / station land exactly where they
+ * should regardless of Streamlit's own horizontal-flex defaults. */
+/* Edge-to-edge masthead pinned to viewport-top via position: fixed.
+ * This is the only reliable way to beat whatever padding Streamlit's
+ * stMainBlockContainer / stLayoutWrapper emotion classes are applying —
+ * fixed takes the masthead out of normal flow entirely. The block-
+ * container below gets a matching padding-top to account for it. */
+/* Fixed masthead so it hugs viewport-top no matter what Streamlit padding
+ * is above it. padding-block keeps it off pixel 0 for breathing room. */
+.st-key-masthead {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 100 !important;
+  isolation: isolate !important;
+  display: grid !important;
+  grid-template-columns: auto 1fr auto !important;
+  align-items: center !important;
+  gap: clamp(16px, 3vw, 40px) !important;
+  width: 100vw !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding-inline: clamp(20px, 4vw, 56px) !important;
+  padding-block: 18px 16px !important;
+  min-height: 60px !important;
+  flex-wrap: nowrap !important;
+}
+/* Content below the fixed masthead gets padding equal to its total height. */
+.block-container { padding-top: 96px !important; }
+
+/* ---- Masthead responsive breakpoints ---------------------------------- */
+@media (max-width: 960px) {
+  .st-key-masthead {
+    padding-inline: clamp(16px, 3vw, 28px) !important;
+    gap: 16px !important;
+  }
+  .st-key-masthead_wordmark,
+  .st-key-masthead_wordmark * { font-size: 20px !important; }
+  .st-key-deck_nav [data-testid="stPageLink-NavLink"],
+  .st-key-deck_nav [data-testid="stPageLink-NavLink"] * { font-size: 14px !important; }
+  .station-chip, .station-chip * { font-size: 13px !important; }
+}
+@media (max-width: 720px) {
+  .st-key-masthead {
+    grid-template-columns: auto 1fr !important;
+    grid-template-rows: auto auto !important;
+    gap: 8px 12px !important;
+    padding-block: 14px 12px !important;
+  }
+  .st-key-masthead_wordmark { grid-column: 1; grid-row: 1; }
+  .st-key-masthead_station  { grid-column: 2; grid-row: 1; }
+  .st-key-deck_nav          { grid-column: 1 / -1; grid-row: 2; width: 100% !important; }
+  .block-container { padding-top: 120px !important; }
+}
+@media (max-width: 480px) {
+  .st-key-masthead_wordmark,
+  .st-key-masthead_wordmark * { font-size: 17px !important; letter-spacing: -.03em !important; }
+  .station-chip { padding: 0 10px !important; height: 34px !important; }
+  .station-chip, .station-chip * { font-size: 12px !important; }
+  .station-chip__icon { font-size: 15px !important; }
+  .st-key-theme_toggle_slot,
+  .st-key-theme_toggle_slot button { width: 34px !important; height: 34px !important; min-height: 34px !important; }
+  .st-key-deck_nav [data-testid="stPageLink-NavLink"],
+  .st-key-deck_nav [data-testid="stPageLink-NavLink"] * { font-size: 13px !important; }
+  .block-container { padding-top: 110px !important; }
+}
+.st-key-masthead_wordmark { justify-self: start !important; }
+
+/* Right slot: chip + circular theme toggle. Must stay on ONE row — Streamlit's
+ * container for the toggle was defaulting to width: 100%, pushing itself
+ * underneath the chip. Pin everything to flex: 0 0 auto, nowrap. */
+.st-key-masthead_station {
+  justify-self: end !important;
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 10px !important;
+  min-width: 0 !important;
+}
+.st-key-masthead_station > * {
+  flex: 0 0 auto !important;
+  width: auto !important;
+}
+.st-key-masthead_station [data-testid="stMarkdown"],
+.st-key-masthead_station [data-testid="stMarkdown"] * {
+  width: auto !important;
+}
+.st-key-theme_toggle_slot {
+  flex: 0 0 auto !important;
+  width: 40px !important;
+  height: 40px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.st-key-theme_toggle_slot [data-testid="stElementContainer"],
+.st-key-theme_toggle_slot [data-testid="stButton"] {
+  width: 40px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+/* Gradient fade in / out driven by the JS scroll listener in streamlit_app.py.
+ * - At the very top of the page: masthead has no classes, overlay stays
+ *   transparent (melts into the sky).
+ * - Scrolling up mid-page: masthead gets .fl-nav--scrolled, overlay fades
+ *   in to a deep navy → transparent gradient and backdrop-blurs.
+ * - Scrolling down mid-page: masthead gets .fl-nav--hidden; slides up and
+ *   fades to opacity 0. */
+.st-key-masthead {
+  transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1),
+              opacity 300ms cubic-bezier(0.2, 0.8, 0.2, 1),
+              background 300ms cubic-bezier(0.2, 0.8, 0.2, 1),
+              backdrop-filter 300ms cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+}
+.st-key-masthead::before {
+  content: ''; position: absolute; z-index: -1; inset: 0 -40px -18px;
+  pointer-events: none;
+  background: var(--masthead-fade);
+  opacity: 0;
+  transition: opacity 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.st-key-masthead.fl-nav--scrolled::before { opacity: 1; }
+.st-key-masthead.fl-nav--scrolled {
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+}
+.st-key-masthead.fl-nav--hidden {
+  transform: translateY(-100%) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-key-masthead {
+    transition: opacity 250ms linear !important;
+  }
+  .st-key-masthead.fl-nav--hidden {
+    transform: none !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+  .st-key-masthead::before { transition: opacity 250ms linear; }
+}
+
+/* Wordmark: 24px Inter 600, forced on the NavLink and every descendant.
+ * Streamlit renders the label inside multiple nested elements, so we use
+ * the universal "*" selector to make sure nothing escapes. */
+.st-key-masthead_wordmark,
+.st-key-masthead_wordmark * {
+  font-family: 'Inter', sans-serif !important;
+  font-size: 24px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  letter-spacing: -.045em !important;
+  color: var(--nav-text-current, #ffffff) !important;
+  text-decoration: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  white-space: nowrap;
+}
+.st-key-masthead_wordmark [data-testid="stPageLink-NavLink"] {
+  min-height: 44px !important;
+  display: flex !important; align-items: center !important;
+}
+.st-key-masthead_wordmark [data-testid="stPageLink-NavLink"]:hover,
+.st-key-masthead_wordmark [data-testid="stPageLink-NavLink"]:hover * {
+  color: var(--nav-text-current, #ffffff) !important;
+  text-decoration: none !important;
+}
+
+.st-key-deck_nav {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 0 !important;
+  align-items: center !important;
+  isolation: isolate;
+  position: relative;
+  width: 100% !important;
+  padding-bottom: 18px !important; /* room for the floating cloud */
+}
+/* Nuke every bit of padding, margin and gap Streamlit tries to add to the
+ * stElementContainer / container wrappers so each tab's text ends up exactly
+ * centered inside its grid column. Without this the first tab ends up ~8px
+ * to the right of its column center and the cloud looks offset. */
+.st-key-deck_nav > *,
+.st-key-deck_nav > * > *,
+.st-key-deck_nav [class*="stElementContainer"],
+.st-key-deck_nav [class*="st-key-nav_"] {
+  background: transparent !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  gap: 0 !important;
+}
+/* Sliding cloud marker — one column wide (25% of nav), translated by
+ * --active-index * 100% of its own width so it rides tab centers exactly.
+ * Bigger (28 x 16) and brighter so it reads against the sky; soft outer
+ * glow + subtle inner highlight give it the "hovering" look. */
+.st-key-deck_nav::before {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 25%;
+  height: 16px;
+  transform: translateX(calc(var(--active-index, 0) * 100%));
+  background-color: var(--nav-cloud, #e0edff);
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='1 7 40 22'><path d='M8 28a7 7 0 0 1 0-14c1-6 9-9 14-4 5-2 9 2 10 5 9 0 11 13 2 13Z'/></svg>") center / 28px 16px no-repeat;
+          mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='1 7 40 22'><path d='M8 28a7 7 0 0 1 0-14c1-6 9-9 14-4 5-2 9 2 10 5 9 0 11 13 2 13Z'/></svg>") center / 28px 16px no-repeat;
+  filter: drop-shadow(0 2px 6px rgba(180, 216, 248, .30));
+  pointer-events: none;
+  transition: transform 250ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: cloud-bob 4.2s ease-in-out infinite;
+}
+@keyframes cloud-bob {
+  0%, 100% { translate: 0 0; }
+  50%      { translate: 0 -2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-key-deck_nav::before { animation: none !important; }
+}
+
+/* Nav labels: force 16px / 500 Inter on the NavLink and every descendant. */
+.st-key-deck_nav [data-testid="stPageLink-NavLink"],
+.st-key-deck_nav [data-testid="stPageLink-NavLink"] * {
+  font-family: 'Inter', sans-serif !important;
+  font-size: 16px !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  color: var(--nav-text, #ffffffa6) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  text-decoration: none !important;
+  white-space: nowrap;
+}
+.st-key-deck_nav [data-testid="stPageLink-NavLink"] {
+  min-height: 44px !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  width: 100% !important;
+  padding-inline: 10px !important;
+  transition: color 180ms var(--ease);
+}
+/* Hover polish: label text brightens + lifts 1px, and the whole nav column
+ * inner span gets a soft glow so hover feels tactile. */
+.st-key-deck_nav [data-testid="stPageLink-NavLink"] {
+  transition: color 180ms var(--ease), transform 180ms var(--ease), text-shadow 180ms var(--ease);
+}
+.st-key-deck_nav [data-testid="stPageLink-NavLink"]:hover,
+.st-key-deck_nav [data-testid="stPageLink-NavLink"]:hover * {
+  color: var(--nav-text-current, #ffffff) !important;
+  text-shadow: 0 0 12px rgba(224, 237, 255, .35);
+}
+.st-key-deck_nav [data-testid="stPageLink-NavLink"]:hover {
+  transform: translateY(-1px);
+}
+.st-key-deck_nav [data-testid="stPageLink-NavLink"]:focus-visible {
+  outline: 2px solid var(--nav-text-current, #ffffff);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+[class*="nav_current_"] [data-testid="stPageLink-NavLink"],
+[class*="nav_current_"] [data-testid="stPageLink-NavLink"] * {
+  color: var(--nav-text-current, #ffffff) !important;
+  font-weight: 600 !important;
+}
+/* Page-link widgets ship a small chevron icon; hide it. */
+.st-key-deck_nav [data-testid="stPageLinkIcon"],
+.st-key-masthead_wordmark [data-testid="stPageLinkIcon"] {
+  display: none !important;
+}
+
+.st-key-masthead_station {
+  display: flex; justify-content: flex-end; align-items: center; gap: 12px;
+}
+
+/* --------------------------------------------------------------------- */
+/* Station-chip popover trigger (replaces old st.markdown chip)          */
+/* ONLY the <button> itself gets the pill styling. Every Streamlit       */
+/* wrapper (the key'd container, stPopover wrapper, element container)   */
+/* is flat transparent so there's no nested "pill inside a pill".        */
+/* --------------------------------------------------------------------- */
+.st-key-station_chip_popover_slot,
+.st-key-station_chip_popover_slot > div,
+.st-key-station_chip_popover_slot [data-testid="stPopover"],
+.st-key-station_chip_popover_slot [data-testid="stPopover"] > div,
+.st-key-station_chip_popover_slot [data-testid="stElementContainer"] {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  width: auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+.st-key-station_chip_popover_slot button {
+  background: var(--chip-bg) !important;
+  border: 1px solid var(--chip-border) !important;
+  color: var(--chip-text) !important;
+  border-radius: 999px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 14px 0 38px !important; /* room for the 20px icon on the left */
+  font: 500 15px/1 'JetBrains Mono', monospace !important;
+  white-space: nowrap !important;
+  box-shadow: none !important;
+  outline: none !important;
+  margin: 0 !important;
+  position: relative;
+  transition: background 180ms var(--ease), border-color 180ms var(--ease);
+}
+/* Condition icon drawn via CSS mask at the left of the chip label.
+ * --chip-icon-mask is injected per-rerun from Python. */
+.st-key-station_chip_popover_slot button::before {
+  content: '';
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px; height: 20px;
+  background-color: var(--chip-text);
+  -webkit-mask-image: var(--chip-icon-mask);
+          mask-image: var(--chip-icon-mask);
+  -webkit-mask-size: contain;
+          mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+          mask-position: center;
+  pointer-events: none;
+}
+.st-key-station_chip_popover_slot button:hover {
+  background: var(--glass-hover) !important;
+  border-color: var(--chip-border) !important;
+}
+.st-key-station_chip_popover_slot button p,
+.st-key-station_chip_popover_slot button span,
+.st-key-station_chip_popover_slot button div {
+  font: inherit !important;
+  color: var(--chip-text) !important;
+  margin: 0 !important;
+}
+/* Hide the dropdown chevron. Streamlit's chevron is the SECOND Material
+ * Symbols span inside the button (the first is our intentional icon from
+ * icon=":material/..."). Target it via the general sibling combinator so
+ * ANY icon-shaped element coming AFTER the first one is removed, no matter
+ * what testid or class version this Streamlit build uses. */
+.st-key-station_chip_popover_slot button [data-testid="stPopoverChevron"],
+.st-key-station_chip_popover_slot button [data-testid*="hevron"],
+.st-key-station_chip_popover_slot button [class*="material-symbols"] ~ [class*="material-symbols"],
+.st-key-station_chip_popover_slot button [data-testid*="stIconMaterial"] ~ [data-testid*="stIconMaterial"],
+.st-key-station_chip_popover_slot button [class*="material-symbols"]:nth-of-type(n+2),
+.st-key-station_chip_popover_slot button > div > div:last-child [class*="material-symbols"],
+.st-key-station_chip_popover_slot button > div > div:last-child [data-testid*="stIconMaterial"] { display: none !important; }
+
+/* Size + color the Material Symbol that renders before the chip label */
+.st-key-station_chip_popover_slot button [data-testid*="stIconMaterial"],
+.st-key-station_chip_popover_slot button [class*="material-symbols"],
+.st-key-station_chip_popover_slot button [data-testid*="IconMaterial"] {
+  font-size: 18px !important;
+  width: 18px !important;
+  height: 18px !important;
+  line-height: 1 !important;
+  color: var(--chip-text) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin-right: 4px !important;
+}
+
+/* --------------------------------------------------------------------- */
+/* Shared popover panel (both City and Sky)                              */
+/* --------------------------------------------------------------------- */
+[data-baseweb="popover"] { z-index: 200 !important; }
+[data-baseweb="popover"] > div,
+[data-testid="stPopoverBody"] {
+  background: var(--popover-bg) !important;
+  color: var(--popover-text) !important;
+  border: 1px solid var(--popover-border) !important;
+  border-radius: 16px !important;
+  padding: 14px !important;
+  backdrop-filter: blur(24px) saturate(140%);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, .35) !important;
+  font-family: 'Inter', sans-serif !important;
+}
+.popover-heading {
+  margin: 0 0 10px 0 !important;
+  font: 500 12px/1.4 'JetBrains Mono', monospace !important;
+  text-transform: uppercase !important;
+  letter-spacing: .08em !important;
+  color: var(--popover-text) !important;
+  opacity: .72;
+}
+/* Popover buttons — scoped to html[data-theme="..."] so the rule applies
+ * inside the React portal AND outranks Streamlit's emotion-generated
+ * background-color (which is a single class selector). The data-theme on
+ * html is set by streamlit_app.py via a tiny components-iframe script,
+ * so even portaled popovers inherit the active mode. */
+html[data-theme="dark"] body [data-baseweb="popover"] button,
+html[data-theme="dark"] body [data-baseweb="popover"] button[kind="secondary"],
+html[data-theme="dark"] body [data-baseweb="popover"] [data-testid="stBaseButton-secondary"],
+html[data-theme="dark"] body [data-baseweb="popover"] [data-testid="stButton"] button,
+html[data-theme="light"] body [data-baseweb="popover"] button,
+html[data-theme="light"] body [data-baseweb="popover"] button[kind="secondary"],
+html[data-theme="light"] body [data-baseweb="popover"] [data-testid="stBaseButton-secondary"],
+html[data-theme="light"] body [data-baseweb="popover"] [data-testid="stButton"] button {
+  background: var(--button-bg) !important;
+  background-color: var(--button-bg) !important;
+  background-image: none !important;
+  color: var(--button-text) !important;
+  border: 1px solid var(--button-border) !important;
+  border-radius: 10px !important;
+  font: 500 14px/1.3 'Inter', sans-serif !important;
+  padding: 10px 14px !important;
+  min-height: 42px !important;
+  width: 100% !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+  box-shadow: none !important;
+  outline: none !important;
+  transition: background-color 150ms var(--ease), border-color 150ms var(--ease) !important;
+  margin: 0 0 6px 0 !important;
+}
+/* Hover: slightly stronger tint */
+html[data-theme="dark"] body [data-baseweb="popover"] button:hover,
+html[data-theme="dark"] body [data-baseweb="popover"] button[kind="secondary"]:hover,
+html[data-theme="light"] body [data-baseweb="popover"] button:hover,
+html[data-theme="light"] body [data-baseweb="popover"] button[kind="secondary"]:hover {
+  background-color: var(--button-bg-hover) !important;
+  border-color: var(--button-border) !important;
+}
+/* Kill Streamlit's default focus ring (red/blue) */
+html[data-theme="dark"] body [data-baseweb="popover"] button:focus,
+html[data-theme="dark"] body [data-baseweb="popover"] button:focus-visible,
+html[data-theme="light"] body [data-baseweb="popover"] button:focus,
+html[data-theme="light"] body [data-baseweb="popover"] button:focus-visible {
+  outline: 2px solid var(--button-primary-bg) !important;
+  outline-offset: 2px !important;
+  box-shadow: none !important;
+}
+/* Nested <p>/<span>/<div> inside the button inherits the color */
+html[data-theme="dark"] body [data-baseweb="popover"] button p,
+html[data-theme="dark"] body [data-baseweb="popover"] button span,
+html[data-theme="dark"] body [data-baseweb="popover"] button div,
+html[data-theme="light"] body [data-baseweb="popover"] button p,
+html[data-theme="light"] body [data-baseweb="popover"] button span,
+html[data-theme="light"] body [data-baseweb="popover"] button div {
+  color: var(--button-text) !important;
+  background: transparent !important;
+  margin: 0 !important;
+  line-height: 1.3 !important;
+}
+[data-baseweb="popover"] button p,
+[data-baseweb="popover"] button div,
+[data-baseweb="popover"] button span {
+  color: var(--button-text) !important;
+  background: transparent !important;
+  margin: 0 !important;
+  line-height: 1.3 !important;
+}
+[data-baseweb="popover"] button:hover,
+div[data-baseweb="popover"] button:hover {
+  background: var(--button-bg-hover) !important;
+  border-color: var(--button-border) !important;
+}
+/* Primary (selected) row — solid navy/blue background with white text. */
+html[data-theme="dark"] body [data-baseweb="popover"] [data-testid="stBaseButton-primary"],
+html[data-theme="dark"] body [data-baseweb="popover"] button[kind="primary"],
+html[data-theme="light"] body [data-baseweb="popover"] [data-testid="stBaseButton-primary"],
+html[data-theme="light"] body [data-baseweb="popover"] button[kind="primary"] {
+  background: var(--button-primary-bg) !important;
+  background-color: var(--button-primary-bg) !important;
+  background-image: none !important;
+  color: var(--button-primary-text) !important;
+  border: 1px solid var(--button-primary-bg) !important;
+  font-weight: 600 !important;
+}
+html[data-theme="dark"] body [data-baseweb="popover"] button[kind="primary"] p,
+html[data-theme="dark"] body [data-baseweb="popover"] button[kind="primary"] span,
+html[data-theme="dark"] body [data-baseweb="popover"] button[kind="primary"] div,
+html[data-theme="light"] body [data-baseweb="popover"] button[kind="primary"] p,
+html[data-theme="light"] body [data-baseweb="popover"] button[kind="primary"] span,
+html[data-theme="light"] body [data-baseweb="popover"] button[kind="primary"] div {
+  color: var(--button-primary-text) !important;
+}
+[data-baseweb="popover"] button[kind="primary"] p,
+[data-baseweb="popover"] button[kind="primary"] div,
+[data-baseweb="popover"] button[kind="primary"] span {
+  color: var(--button-primary-text) !important;
+}
+
+/* --------------------------------------------------------------------- */
+/* Floating sky popover (Today page only, bottom-right)                  */
+/* --------------------------------------------------------------------- */
+.st-key-sky_popover_slot,
+.st-key-sky_popover_slot_preview {
+  position: fixed !important;
+  bottom: 24px !important;
+  right: 24px !important;
+  z-index: 60 !important;
+  width: 48px !important;
+  height: 48px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.st-key-sky_popover_slot [data-testid="stPopover"],
+.st-key-sky_popover_slot_preview [data-testid="stPopover"] {
+  width: 48px !important;
+  min-width: 48px !important;
+}
+.st-key-sky_popover_slot button,
+.st-key-sky_popover_slot_preview button {
+  width: 48px !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  background: var(--chip-bg) !important;
+  border: 1px solid var(--chip-border) !important;
+  color: var(--chip-text) !important;
+  /* No text ever shows in this button — font-size 0 kills any leaked
+   * ligature identifier (expand_more / sync / etc). The icon is drawn by
+   * the ::before pseudo-element below using an inline SVG mask. */
+  font-size: 0 !important;
+  color: transparent !important;
+  line-height: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .28) !important;
+  position: relative;
+  overflow: hidden !important;
+}
+/* Inline SVG icon drawn via CSS mask — zero font dependency. The mask URL
+ * is set per-rerun by Python via --sky-icon-mask on the parent slot. */
+.st-key-sky_popover_slot button::before,
+.st-key-sky_popover_slot_preview button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 26px; height: 26px;
+  background-color: var(--chip-text);
+  -webkit-mask-image: var(--sky-icon-mask);
+          mask-image: var(--sky-icon-mask);
+  -webkit-mask-size: contain;
+          mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+          mask-position: center;
+  pointer-events: none;
+}
+/* Hide every element Streamlit renders inside the button — our ::before is
+ * the only visible content. */
+.st-key-sky_popover_slot button > *,
+.st-key-sky_popover_slot_preview button > * { visibility: hidden !important; }
+/* Streamlit wraps the label in an inner <div><p>…</p></div>. Force it to
+ * fill the button and center its content in both axes so there is no
+ * residual indent from Streamlit's default padding. */
+.st-key-sky_popover_slot button > div,
+.st-key-sky_popover_slot_preview button > div,
+.st-key-sky_popover_slot button p,
+.st-key-sky_popover_slot_preview button p {
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: 1 !important;
+  font-size: inherit !important;
+  font-family: inherit !important;
+  color: inherit !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: 100% !important;
+  text-align: center !important;
+}
+.st-key-sky_popover_slot button:hover,
+.st-key-sky_popover_slot_preview button:hover {
+  background: var(--glass-hover) !important;
+}
+/* Hide every chevron variant: explicit testid, the second+ Material icon
+ * via sibling combinator, and nth-of-type fallback. Keeps ONLY the first
+ * Material icon (our intentional scene glyph). */
+.st-key-sky_popover_slot button [data-testid="stPopoverChevron"],
+.st-key-sky_popover_slot_preview button [data-testid="stPopoverChevron"],
+.st-key-sky_popover_slot button [data-testid*="hevron"],
+.st-key-sky_popover_slot_preview button [data-testid*="hevron"],
+.st-key-sky_popover_slot button [class*="material-symbols"] ~ [class*="material-symbols"],
+.st-key-sky_popover_slot_preview button [class*="material-symbols"] ~ [class*="material-symbols"],
+.st-key-sky_popover_slot button [data-testid*="stIconMaterial"] ~ [data-testid*="stIconMaterial"],
+.st-key-sky_popover_slot_preview button [data-testid*="stIconMaterial"] ~ [data-testid*="stIconMaterial"],
+.st-key-sky_popover_slot button [class*="material-symbols"]:nth-of-type(n+2),
+.st-key-sky_popover_slot_preview button [class*="material-symbols"]:nth-of-type(n+2),
+.st-key-sky_popover_slot button > div > div:last-child [class*="material-symbols"],
+.st-key-sky_popover_slot_preview button > div > div:last-child [class*="material-symbols"],
+.st-key-sky_popover_slot button > div > div:last-child [data-testid*="stIconMaterial"],
+.st-key-sky_popover_slot_preview button > div > div:last-child [data-testid*="stIconMaterial"] { display: none !important; }
+
+/* Belt-and-suspenders: if the font hasn't fully loaded and the chevron is
+ * still rendering as text, clip it. The intentional icon (first child of
+ * the button's inner <div>) is unaffected. */
+.st-key-sky_popover_slot button > div > div:last-child,
+.st-key-sky_popover_slot_preview button > div > div:last-child { overflow: hidden !important; max-width: 0 !important; font-size: 0 !important; }
+
+/* Size the Material Symbol so it fills the 48px circle cleanly. Material
+ * icons render dead-center via their own font box, so no flex trickery needed. */
+.st-key-sky_popover_slot button [data-testid*="stIconMaterial"],
+.st-key-sky_popover_slot_preview button [data-testid*="stIconMaterial"],
+.st-key-sky_popover_slot button [class*="material-symbols"],
+.st-key-sky_popover_slot_preview button [class*="material-symbols"] {
+  font-size: 28px !important;
+  width: 28px !important;
+  height: 28px !important;
+  line-height: 1 !important;
+  color: var(--chip-text) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 !important;
+}
+.st-key-sky_popover_slot button p,
+.st-key-sky_popover_slot_preview button p {
+  margin: 0 !important; color: inherit !important;
+  font: inherit !important;
+}
+/* "Not Live" indicator dot — rendered on the PARENT container (not the
+ * button) so the button can use overflow: hidden safely. */
+.st-key-sky_popover_slot_preview {
+  position: fixed !important;
+  overflow: visible !important;
+}
+.st-key-sky_popover_slot_preview::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--blue);
+  box-shadow: 0 0 0 2px var(--bg);
+  pointer-events: none;
+  z-index: 2;
+}
+/* Streamlit wraps st.markdown output in a <p> — zero its margins so the
+ * chip doesn't float oddly inside the masthead station slot. */
+.st-key-masthead_station [data-testid="stMarkdown"] p { margin: 0 !important; line-height: 1 !important; }
+
+/* Circular theme toggle — same inline sun + crescent moon SVG paths from
+ * App.tsx, drawn as mask-image overlays so the icon color follows currentColor.
+ * The label text is hidden (color transparent). One ::before layer draws the
+ * sun; one ::after draws the moon; opacity + rotate are driven by
+ * --sun-opacity / --moon-opacity / --sun-rotate / --moon-rotate injected by
+ * Python per theme, so each toggle click cross-fades + rotates for 400ms. */
+.st-key-theme_toggle_slot button {
+  position: relative !important;
+  width: 40px !important; height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  border: 1px solid var(--chip-border, #ffffff46) !important;
+  background: var(--chip-bg, #182b43a6) !important;
+  color: transparent !important;
+  overflow: hidden;
+}
+.st-key-theme_toggle_slot button::before,
+.st-key-theme_toggle_slot button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 19px; height: 19px;
+  background-color: var(--nav-text-current, #ffffff);
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-position: center; mask-position: center;
+  -webkit-mask-size: contain; mask-size: contain;
+  transition: opacity 400ms var(--ease), transform 400ms var(--ease);
+  pointer-events: none;
+}
+.st-key-theme_toggle_slot button::before {
+  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z'/></svg>");
+  mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z'/></svg>");
+  opacity: var(--sun-opacity, 1);
+  transform: rotate(var(--sun-rotate, 0deg));
+}
+.st-key-theme_toggle_slot button::after {
+  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z'/></svg>");
+  mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z'/></svg>");
+  opacity: var(--moon-opacity, 0);
+  transform: rotate(var(--moon-rotate, -65deg));
+}
+.st-key-theme_toggle_slot button:hover { filter: brightness(1.15); }
+.st-key-theme_toggle_slot button:focus-visible { outline: 2px solid var(--nav-text-current); outline-offset: 3px; }
+.st-key-theme_toggle_slot button p,
+.st-key-theme_toggle_slot button div { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .st-key-deck_nav::before,
+  .st-key-theme_toggle_slot button::before,
+  .st-key-theme_toggle_slot button::after,
+  .st-key-masthead::before { transition: none !important; animation: none !important; }
+}
+
+@media (max-width: 780px) {
+  .st-key-masthead { flex-wrap: wrap; }
+  .st-key-deck_nav { order: 3; width: 100%; justify-content: center; }
+}
+
+/* ---- Streamlit widget surface alignment (theme-aware) ----------------- */
+/* Any lingering selectbox (e.g. the model picker on Model vs Market) uses
+ * theme variables so it reads correctly in light + dark. */
+[data-baseweb="select"] > div,
+[data-baseweb="select"] > div:hover,
+[data-baseweb="select"] > div:focus {
+  background: var(--paper) !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 10px !important;
+  min-height: 42px !important;
+  font-family: var(--font-sans) !important;
+}
+[data-baseweb="select"] [role="listbox"] {
+  background: var(--popover-bg) !important;
+  color: var(--popover-text) !important;
+  border: 1px solid var(--popover-border) !important;
+}
+[data-baseweb="select"] input { color: var(--ink) !important; }
+/* Native <option> inside the base-ui select dropdown */
+select option { background: var(--paper-solid) !important; color: var(--ink) !important; }
+[data-testid="stSelectbox"] label,
+[data-testid="stToggle"] label,
+[data-testid="stRadio"] label { color: var(--muted) !important; }
+[data-testid="stToggle"] > div { gap: 10px; }
+
+/* ---- Media queries ---------------------------------------------------- */
+@media (max-width: 880px) {
+  .deck-nav { gap: 20px; }
+  .wordmark { font-size: 19px; }
+}
+@media (max-width: 780px) {
+  .masthead-inner { grid-template-columns: minmax(0,1fr) auto; gap: 0 8px; padding-top: 4px; }
+  .station-controls { position: static; grid-column: 2; grid-row: 1; }
+  .deck-nav { grid-row: 2; grid-column: 1/-1; justify-self: center; }
+}
+@media (max-width: 670px) {
+  .weather-hero { grid-template-columns: minmax(0,1fr); align-items: start; padding-bottom: 18px; }
+  .score-line { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .score-line > div:nth-child(3) { border-left: 0; }
+  .score-line > div:nth-child(n+3) { border-top: 1px solid var(--line); }
+}
+@media (max-width: 530px) {
+  .deck-width { width: calc(100% - 30px); }
+  .wordmark { font-size: 18px; }
+  .station-chip { font-size: 12px; padding-inline: 5px; }
+  .deck-nav { gap: clamp(8px,3vw,16px); }
+  .deck-nav a, .deck-nav button { font-size: 14px; padding-inline: 3px; }
+  .hero-control { gap: 3px; padding-inline: 7px 3px; min-width: 0; }
+  .hero-control select { width: auto; max-width: min(34vw,140px); text-overflow: ellipsis; }
+  .tomorrow-card { padding-inline: 14px; }
+  .report-glass { padding: 15px 12px; }
+  .thermo-card h2 { font-size: 21px; }
+  .thermo-marker .chart-tip { translate: -43% 0; }
+  .bar-row.with-rate { grid-template-columns: minmax(78px,1fr) minmax(25px,2fr) 51px 47px; }
+}
+
+/* ---- Reduced motion --------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .fl-sky--rain .precipitation i,
+  .fl-sky--snow .precipitation i,
+  .fl-sky--night .precipitation i { opacity: .42; }
+  .deck-card:hover, .deck-card:hover::before, .deck-card:active::before,
+  .deck-button:active::before, .deck-nav a:hover span, .deck-nav button:hover span,
+  .deck-button:is(:hover,:focus-visible) span,
+  .thermo-marker:is(:hover,:focus-within) .thermo-target,
+  .thermo-marker:is(:hover,:focus-within) .marker-label,
+  .bar-row:is(:hover,:focus-visible) .bar-value,
+  .heatmap [data-hot='true'] { transform: none !important; }
+}
