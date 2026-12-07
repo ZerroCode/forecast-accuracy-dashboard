@@ -5,15 +5,43 @@ toggles live here. Each page's content lives in its own ``app_pages/*.py``
 module.
 """
 
+import sys
 from pathlib import Path
+from threading import Lock
 
 import streamlit as st
 
-from app_pages import _atmosphere as atm
-from app_pages import _sky
-from app_styles import load_css
-
 ROOT = Path(__file__).resolve().parent
+
+
+def drop_outdated_helpers() -> None:
+    """Make the imports below load new code after a deploy.
+
+    Streamlit re-reads this file on every run but keeps imported modules in memory,
+    so a deploy could pair this file with old helpers and crash every page until
+    someone rebooted the app. Kept here because only this file is always fresh.
+    """
+    # On `sys` so it outlives reruns, sessions and cache clears.
+    state = sys.__dict__.setdefault("_forecast_dashboard", {"files": None, "lock": Lock()})
+    paths = [ROOT / "app_styles.py", *(ROOT / "app_pages").glob("_*.py"), *(ROOT / "src/forecast_model").glob("*.py")]
+    files = {str(path): path.stat().st_mtime_ns for path in paths}
+    with state["lock"]:
+        if state["files"] == files:
+            return
+        for name in list(sys.modules):
+            if name.split(".")[0] in ("app_styles", "app_pages", "forecast_model"):
+                sys.modules.pop(name, None)
+        # Cached models and data came from the old code.
+        st.cache_data.clear()
+        st.cache_resource.clear()
+        state["files"] = files
+
+
+drop_outdated_helpers()
+
+from app_pages import _atmosphere as atm  # noqa: E402
+from app_pages import _sky  # noqa: E402
+from app_styles import load_css  # noqa: E402
 
 # 1 — Page config must come first.
 st.set_page_config(
