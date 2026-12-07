@@ -244,9 +244,19 @@ body { background: var(--bg); color: var(--ink); }
 @keyframes roll { from { transform: translateY(0); } to { transform: translateY(calc(-1em * var(--digit))); } }
 @keyframes paper-drift { to { transform: translate(24px, 24px); } }
 @keyframes sky-reveal { from { opacity: 0; } to { opacity: 1; } }
-@keyframes vapor-drift { from { transform: translateX(-4%) scale(1); } to { transform: translateX(5%) scale(1.08); } }
-@keyframes rainfall { from { transform: translate(90px,-165px) rotate(17deg); opacity: 0; } 18% { opacity: var(--particle-alpha); } 82% { opacity: var(--particle-alpha); } to { transform: translate(-78px,390px) rotate(17deg); opacity: 0; } }
-@keyframes snowfall { from { transform: translate(0,-110px); opacity: 0; } 25% { transform: translate(38px,40px); opacity: var(--particle-alpha); } 70% { transform: translate(-18px,230px); opacity: var(--particle-alpha); } to { transform: translate(27px,400px); opacity: 0; } }
+/* Two copies of the cloud photo run this half a cycle apart. One is always fully
+ * opaque while the other resets, so the clouds drift one way without a jump. */
+@keyframes cloud-drift { 0% { transform: translateX(13%); opacity: 0; } 25%, 75% { opacity: 1; } 100% { transform: translateX(-13%); opacity: 0; } }
+@keyframes fog-drift { from { transform: translateX(-14%) scale(1); } to { transform: translateX(14%) scale(1.12); } }
+/* Drops are tilted with `rotate`, so translateY moves them along their own slant. */
+@keyframes rainfall { to { transform: translateY(142vh); } }
+@keyframes snowfall { to { translate: 0 116vh; } }
+@keyframes snow-sway { from { transform: translateX(-22px); } to { transform: translateX(22px); } }
+@keyframes snow-settle { from { transform: scaleY(.12); } }
+@keyframes shooting-star { 0% { transform: translateX(0) scaleX(.2); opacity: 0; } 1.5% { opacity: .95; } 6%, 100% { transform: translateX(48vw) scaleX(1); opacity: 0; } }
+/* Two soft pulses per strike: well under the three-per-second flash limit. */
+@keyframes lightning { 0%, 4%, 100% { opacity: 0; } .6% { opacity: .75; } 1.8% { opacity: .12; } 4.4% { opacity: .5; } 9% { opacity: 0; } }
+@keyframes lightning-bolt { 0%, 2%, 100% { opacity: 0; } .3% { opacity: .9; } .9% { opacity: .2; } 2.2% { opacity: .6; } 3.4% { opacity: 0; } }
 @keyframes twinkle { from { opacity: .13; transform: scale(.8); } to { opacity: var(--particle-alpha); transform: scale(1.12); } }
 @keyframes ripple { from { transform: scale(.18); opacity: .32; } to { transform: scale(1.55); opacity: 0; } }
 @keyframes sun-pulse { from { opacity: .55; transform: scale(.97); } to { opacity: .91; transform: scale(1.06); } }
@@ -281,7 +291,7 @@ button,select { cursor: pointer; }
 .closest { margin-left: 6px; background: var(--wash); color: var(--ink); }
 
 /* ---- Cards + buttons -------------------------------------------------- */
-.deck-card {
+.deck-card, .st-key-results_cta {
   position: relative; isolation: isolate;
   border: 1px solid var(--card-line, var(--line));
   border-radius: 24px;
@@ -291,83 +301,35 @@ button,select { cursor: pointer; }
   transition: transform 220ms var(--ease), background-color 220ms var(--ease), border-color 220ms var(--ease);
   padding: 22px 24px;
 }
-.deck-card:hover { background: var(--glass-hover); border-color: var(--line); transform: translateY(-2px); }
-/* All text inside a card inherits card-text so light/dark cards contrast.
- * EXCEPTION: anything inside a .deck-button is deliberately inverted (the
- * button's background is the ink color, so the label + arrow must stay as
- * var(--bg)). The :not(...) chain excludes those descendants. */
-.deck-card :is(h1, h2, h3, h4, p, dt, dd, li, figcaption, span, .bar-value):not(.deck-button):not(.deck-button *) {
+:is(.deck-card, .st-key-results_cta):hover { background: var(--glass-hover); border-color: var(--line); transform: translateY(-2px); }
+/* All text inside a card inherits card-text so light/dark cards contrast. */
+.deck-card :is(h1, h2, h3, h4, p, dt, dd, li, figcaption, span, .bar-value) {
   color: var(--card-text, var(--ink)) !important;
 }
-.deck-card :is(.muted, small, figcaption):not(.deck-button):not(.deck-button *) {
+.deck-card :is(.muted, small, figcaption) {
   color: var(--card-muted, var(--muted)) !important;
 }
-/* CTA button inside a card keeps its intended "ink background + bg-colored
- * text" scheme — explicit high-specificity override beats any stray
- * descendant rule that still tries to color the label. */
-.deck-card .deck-button,
-.deck-card .deck-button * {
-  color: var(--bg) !important;
-}
-.deck-card .deck-button svg { stroke: var(--bg) !important; }
 .report-glass { padding: 22px 24px; }
 
-/* Pill-shape CTA button with a label on the left and an animated arrow on
- * the right. Equal 24px padding both sides, label + arrow justify-space-
- * between so they sit exactly on the inner edges of the pill. */
-.deck-button {
-  position: relative; isolation: isolate;
-  display: inline-flex; align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  padding: 0 24px;
-  min-height: 52px;
-  border-radius: 999px;
-  border: 1px solid var(--ink);
-  background: var(--ink);
-  color: var(--bg);
-  font: 700 13px/1 var(--font-sans);
-  text-transform: uppercase;
-  text-decoration: none;
-  letter-spacing: .06em;
-  transition: transform 180ms var(--ease),
-              background 180ms var(--ease),
-              box-shadow 220ms var(--ease);
+/* "Can a model beat it?" card on Today. It is a Streamlit container so its
+ * button can be an st.page_link, which keeps the session (city, theme, sky). */
+.st-key-results_cta { margin-top: 20px; flex-wrap: wrap; justify-content: space-between; gap: 12px; animation: enter 600ms var(--ease) 240ms backwards; }
+.st-key-results_cta [data-testid="stHtml"] { flex: 1 1 280px; width: auto; }
+.st-key-results_cta h2 { color: var(--card-text, var(--ink)) !important; }
+.st-key-results_cta [data-testid="stHtml"] p { color: var(--card-muted, var(--muted)) !important; }
+/* Pill button: label on the left, chevron drawn with two borders on the right. */
+.st-key-results_cta [data-testid="stPageLink-NavLink"] {
+  display: inline-flex; align-items: center; gap: 18px;
+  padding: 0 24px; min-height: 52px;
+  border-radius: 999px; border: 1px solid var(--ink);
+  background: var(--ink) !important;
+  transition: transform 180ms var(--ease), box-shadow 220ms var(--ease);
 }
-.deck-button__label { display: inline-block; white-space: nowrap; }
-/* Pure-CSS chevron arrow drawn with borders. 10x10 square, top + right
- * borders, rotated 45° = right-pointing chevron. No SVG, no font, no
- * dependency on anything that could get stripped or recolored. */
-.deck-button__arrow {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  border-top: 2.5px solid currentColor;
-  border-right: 2.5px solid currentColor;
-  transform: rotate(45deg);
-  transform-origin: center;
-  transition: transform 220ms var(--ease), margin 220ms var(--ease);
-  flex: 0 0 auto;
-  /* Hide the SVG child so it doesn't double-draw. */
-}
-.deck-button__arrow svg { display: none !important; }
-.deck-button:hover,
-.deck-button:focus-visible {
-  transform: translateY(-1px);
-  box-shadow: 0 10px 24px -14px color-mix(in srgb, var(--ink) 55%, transparent);
-}
-.deck-button:hover .deck-button__arrow,
-.deck-button:focus-visible .deck-button__arrow {
-  transform: rotate(45deg) translate(3px, -3px);
-}
-.deck-button:active { transform: translateY(0); }
-.deck-button:active .deck-button__arrow { transform: rotate(45deg) translate(5px, -5px); }
-.deck-button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
-@media (prefers-reduced-motion: reduce) {
-  .deck-button, .deck-button__arrow { transition: none !important; }
-  .deck-button:hover, .deck-button:focus-visible { transform: none !important; }
-  .deck-button:hover .deck-button__arrow { transform: none !important; }
-}
+.st-key-results_cta [data-testid="stPageLink-NavLink"], .st-key-results_cta [data-testid="stPageLink-NavLink"] * { color: var(--bg) !important; font: 700 13px/1 var(--font-sans) !important; text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; }
+.st-key-results_cta [data-testid="stPageLink-NavLink"]::after { content: ''; flex: none; width: 10px; height: 10px; border: solid var(--bg); border-width: 2.5px 2.5px 0 0; transform: rotate(45deg); transition: transform 220ms var(--ease); }
+.st-key-results_cta [data-testid="stPageLink-NavLink"]:is(:hover, :focus-visible) { transform: translateY(-1px); box-shadow: 0 10px 24px -14px color-mix(in srgb, var(--ink) 55%, transparent); }
+.st-key-results_cta [data-testid="stPageLink-NavLink"]:is(:hover, :focus-visible)::after { transform: rotate(45deg) translate(3px, -3px); }
+.st-key-results_cta [data-testid="stPageLink-NavLink"]:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
 /* ---- Readout (rolling digits) ----------------------------------------- */
 .readout { display: inline-flex; align-items: baseline; white-space: nowrap; font-variant-numeric: tabular-nums; line-height: 1; }
@@ -499,6 +461,19 @@ select option { background: #1a293b; color: #f7faff; }
 .bar-row:is(:hover,:focus-visible) .bar-value { transform: scale(1.1); }
 .bar-row:is(:hover,:focus-visible) .bar-fill { background: var(--chart-fill); filter: brightness(1.08); }
 .bar-row .chart-tip { bottom: calc(100% - 2px); right: 0; }
+
+/* ---- Past-day lookup: 80% range with the prediction and the actual ----- */
+.range-chart { position: relative; height: 64px; margin: 26px 14px 0; }
+.range-axis { position: absolute; inset: 15px 0 auto; height: 2px; background: var(--line); }
+.range-band { position: absolute; top: 6px; height: 20px; border-radius: 10px; background: color-mix(in srgb, var(--blue) 34%, transparent); border: 1px solid var(--blue); }
+.range-dot { position: absolute; top: 8px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--blue); border: 2px solid var(--paper-solid); }
+.range-dot.actual { background: var(--orange); border-radius: 3px; rotate: 45deg; }
+.range-end { position: absolute; top: 36px; transform: translateX(-50%); font: 12px/1 var(--font-mono); white-space: nowrap; }
+.range-key { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 13px; }
+.range-key span { display: inline-flex; align-items: center; gap: 8px; }
+.range-key i { position: static; flex: none; margin: 0; }
+.range-key i.range-band { width: 26px; height: 12px; }
+.range-key i.range-dot { width: 12px; height: 12px; }
 
 /* ---- Heatmap ---------------------------------------------------------- */
 .heatmap { width: 100%; border-collapse: separate; border-spacing: 4px; text-align: center; font-size: 14px; }
@@ -673,6 +648,7 @@ select option { background: #1a293b; color: #f7faff; }
 .fl-sky { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
 .fl-sky .live-sky { position: absolute; inset: 0; background: linear-gradient(164deg, var(--sky-top), var(--sky-mid) 57%, var(--sky-bottom)); overflow: hidden; --sky-top: #202f44; --sky-mid: #455d76; --sky-bottom: #899daa; --mist: #a3bacb; }
 .fl-sky--rain .live-sky    { --sky-top: #26364c; --sky-mid: #435d76; --sky-bottom: #8195a9; --mist: #a7bdd0; }
+.fl-sky--storm .live-sky   { --sky-top: #161f30; --sky-mid: #2f4157; --sky-bottom: #61748a; --mist: #8fa5ba; }
 .fl-sky--snow .live-sky    { --sky-top: #526b84; --sky-mid: #829aaf; --sky-bottom: #c5d1e0; --mist: #e0ebf6; }
 .fl-sky--day .live-sky     { --sky-top: #245aa4; --sky-mid: #5a9ad1; --sky-bottom: #b5def0; --mist: #d6edff; }
 .fl-sky--night .live-sky   { --sky-top: #070d22; --sky-mid: #15294b; --sky-bottom: #3f5574; --mist: #829abd; }
@@ -686,9 +662,17 @@ select option { background: #1a293b; color: #f7faff; }
 .phase-morning .sky-horizon { background: linear-gradient(transparent 60%, #ffd5a957); }
 .phase-evening .sky-horizon { background: linear-gradient(transparent 48%, #f0a0a958); }
 
-.sky-cloud-plate, .sky-cloud-veil { position: absolute; inset: -9%; background: url('./app/static/forecast-storm.webp') center 42% / cover no-repeat; animation: vapor-drift 70s var(--ease) infinite alternate; }
+.sky-cloud-plate, .sky-cloud-veil { position: absolute; inset: -9%; }
+.sky-cloud-plate { --cloud-time: 46s; }
+:is(.sky-cloud-plate, .sky-cloud-veil)::before,
+:is(.sky-cloud-plate, .sky-cloud-veil)::after { content: ''; position: absolute; inset: 0 -9%; background: url('./app/static/forecast-storm.webp') center 42% / cover no-repeat; animation: cloud-drift var(--cloud-time) linear infinite; }
+:is(.sky-cloud-plate, .sky-cloud-veil)::after { opacity: 0; animation-delay: calc(var(--cloud-time) / -2); }
 .sky-cloud-plate { opacity: .7; }
-.sky-cloud-veil  { opacity: .33; filter: blur(12px); mask-image: radial-gradient(ellipse at 76% 29%, #000, transparent 65%); background-position: 80% 30%; animation-duration: 43s; animation-direction: alternate-reverse; }
+/* The veil is the nearer layer: zoomed in and almost twice as fast. */
+.sky-cloud-veil  { --cloud-time: 26s; opacity: .33; mask-image: radial-gradient(ellipse at 70% 32%, #000, transparent 72%); }
+.sky-cloud-veil::before, .sky-cloud-veil::after { background-size: 190% auto; background-position: 88% 40%; }
+.fl-sky--storm .sky-cloud-plate { --cloud-time: 30s; }
+.fl-sky--storm .sky-cloud-veil  { --cloud-time: 17s; }
 .fl-sky--rain .sky-cloud-plate { opacity: .88; }
 .fl-sky--cloud .sky-cloud-plate { opacity: .85; filter: brightness(1.38) saturate(.72); }
 .fl-sky--snow .sky-cloud-plate,
@@ -706,20 +690,36 @@ select option { background: #1a293b; color: #f7faff; }
 .natural-horizon { position: absolute; inset: 24% -10% 0; background: radial-gradient(ellipse at 69% 79%, #ffe0a7c9, #ffc09168 16%, #e5848d45 35%, transparent 68%); }
 
 .fog-lines { position: absolute; inset: 42% -20% 0; }
-.fog-lines span { display: block; height: 17%; margin: 3% 12%; border-radius: 100vw; background: #d5e8f3; opacity: .29; filter: blur(32px); animation: vapor-drift 26s var(--ease) infinite alternate; }
+.fog-lines span { display: block; height: 17%; margin: 3% 12%; border-radius: 100vw; background: #d5e8f3; opacity: .29; filter: blur(32px); animation: fog-drift 18s ease-in-out infinite alternate; }
 .fog-lines span:nth-child(even) { animation-direction: alternate-reverse; }
 
 .precipitation { position: absolute; inset: 0; pointer-events: none; }
-.precipitation i { position: absolute; left: var(--x); top: var(--y); --particle-alpha: .32; }
+.precipitation i { position: absolute; left: calc(var(--x) * 100%); top: var(--y); --particle-alpha: .32; }
 .precipitation i.near { --particle-alpha: .61; }
-.fl-sky--rain .precipitation i { width: 1px; height: var(--streak); border-radius: 6px; background: linear-gradient(transparent, #bce0ffb3 72%, #d9edff20); animation: rainfall var(--time) linear var(--lag) infinite; }
-.fl-sky--rain .precipitation i.near { width: 1.5px; filter: blur(.35px); }
+/* Rain and snow start above the screen and fall its full height. Rain also
+ * starts up to 42vh past the right edge, because it blows to the left. */
+.fl-sky--rain .precipitation i { left: calc(var(--x) * (100% + 42vh)); top: -14vh; width: 1px; height: var(--streak); rotate: 17deg; opacity: var(--particle-alpha); border-radius: 6px; background: linear-gradient(transparent, #bce0ffb3 72%, #d9edff20); animation: rainfall var(--time) linear var(--lag) infinite; }
+.fl-sky--snow .precipitation i { --particle-alpha: .6; scale: 1.4; }
+.fl-sky--snow .precipitation i.near { --particle-alpha: .9; }
+.fl-sky--rain .precipitation i { --particle-alpha: .42; }
+.fl-sky--rain .precipitation i.near { --particle-alpha: .72;  width: 1.5px; filter: blur(.35px); }
 .fl-sky--snow .precipitation i,
 .fl-sky--night .precipitation i { width: var(--size); height: var(--size); border-radius: 50%; background: #f5fbff; }
-.fl-sky--snow .precipitation i { animation: snowfall var(--time) var(--ease) var(--lag) infinite; }
+.fl-sky--snow .precipitation i { top: -6vh; opacity: var(--particle-alpha); animation: snowfall var(--time) linear var(--lag) infinite, snow-sway calc(var(--time) / 3) ease-in-out var(--lag) infinite alternate; }
 .fl-sky--snow .precipitation i.near { filter: blur(.6px); box-shadow: 0 0 5px #e2f3ff72; }
 .fl-sky--night .precipitation i { width: calc(var(--size) * .58); height: calc(var(--size) * .58); animation: twinkle var(--time) var(--ease) var(--lag) infinite alternate; }
 .rain-ripples i { position: absolute; width: 54px; height: 11px; border-radius: 50%; border: 1px solid #b7dfff7d; opacity: 0; animation: ripple 5.6s var(--ease) infinite; }
+
+/* Shooting stars: one streak every 13-29s, at different points in the sky. */
+.shooting-stars i { position: absolute; width: 150px; height: 1.5px; border-radius: 9px; rotate: 154deg; transform-origin: left; opacity: 0; background: linear-gradient(90deg, transparent, #cfe4ff8c 60%, #fff); animation: shooting-star 13s linear 2s infinite; }
+.shooting-stars i:nth-child(1) { left: 88%; top: 12%; }
+.shooting-stars i:nth-child(2) { left: 62%; top: 7%; animation-duration: 19s; animation-delay: 8s; }
+.shooting-stars i:nth-child(3) { left: 101%; top: 30%; animation-duration: 29s; animation-delay: 15s; }
+
+/* Lightning: the glow lights the clouds and the bolt shows on alternate strikes. */
+.lightning i { position: absolute; opacity: 0; animation: lightning 11s linear 2s infinite; }
+.lightning i:nth-child(1) { inset: 0; background: radial-gradient(ellipse at 74% 16%, #e4f0ffd9, #a9c8f259 34%, transparent 72%); }
+.lightning i:nth-child(2) { left: 66%; top: 0; width: 22vh; height: 55vh; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 300' fill='none' stroke='%23f3f9ff' stroke-linejoin='round'%3E%3Cpath stroke-width='2' d='M78 0 73 17 75 24 66 44 72 55 61 74 63 83 52 102 60 112'/%3E%3Cpath stroke-width='1.4' d='M60 112 55 127 58 134 43 160 49 171 45 184'/%3E%3Cpath stroke-width='.8' d='M45 184 37 203 41 213 34 231 36 241 27 262 29 270 22 296M60 112 71 124 70 133 83 149 81 158 88 171'/%3E%3Cpath stroke-width='.5' d='M43 160 31 172 32 180 20 196 21 204 12 219M70 133 62 146 64 156M88 171 99 184 97 193'/%3E%3C/svg%3E") top / contain no-repeat; filter: drop-shadow(0 0 9px #a9d0ff); animation: lightning-bolt 22s linear 2s infinite; }
 
 /* ---- Masthead built from st.container + st.page_link widgets ---------- */
 /* Force grid 1fr auto 1fr so wordmark / nav / station land exactly where they
@@ -1458,10 +1458,37 @@ html[data-theme="light"] body [data-baseweb="popover"] button[kind="primary"] di
 [data-baseweb="select"] input { color: var(--ink) !important; }
 /* Native <option> inside the base-ui select dropdown */
 select option { background: var(--paper-solid) !important; color: var(--ink) !important; }
+[data-testid="stDateInputField"],
+[data-testid="stSelectbox"] [role="group"] { background: var(--paper) !important; border-color: var(--line) !important; }
+[data-testid="stDateInputField"] *,
+[data-testid="stSelectbox"] [role="group"] * { color: var(--ink) !important; }
+/* The text input's own focus ring is clipped to a stray line; ring the whole box. */
+[data-testid="stSelectbox"] input:focus-visible { outline: none !important; }
+[data-testid="stSelectbox"] [role="group"]:focus-within { border-color: var(--blue) !important; }
+/* The part of the date being edited, and the picked day, sit on a filled chip. */
+[data-testid="stDateInputField"] [role="spinbutton"][data-focused],
+[data-testid="stDateInputCalendar"] [role="button"][data-selected] { background: var(--button-primary-bg) !important; color: var(--button-primary-text) !important; }
+/* Open calendar, its month + year menus, and open selectbox lists. Streamlit
+ * paints these from config.toml (always dark), so recolor them per theme. */
+[data-testid="stDateInputCalendar"],
+[data-testid="stSelectboxVirtualDropdown"],
+[data-trigger="Select"] { background: var(--paper-solid) !important; border-color: var(--line) !important; color: var(--ink) !important; }
+[data-testid="stDateInputCalendar"] :is(th, button, button *, [role="button"]:not([data-selected])),
+:is([data-testid="stSelectboxVirtualDropdown"], [data-trigger="Select"]) [role="option"],
+:is([data-testid="stSelectboxVirtualDropdown"], [data-trigger="Select"]) [role="option"] * { color: var(--ink) !important; }
+[data-testid="stDateInputCalendar"] [data-disabled] { opacity: .4; }
+[data-testid="stDateInputCalendar"] [role="button"][data-hovered]:not([data-selected]),
+:is([data-testid="stSelectboxVirtualDropdown"], [data-trigger="Select"]) [role="option"]:is([data-hovered], [data-focused], [data-selected]) { background: var(--wash) !important; }
+[data-testid="stDateInput"] label,
 [data-testid="stSelectbox"] label,
 [data-testid="stToggle"] label,
 [data-testid="stRadio"] label { color: var(--muted) !important; }
 [data-testid="stToggle"] > div { gap: 10px; }
+
+/* Captions sit straight on the sky, where Streamlit's faded gray is hard to read. */
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] * { color: var(--ink) !important; opacity: 1 !important; }
+.report-stamp { display: grid; gap: 4px; padding-left: 12px; color: var(--ink); font-size: 15px; line-height: 1.3; }
+.report-stamp strong { font-weight: 600; }
 
 /* ---- Media queries ---------------------------------------------------- */
 @media (max-width: 880px) {
@@ -1490,6 +1517,12 @@ select option { background: var(--paper-solid) !important; color: var(--ink) !im
   .tomorrow-card { padding-inline: 14px; }
   .report-glass { padding: 15px 12px; }
   .thermo-card h2 { font-size: 21px; }
+  .day-stats { padding-inline: 0 !important; }
+  .day-stats > div { padding-inline: 8px !important; }
+  .day-stats > div:first-child { padding-left: 0 !important; }
+  .day-stats > div:nth-child(3) { border-top: 0 !important; border-left: 1px solid var(--line) !important; padding-top: 0 !important; }
+  .day-stats dt { font-size: 10px !important; letter-spacing: 0 !important; }
+  .day-stats dd { font-size: 27px !important; }
   .thermo-marker .chart-tip { translate: -43% 0; }
   .bar-row.with-rate { grid-template-columns: minmax(78px,1fr) minmax(25px,2fr) 51px 47px; }
 }
@@ -1500,9 +1533,12 @@ select option { background: var(--paper-solid) !important; color: var(--ink) !im
   .fl-sky--rain .precipitation i,
   .fl-sky--snow .precipitation i,
   .fl-sky--night .precipitation i { opacity: .42; }
+  /* Spread the still drops and flakes over the screen instead of above it. */
+  .fl-sky--rain .precipitation i,
+  .fl-sky--snow .precipitation i { top: var(--y); }
   .deck-card:hover, .deck-card:hover::before, .deck-card:active::before,
-  .deck-button:active::before, .deck-nav a:hover span, .deck-nav button:hover span,
-  .deck-button:is(:hover,:focus-visible) span,
+  .st-key-results_cta:hover, .st-key-results_cta [data-testid="stPageLink-NavLink"]:hover,
+  .deck-nav a:hover span, .deck-nav button:hover span,
   .thermo-marker:is(:hover,:focus-within) .thermo-target,
   .thermo-marker:is(:hover,:focus-within) .marker-label,
   .bar-row:is(:hover,:focus-visible) .bar-value,

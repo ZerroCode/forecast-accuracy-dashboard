@@ -167,6 +167,7 @@ _components.html(
 
 # 4 — Fixed sky stage behind every page.
 st.markdown(_sky.render_sky(scene), unsafe_allow_html=True)
+st.markdown(f"<style>{_sky.landing_css(scene)}</style>", unsafe_allow_html=True)
 
 # 5 — Navigation (hidden Streamlit nav + custom masthead).
 PAGES: list[tuple[str, str, str]] = [
