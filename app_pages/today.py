@@ -303,7 +303,8 @@ _hero_range_html = (
     if _weather and _weather.get("high_f") is not None and _weather.get("low_f") is not None
     else "High and low unavailable"
 )
-_date_str = _now_local.strftime("%a, %b %-d")
+# Use .day rather than "%-d", which raises ValueError on Windows.
+_date_str = f"{_now_local:%a, %b} {_now_local.day}"
 
 _tomorrow_rows: list[str] = []
 if _tomorrow_high_f is not None:
@@ -324,7 +325,7 @@ if _tomorrow_rows:
   <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
     <h2 id="tomorrow-high">{_tomorrow_label}</h2>
   </div>
-  <p class="tomorrow-date">{_tomorrow_date.strftime('%a, %b %-d')} · °F</p>
+  <p class="tomorrow-date">{_tomorrow_date:%a, %b} {_tomorrow_date.day} · °F</p>
   <dl>
     {''.join(_tomorrow_rows)}
   </dl>
@@ -431,7 +432,7 @@ if _obs is not None:
   <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
     <h2 style="font-size:30px;line-height:1">How did yesterday go?</h2>
     <span style="font-family:var(--font-mono);font-size:14px;margin-left:auto;color:var(--muted)">
-      {_obs_date.strftime('%a, %b %-d')} · Observed
+      {_obs_date:%a, %b} {_obs_date.day} · Observed
     </span>
   </div>
   <dl class="score-line">{''.join(scorecard_cols)}</dl>
