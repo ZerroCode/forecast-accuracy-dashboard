@@ -1,6 +1,6 @@
 # Live forecast collection
 
-As of 2026-12-07T01:51:06Z — complete analysis.
+As of 2026-12-07T11:26:52Z — complete analysis.
 
 Expected captures: 3792. Ranking: available.
 
@@ -14,7 +14,8 @@ Expected captures: 3792. Ranking: available.
 | Timing | daily_late | 1148 |
 | Timing | market_late | 2332 |
 | Timing | market_near_open | 64 |
-| Outcome | measurement_pending | 320 |
+| Outcome | awaiting_outcome | 160 |
+| Outcome | measurement_pending | 160 |
 | Outcome | ready | 3734 |
 
 ## Market openings
