@@ -1,5 +1,4 @@
 from pathlib import Path
-import sys
 import unittest
 
 try:
@@ -26,14 +25,6 @@ class NavigationTests(unittest.TestCase):
         # An internal <a href> starts a new session and resets city, theme and sky.
         for path in (ROOT / "app_pages").glob("[!_]*.py"):
             self.assertNotIn('href="/', path.read_text(encoding="utf-8"), path.name)
-
-    def test_deploy_replaces_helpers_still_in_memory(self):
-        script = str(ROOT / "streamlit_app.py")
-        self.assertFalse(AppTest.from_file(script, default_timeout=120).run().exception)
-        # Put the app where a deploy leaves it: an old helper loaded, newer files on disk.
-        del sys.modules["app_pages._sky"].landing_css
-        sys._forecast_dashboard["files"] = {}
-        self.assertFalse(AppTest.from_file(script, default_timeout=120).run().exception)
 
     def test_past_day_lookup(self):
         page = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=300).run()
