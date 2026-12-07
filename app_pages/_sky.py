@@ -16,6 +16,10 @@ stylesheet via class hooks:
       <div class="sky-scrim"></div>
     </div>
 
+``storm`` is the rain scene plus lightning, so it carries both the ``--rain``
+and ``--storm`` classes. ``landing_css(scene)`` returns the matching splashes or
+settled snow for the top edge of every card.
+
 Scatter positions use the same deterministic ``sin``-based hash as the Figma
 Make `Sky.tsx`, so the particle layout is stable between reruns.
 """
@@ -23,9 +27,11 @@ Make `Sky.tsx`, so the particle layout is stable between reruns.
 from __future__ import annotations
 
 import math
+import urllib.parse
 
 SCENE_IDS: tuple[str, ...] = (
     "rain",
+    "storm",
     "snow",
     "day",
     "night",
@@ -37,6 +43,7 @@ SCENE_IDS: tuple[str, ...] = (
 
 SCENE_LABELS: dict[str, str] = {
     "rain": "Rain",
+    "storm": "Thunderstorm",
     "snow": "Snow",
     "day": "Clear day",
     "night": "Clear night",
@@ -53,7 +60,8 @@ def _scatter(i: int, salt: int) -> float:
 
 
 def _particles(scene: str) -> str:
-    if scene == "rain":
+    raining = scene in ("rain", "storm")
+    if raining:
         count = 144
     elif scene == "snow":
         count = 84
@@ -64,10 +72,10 @@ def _particles(scene: str) -> str:
     items: list[str] = []
     for i in range(count):
         near = i % 3 == 0
-        x = _scatter(i, 1) * 115 - 4
+        x = _scatter(i, 1)  # 0-1; styles.css spreads it across the scene's width
         y = _scatter(i, 2) * 115 - 22
-        if scene == "rain":
-            time = (0.66 if near else 1.05) + _scatter(i, 3) * 0.64
+        if raining:
+            time = (0.75 if near else 1.15) + _scatter(i, 3) * 0.5
         elif scene == "snow":
             time = (7 if near else 12) + _scatter(i, 3) * 8
         else:
@@ -77,14 +85,14 @@ def _particles(scene: str) -> str:
         streak = (40 if near else 17) + _scatter(i, 6) * (42 if near else 26)
         cls = "near" if near else "far"
         items.append(
-            f'<i class="{cls}" style="--x:{x:.3f}%;--y:{y:.3f}%;--time:{time:.3f}s;'
+            f'<i class="{cls}" style="--x:{x:.4f};--y:{y:.3f}%;--time:{time:.3f}s;'
             f'--lag:{lag:.3f}s;--size:{size:.3f}px;--streak:{streak:.2f}px"></i>'
         )
     return f'<div class="precipitation">{"".join(items)}</div>'
 
 
 def _ripples(scene: str) -> str:
-    if scene != "rain":
+    if scene not in ("rain", "storm"):
         return ""
     items: list[str] = []
     for idx, x in enumerate((15, 37, 64, 83)):
@@ -101,6 +109,9 @@ def _naturals(scene: str) -> str:
         bits.append('<div class="natural-sun"></div>')
     if scene == "night":
         bits.append('<div class="natural-moon"><span></span></div>')
+        bits.append('<div class="shooting-stars"><i></i><i></i><i></i></div>')
+    if scene == "storm":
+        bits.append('<div class="lightning"><i></i><i></i></div>')
     if scene in ("sunrise", "sunset"):
         bits.append('<div class="natural-horizon"></div>')
     if scene == "fog":
@@ -111,8 +122,9 @@ def _naturals(scene: str) -> str:
 def render_sky(scene: str = "day") -> str:
     if scene not in SCENE_IDS:
         scene = "day"
+    classes = "fl-sky--rain fl-sky--storm" if scene == "storm" else f"fl-sky--{scene}"
     return (
-        f'<div class="fl-sky fl-sky--{scene}" aria-hidden="true">'
+        f'<div class="fl-sky {classes}" aria-hidden="true">'
         f'<div class="live-sky">'
         f'<div class="sky-cloud-plate"></div>'
         f'<div class="sky-cloud-veil"></div>'
@@ -124,6 +136,117 @@ def render_sky(scene: str = "day") -> str:
         f'<div class="sky-scrim"></div>'
         f"</div>"
     )
+
+
+# ---------------------------------------------------------------------------
+# Rain and snow landing on the cards. Each effect is one animated SVG tile that
+# repeats along a card's top edge, so pages need no extra markup.
+# ---------------------------------------------------------------------------
+
+
+def _svg_url(svg: str) -> str:
+    return 'url("data:image/svg+xml;utf8,' + urllib.parse.quote(svg, safe="") + '")'
+
+
+def _splash_tile(width: int = 640, height: int = 22, count: int = 26) -> str:
+    """Splashes: a faint flat ring, and three uneven droplets thrown to the left,
+    the way the rain is blowing."""
+    floor = height - 2
+    drops: list[str] = []
+    for i in range(count):
+        x = 24 + (i + _scatter(i, 11) * 0.9) / count * (width - 44)
+        timing = (
+            f"dur='{0.8 + _scatter(i, 14) * 1.3:.2f}s' begin='{-_scatter(i, 15) * 2.1:.2f}s' "
+            "repeatCount='indefinite'"
+        )
+        # Each splash plays in the first 40% of its cycle, then waits for the next drop.
+        ring = 5 + _scatter(i, 13) * 5
+        drops.append(
+            f"<ellipse cx='{x:.1f}' cy='{floor + 1}' rx='0' ry='.6' fill='#d9edff' opacity='0'>"
+            f"<animate attributeName='rx' values='1;{ring:.1f};{ring:.1f}' keyTimes='0;.4;1' {timing}/>"
+            f"<animate attributeName='opacity' values='.6;0;0' keyTimes='0;.4;1' {timing}/></ellipse>"
+        )
+        for k, lean in enumerate((-9, -4, 4)):
+            reach = lean * (0.6 + _scatter(i * 3 + k, 16) * 0.8)
+            hop = 4 + _scatter(i * 3 + k, 12) * 13
+            size = 0.5 + _scatter(i * 3 + k, 17) * 0.7
+            end = 0.22 + _scatter(i * 3 + k, 18) * 0.18
+            path = f"M{x:.1f} {floor}q{reach / 2:.1f} {-2 * hop:.1f} {reach:.1f} 0"
+            drops.append(
+                f"<circle r='{size:.2f}' fill='#e6f4ff' opacity='0'>"
+                f"<animateMotion path='{path}' calcMode='linear' keyPoints='0;1;1' keyTimes='0;{end:.2f};1' {timing}/>"
+                f"<animate attributeName='opacity' values='.95;.6;0;0' keyTimes='0;{end - 0.04:.2f};{end:.2f};1' {timing}/>"
+                "</circle>"
+            )
+    return (
+        f"<svg xmlns='http://www.w3.org/2000/svg' width='{width}' height='{height}'>"
+        f"{''.join(drops)}</svg>"
+    )
+
+
+def _snowbank_tile(width: int = 480, height: int = 14) -> str:
+    """A lumpy snowbank whose two ends meet, so it repeats without a seam."""
+    points = []
+    for x in range(0, width + 1, 8):
+        turn = x / width * 2 * math.pi
+        lump = math.sin(turn * 3) * 1.7 + math.sin(turn * 7 + 1) * 1.2 + math.sin(turn * 13 + 2) * 0.6
+        points.append(f"{x} {5 - lump:.2f}")
+    return (
+        f"<svg xmlns='http://www.w3.org/2000/svg' width='{width}' height='{height}'>"
+        "<linearGradient id='g' x2='0' y2='1'><stop offset='.3' stop-color='#fff'/>"
+        "<stop offset='1' stop-color='#c3d8ec'/></linearGradient>"
+        f"<path d='M0 {height}L{'L'.join(points)}L{width} {height}Z' fill='url(#g)'/></svg>"
+    )
+
+
+def _touchdown_tile(width: int = 560, height: int = 60, count: int = 12) -> str:
+    """Flakes that drift down the last stretch and rest on the snowbank as they fade."""
+    flakes: list[str] = []
+    for i in range(count):
+        x = 20 + (i + _scatter(i, 21) * 0.8) / count * (width - 40)
+        sway = (_scatter(i, 22) - 0.5) * 22
+        timing = (
+            f"dur='{5 + _scatter(i, 23) * 5:.2f}s' begin='{-_scatter(i, 24) * 10:.2f}s' "
+            "repeatCount='indefinite'"
+        )
+        flakes.append(
+            f"<circle r='{1.1 + _scatter(i, 25) * 1.3:.2f}' fill='#fff' opacity='0'>"
+            f"<animateMotion path='M{x:.1f} 2q{sway:.1f} {height / 2:.1f} 0 {height - 5}' "
+            f"calcMode='linear' keyPoints='0;1;1' keyTimes='0;.7;1' {timing}/>"
+            f"<animate attributeName='opacity' values='0;.9;.9;0' keyTimes='0;.15;.75;1' {timing}/></circle>"
+        )
+    return (
+        f"<svg xmlns='http://www.w3.org/2000/svg' width='{width}' height='{height}'>"
+        f"{''.join(flakes)}</svg>"
+    )
+
+
+# Every HTML card, plus the Today page card that is a Streamlit container.
+CARDS = ":is(.deck-card,.st-key-results_cta)"
+
+
+def landing_css(scene: str) -> str:
+    """CSS that makes the scene's rain or snow land on the cards ("" for dry scenes)."""
+    if scene in ("rain", "storm"):
+        return (
+            f"{CARDS}::before{{content:'';position:absolute;pointer-events:none;"
+            "inset:-21px 16px auto;height:22px;"
+            f"background:{_svg_url(_splash_tile())} 0 100% repeat-x}}"
+            # SVG animations ignore the stylesheet's `animation: none`, so drop them here.
+            f"@media (prefers-reduced-motion:reduce){{{CARDS}::before{{display:none}}}}"
+        )
+    if scene == "snow":
+        return (
+            f"{CARDS}::before,{CARDS}::after{{content:'';position:absolute;pointer-events:none}}"
+            f"{CARDS}::before{{inset:-11px 9px auto;height:14px;border-radius:44px 44px 6px 6px/14px 14px 3px 3px;"
+            f"background:{_svg_url(_snowbank_tile())} 0 100% repeat-x;"
+            "mask-image:linear-gradient(90deg,transparent,#000 26px calc(100% - 26px),transparent);"
+            "transform-origin:bottom;animation:snow-settle 40s ease-out backwards}"
+            f"{CARDS}::after{{inset:-62px 24px auto;height:60px;"
+            f"background:{_svg_url(_touchdown_tile())} 0 100% repeat-x}}"
+            f"@media (prefers-reduced-motion:reduce){{{CARDS}::after{{display:none}}}}"
+        )
+    return ""
 
 
 # ---------------------------------------------------------------------------
@@ -167,6 +290,13 @@ SCENE_SVGS: dict[str, str] = {
         "<line x1='16' y1='14' x2='15' y2='18'/>"
         "<line x1='8' y1='14' x2='7' y2='18'/>"
         "<line x1='12' y1='16' x2='11' y2='20'/>"
+        "</svg>"
+    ),
+    "storm": (
+        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' "
+        "stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'>"
+        "<path d='M19 16.9A5 5 0 0 0 18 7h-1.26a8 8 0 1 0-11.62 9'/>"
+        "<polyline points='13 11 9 17 15 17 11 23'/>"
         "</svg>"
     ),
     "snow": (
@@ -218,10 +348,7 @@ SCENE_SVGS: dict[str, str] = {
 def icon_mask_url(scene: str) -> str:
     """Return a ready-to-use ``url("data:image/svg+xml;utf8,...")`` for the
     given scene, suitable for CSS ``mask-image``. Falls back to "live"."""
-    import urllib.parse as _url
-
-    svg = SCENE_SVGS.get(scene, SCENE_SVGS["live"])
-    return "url(\"data:image/svg+xml;utf8," + _url.quote(svg, safe="") + "\")"
+    return _svg_url(SCENE_SVGS.get(scene, SCENE_SVGS["live"]))
 
 
 def resolve_scene(weather: dict | None, preview: str | None = "live") -> str:
@@ -240,6 +367,8 @@ def resolve_scene(weather: dict | None, preview: str | None = "live") -> str:
         return "snow"
     if code in (45, 48):
         return "fog"
+    if code >= 95:
+        return "storm"
     if code >= 51:
         return "rain"
     if code >= 2:
