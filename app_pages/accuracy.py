@@ -14,7 +14,6 @@ from __future__ import annotations
 import json
 from datetime import datetime
 from pathlib import Path
-from zoneinfo import ZoneInfo
 
 import streamlit as st
 
@@ -22,7 +21,7 @@ from app_pages import _atmosphere as atm
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORTS_ROOT = ROOT / "data/verification"
-REPORT_LABELS = {"daily": "Daily report", "market": "Market-open report"}
+REPORT_LABELS = {"daily": "Daily weather workflow", "market": "Market openings workflow"}
 PROVIDER_NAMES = {
     "nws": "NWS",
     "open_meteo": "Open-Meteo",
@@ -61,16 +60,15 @@ def _load(kind: str, mtimes: tuple[int, int]) -> dict | None:
     return acc
 
 
-def _updated_label(iso: str | None) -> str:
+def _utc_label(iso: str | None) -> str:
     if not iso:
         return "unknown"
     try:
-        when = datetime.fromisoformat(iso.replace("Z", "+00:00"))
+        return datetime.fromisoformat(iso.replace("Z", "+00:00")).strftime(
+            "%b %d, %Y %H:%M UTC"
+        )
     except ValueError:
         return "unknown"
-    when = when.astimezone(ZoneInfo("America/New_York"))
-    # .day and the manual hour avoid "%-d" / "%-I", which fail on Windows.
-    return f"{when:%b} {when.day}, {when.year} at {when.hour % 12 or 12}:{when:%M %p} ET"
 
 
 # ---------------------------------------------------------------------------
@@ -171,7 +169,7 @@ st.html(
 
 # --- Filters ------------------------------------------------------------------
 
-filt_cols = st.columns([2, 2, 3], vertical_alignment="bottom")
+filt_cols = st.columns([2, 2, 3])
 with filt_cols[0]:
     station_choice = st.selectbox(
         "Station",
@@ -191,13 +189,8 @@ with filt_cols[1]:
         key="acc_measure",
     )
 with filt_cols[2]:
-    st.html(
-        f"""
-<div class="report-stamp">
-  <strong>{REPORT_LABELS[report_kind]}</strong>
-  <span>Updated {_updated_label(accuracy.get('generated_at_utc'))}</span>
-</div>
-"""
+    st.caption(
+        f"Report: **{REPORT_LABELS[report_kind]}** · Generated {_utc_label(accuracy.get('generated_at_utc'))}"
     )
 
 
