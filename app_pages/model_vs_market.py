@@ -1,48 +1,19 @@
-"""Model vs Market — paired error + bracket hit-rate bars, calibration callout.
-
-Reads the historical evaluation output produced by ``trained()`` in
-``model_dashboard`` (same cached training path the old page already uses) and
-derives:
-
-- A method error chart: MAE for every baseline + the chosen model, indexed to
-  the NWS MOS baseline so "100" means "as accurate as NWS, nothing more".
-- A right-bracket hit-rate chart: Kalshi's priced top-bracket hit rate versus
-  the model's top-bracket hit rate on the same settled events. Shown only when
-  the priced-markets artifact exists.
-- A calibration callout reporting the model's observed coverage of its own 80%
-  interval.
-- A past-day lookup: the model's prediction, 80% range and bracket chances for
-  one city and test date, next to what actually happened.
-
-No training or data writes happen here. Everything funnels through functions
-already defined in ``src/forecast_model`` and the cached training wrapper the
-legacy page uses.
-"""
+"""Historical model evaluation, matched opening-price comparisons and a past-day lookup."""
 
 from __future__ import annotations
 
-import sys
 from datetime import date
-from pathlib import Path
 
-import pandas as pd
 import streamlit as st
 
 from app_pages import _atmosphere as atm
-
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT / "src") not in sys.path:
-    sys.path.insert(0, str(ROOT / "src"))
-
-from app_pages._model_training import DATASET, HISTORY, MODELS, settled_brackets, trained  # noqa: E402
-from forecast_model.data import CITY  # noqa: E402
-from forecast_model.features import target_column  # noqa: E402
-from forecast_model.markets import (  # noqa: E402
-    add_model_probs,
-    load_priced_markets,
-    scores as market_scores,
-    std_ppf,
+from app_pages._brackets import bracket_name
+from app_pages._model_training import (
+    DATASET, HISTORY, MODELS, hit_rates, market_file_times, settled_brackets, trained,
 )
+from forecast_model.data import CITY, CUTOFFS
+from forecast_model.features import target_column
+from forecast_model.markets import add_model_probs, std_ppf
 
 NWS_BASELINE_KEY = "NWS MOS"
 
@@ -50,55 +21,6 @@ NWS_BASELINE_KEY = "NWS MOS"
 # ---------------------------------------------------------------------------
 # Data
 # ---------------------------------------------------------------------------
-
-
-@st.cache_resource(show_spinner=False)
-def _hit_rates(family: str) -> dict | None:
-    """Join the test-set predictions to priced Kalshi events and return hit rates.
-
-    Returns None when either the training dataset or the priced-markets archive is
-    missing.
-    """
-    try:
-        model = trained(family, "midnight", "high", DATASET.stat().st_mtime)
-    except (FileNotFoundError, OSError):
-        return None
-
-    try:
-        priced = load_priced_markets(HISTORY, "kalshi_prices_open")
-    except (FileNotFoundError, OSError):
-        return None
-    if priced.empty:
-        return None
-
-    test = model["test"].reset_index(drop=False)
-    # Normalize date dtype so the merge lines up.
-    priced = priced.copy()
-    priced["date"] = pd.to_datetime(priced["date"]).dt.date.astype(str)
-    test["date"] = pd.to_datetime(test["date"]).dt.date.astype(str)
-    joined = priced.merge(
-        test[["station_id", "date", "mu", "sigma_model3"]],
-        on=["station_id", "date"],
-        how="inner",
-    )
-    if joined.empty:
-        return None
-    joined = add_model_probs(
-        joined, "model_p", joined["mu"], joined["sigma_model3"], nu=model["sigma3"].nu
-    )
-    return {
-        "kalshi": market_scores(joined, "market_p"),
-        "model": market_scores(joined, "model_p"),
-        "events": joined["event_ticker"].nunique(),
-    }
-
-
-def _bracket_name(kind: str, floor: float, cap: float) -> str:
-    if kind == "less":
-        return f"≤{cap - 1:.0f}°"
-    if kind == "greater":
-        return f"≥{floor + 1:.0f}°"
-    return f"{floor:.0f}–{cap:.0f}°"
 
 
 def _day_brackets(station_id: str, day: str, mu: float, sigma: float, nu: float | None) -> list[dict]:
@@ -114,7 +36,7 @@ def _day_brackets(station_id: str, day: str, mu: float, sigma: float, nu: float 
     rows = sorted(event.itertuples(), key=lambda r: edge.get(r.strike_type, r.floor_strike))
     return [
         {
-            "name": _bracket_name(r.strike_type, r.floor_strike, r.cap_strike),
+            "name": bracket_name(r.strike_type, r.floor_strike, r.cap_strike),
             "p": float(r.model_p),
             "won": bool(r.won),
         }
@@ -177,7 +99,7 @@ st.html(
 <header class="page-title deck-width enter">
   <p class="eyebrow">03 / Historical model evaluation</p>
   <h1>Can a model beat the market?</h1>
-  <p class="subhead">It beats the official NWS forecast on temperature error. Kalshi still does better at picking the winning temperature bracket.</p>
+  <p class="subhead">Compare midnight temperature forecasts and see who picked the winning bracket one hour after the market opened.</p>
 </header>
 """
 )
@@ -190,7 +112,8 @@ model_family = st.selectbox(
 )
 
 with st.spinner(f"Training {MODELS[model_family]['name']} on the historical dataset…"):
-    model = trained(model_family, "midnight", "high", DATASET.stat().st_mtime)
+    dataset_mtime = DATASET.stat().st_mtime
+    model = trained(model_family, "midnight", "high", dataset_mtime)
 
 
 # --- Error bars (indexed to NWS MOS) -----------------------------------------
@@ -222,13 +145,14 @@ for i, r in enumerate(ranked_view):
     width_pct = min(100.0, r["index"] / max_index * 100)
     delay = i * 60
     filled = " filled" if highlighted else ""
+    index_label = f"{r['index']:.0f}"
     bars_html.append(
         f'<div class="bar-row" tabindex="0" aria-label="{r["method"]}: index {r["index"]:.0f}">'
         f'<span>{r["method"]}</span>'
         f'<span class="bar-track" aria-hidden="true">'
         f'<span class="bar-fill{filled}" style="left:0;width:{width_pct:.2f}%;--delay:{delay}ms"></span>'
         f"</span>"
-        f'<span class="bar-value">{atm.render_readout(f"{r["index"]:.0f}")}</span>'
+        f'<span class="bar-value">{atm.render_readout(index_label)}</span>'
         "</div>"
     )
 
@@ -239,7 +163,7 @@ st.html(
     <h2 style="font-size:28px">How far off was each forecast?</h2>
   </div>
   <figcaption style="margin:4px 0 16px;font-size:14px;color:var(--muted)">
-    Lower is better. NWS MOS error is indexed to 100.
+    Midnight forecasts. Lower is better. NWS MOS error is indexed to 100.
   </figcaption>
   <div class="bar-list">{''.join(bars_html)}</div>
 </figure>
@@ -249,7 +173,9 @@ st.html(
 
 # --- Hit-rate bars (model vs Kalshi) -----------------------------------------
 
-hit = _hit_rates(model_family)
+cutoff = CUTOFFS["open"]
+hit = hit_rates(model_family, cutoff.name, dataset_mtime, market_file_times(HISTORY / cutoff.prices_dir),
+                market_file_times(HISTORY / "kalshi"))
 if hit is not None:
     model_rate = hit["model"]["top_bracket_hit_rate"] * 100
     kalshi_rate = hit["kalshi"]["top_bracket_hit_rate"] * 100
@@ -279,7 +205,7 @@ if hit is not None:
     <h2 style="font-size:28px">Who picked the winning bracket?</h2>
   </div>
   <figcaption style="margin:4px 0 16px;font-size:14px;color:var(--muted)">
-    Based on {hit['events']:,} settled events where Kalshi prices and the model's prediction overlap. Higher is better.
+    Both forecasts use the 11 AM ET cutoff on the day before measurement. Each of the {hit['events']:,} events has a priced winning bracket. Higher is better.
   </figcaption>
   <div class="bar-list">{''.join(hit_bars)}</div>
 </figure>
@@ -291,9 +217,7 @@ else:
 <section class="deck-card report-glass enter" style="--delay:160ms;margin-top:24px">
   <h2 style="font-size:28px">Who picked the winning bracket?</h2>
   <p style="color:var(--muted);margin-top:8px;font-size:14px">
-    Historical Kalshi prices are not available in this deployment, so the right-bracket
-    comparison can't be rendered. The underlying evaluation lives in
-    <code>src/forecast_model/markets.py</code>.
+    No settled events with a priced winning bracket overlap the opening-cutoff predictions.
   </p>
 </section>
 """
@@ -403,7 +327,7 @@ else:
             '<span class="bar-track" aria-hidden="true">'
             f'<span class="bar-fill{" filled" if b["p"] == top else ""}" style="left:0;width:{b["p"] / top * 100:.2f}%;--delay:{i * 60}ms"></span>'
             "</span>"
-            f'<span class="bar-value">{atm.render_readout(f"{b['p'] * 100:.0f}%")}</span>'
+            f'<span class="bar-value">{atm.render_readout(format(b["p"], ".0%"))}</span>'
             "</div>"
             for i, b in enumerate(brackets)
         )

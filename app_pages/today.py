@@ -8,23 +8,20 @@ writes them yet; when such a file lands later we will slot them in via
 
 from __future__ import annotations
 
-import csv
-import json
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Iterable
 from zoneinfo import ZoneInfo
 
 import streamlit as st
 
-from app_pages import _sky
-
 from app_pages import _atmosphere as atm
+from app_pages import _sky
+from app_pages._brackets import winning_bracket
+from weather_pipeline.storage import read_jsonl
 
 DATA_ROOT = Path("data")
-KALSHI_HIGH_CSV = DATA_ROOT / "history/kalshi/KXHIGHNY.csv"
-KALSHI_LOW_CSV = DATA_ROOT / "history/kalshi/KXLOWTNYC.csv"
 
 
 # ---------------------------------------------------------------------------
@@ -36,57 +33,30 @@ def _jsonl_path(subdir: str, d: date) -> Path:
     return DATA_ROOT / subdir / f"{d.year:04d}/{d.month:02d}/{d:%Y-%m-%d}.jsonl"
 
 
+@st.cache_data(max_entries=32, show_spinner=False)
+def _read_partition(path: Path, mtime_ns: int) -> list[dict]:
+    return read_jsonl(path)
+
+
 def _read_jsonl(path: Path) -> list[dict]:
-    if not path.exists():
-        return []
     try:
-        return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
-    except (json.JSONDecodeError, OSError):
+        return _read_partition(path, path.stat().st_mtime_ns)
+    except (ValueError, OSError):
         return []
 
 
-@st.cache_data(ttl=300, show_spinner=False)
-def _scan_recent(subdir: str, days: int) -> list[dict]:
-    rows: list[dict] = []
-    today = date.today()
-    for i in range(days):
-        d = today - timedelta(days=i)
-        rows.extend(_read_jsonl(_jsonl_path(subdir, d)))
-    return rows
-
-
-def best_forecast(station_id: str, target_date: date, provider: str = "nws") -> dict | None:
-    """Return the most-recently-captured forecast row matching provider + target."""
-    best: dict | None = None
-    for row in _scan_recent("forecasts", 4):
-        if (
-            row.get("provider") == provider
-            and row.get("station_id") == station_id
-            and row.get("target_date_local") == target_date.isoformat()
-        ):
-            if best is None or str(row.get("retrieved_at_utc", "")) > str(
-                best.get("retrieved_at_utc", "")
-            ):
-                best = row
-    return best
-
-
-def upcoming_forecast(
-    station_id: str, from_date: date, provider: str = "nws", lookahead_days: int = 4
-) -> tuple[date, dict] | None:
-    """Return the nearest future-facing forecast + its target date.
-
-    Scans forecast rows for the next ``lookahead_days`` of target dates starting
-    from ``from_date`` and returns the first (date, row) pair that exists. Used
-    so the Tomorrow card can fall back to Today's forecast when the next day's
-    collection hasn't run yet.
-    """
-    for offset in range(lookahead_days):
-        target = from_date + timedelta(days=offset)
-        row = best_forecast(station_id, target, provider)
-        if row is not None:
-            return target, row
-    return None
+def nws_forecasts(station_id: str, through: date) -> dict[str, dict]:
+    """Index the most recently captured NWS forecasts by local target date."""
+    latest = {}
+    for offset in range(4):
+        capture_day = through - timedelta(days=offset)
+        for row in _read_jsonl(_jsonl_path("forecasts", capture_day)):
+            if row.get("provider") != "nws" or row.get("station_id") != station_id:
+                continue
+            target = row["target_date_local"]
+            if target not in latest or row["retrieved_at_utc"] > latest[target]["retrieved_at_utc"]:
+                latest[target] = row
+    return latest
 
 
 def latest_observation(station_id: str) -> dict | None:
@@ -101,31 +71,6 @@ def latest_observation(station_id: str) -> dict | None:
                 and row.get("actual_high_f") is not None
             ):
                 return row
-    return None
-
-
-# ---------------------------------------------------------------------------
-# Kalshi historical lookup
-# ---------------------------------------------------------------------------
-
-
-@st.cache_data(ttl=3600, show_spinner=False)
-def _kalshi_csv_rows(path: str) -> list[dict]:
-    p = Path(path)
-    if not p.exists():
-        return []
-    with p.open(newline="", encoding="utf-8") as fh:
-        return list(csv.DictReader(fh))
-
-
-def kalshi_winning_bracket(station_id: str, target_date: date, metric: str) -> dict | None:
-    if station_id != "nyc_central_park":
-        return None
-    path = KALSHI_HIGH_CSV if metric == "high" else KALSHI_LOW_CSV
-    iso = target_date.isoformat()
-    for row in _kalshi_csv_rows(str(path)):
-        if row.get("date") == iso and row.get("result") == "yes" and row.get("metric") == metric:
-            return row
     return None
 
 
@@ -281,13 +226,12 @@ with st.container(
 
 # --- Hero + tomorrow card -----------------------------------------------------
 
-_upcoming = upcoming_forecast(_station.id, _tomorrow_local, provider="nws") \
-    or upcoming_forecast(_station.id, _today_local, provider="nws")
-_tomorrow_date = _upcoming[0] if _upcoming else _tomorrow_local
-_tomorrow_nws = _upcoming[1] if _upcoming else None
+_forecasts = nws_forecasts(_station.id, datetime.now(timezone.utc).date())
+_future_days = [_tomorrow_local + timedelta(days=offset) for offset in range(4)]
+_tomorrow_date = next((day for day in _future_days if day.isoformat() in _forecasts), _today_local)
+_tomorrow_nws = _forecasts.get(_tomorrow_date.isoformat())
 _tomorrow_high_f = _tomorrow_nws.get("forecast_high_f") if _tomorrow_nws else None
-_tomorrow_low_f = _tomorrow_nws.get("forecast_low_f") if _tomorrow_nws else None
-_tomorrow_label = "Tomorrow's high" if _tomorrow_date == _tomorrow_local else "Today's high"
+_tomorrow_label = {_tomorrow_local: "Tomorrow's high", _today_local: "Today's high"}.get(_tomorrow_date, "Forecast high")
 
 _hero_temp_html = (
     atm.render_readout(f"{round(_weather['temperature_f'])}°")
@@ -295,14 +239,11 @@ _hero_temp_html = (
     else '<span class="readout">—°</span>'
 )
 _hero_condition = _resolved["condition"]
-_hero_range_html = (
-    (
-        f"H: {atm.render_readout(f'{round(_weather['high_f'])}°')}&nbsp;&nbsp;"
-        f"L: {atm.render_readout(f'{round(_weather['low_f'])}°')}"
-    )
-    if _weather and _weather.get("high_f") is not None and _weather.get("low_f") is not None
-    else "High and low unavailable"
-)
+_hero_range_html = "High and low unavailable"
+if _weather and _weather.get("high_f") is not None and _weather.get("low_f") is not None:
+    high = atm.render_readout(f"{_weather['high_f']:.0f}°")
+    low = atm.render_readout(f"{_weather['low_f']:.0f}°")
+    _hero_range_html = f"H: {high}&nbsp;&nbsp;L: {low}"
 # Use .day rather than "%-d", which raises ValueError on Windows.
 _date_str = f"{_now_local:%a, %b} {_now_local.day}"
 
@@ -380,9 +321,13 @@ _obs = latest_observation(_station.id)
 if _obs is not None:
     _obs_date = date.fromisoformat(_obs["target_date_local"])
     _actual_high = round(_obs["actual_high_f"])
-    _obs_nws = best_forecast(_station.id, _obs_date, provider="nws")
-    _obs_nws_high = round(_obs_nws["forecast_high_f"]) if _obs_nws and _obs_nws.get("forecast_high_f") else None
-    _obs_kalshi = kalshi_winning_bracket(_station.id, _obs_date, "high")
+    _obs_nws = _forecasts.get(_obs_date.isoformat())
+    if _obs_nws is None:
+        _obs_nws = nws_forecasts(_station.id, _obs_date).get(_obs_date.isoformat())
+    _obs_nws_high = round(_obs_nws["forecast_high_f"]) if _obs_nws and _obs_nws.get("forecast_high_f") is not None else None
+    _obs_kalshi = winning_bracket(
+        _read_jsonl(_jsonl_path("markets", _obs_date)), _station.id, _obs_date, "high", _station.timezone
+    )
 
     # All .score-line typography (dt / dd / p) is controlled by styles.css now.
     # No inline font-size / line-height here — those were overriding the
@@ -407,30 +352,20 @@ if _obs is not None:
         )
     # Model column hidden until live predictions file exists.
     if _obs_kalshi:
-        floor = _obs_kalshi.get("floor_strike") or ""
-        cap = _obs_kalshi.get("cap_strike") or ""
-        strike_type = _obs_kalshi.get("strike_type") or ""
-        if floor and cap:
-            value_str = f"{floor}–{cap}°"
-        elif strike_type == "below" and cap:
-            value_str = f"≤{cap}°"
-        elif strike_type == "above" and floor:
-            value_str = f"≥{floor}°"
-        else:
-            value_str = "settled"
         scorecard_cols.append(
             "<div>"
             "<dt>Kalshi winner</dt>"
-            f'<dd class="display">{atm.render_readout(value_str)}</dd>'
+            f'<dd class="display">{atm.render_readout(_obs_kalshi)}</dd>'
             "<p>Winning bracket</p>"
             "</div>"
         )
 
+    scorecard_title = "How did yesterday go?" if _obs_date == _today_local - timedelta(days=1) else "Latest observed day"
     st.html(
         f"""
 <section class="deck-card enter" style="--delay:160ms;padding:22px 24px;margin-top:20px">
   <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
-    <h2 style="font-size:30px;line-height:1">How did yesterday go?</h2>
+    <h2 style="font-size:30px;line-height:1">{scorecard_title}</h2>
     <span style="font-family:var(--font-mono);font-size:14px;margin-left:auto;color:var(--muted)">
       {_obs_date:%a, %b} {_obs_date.day} · Observed
     </span>

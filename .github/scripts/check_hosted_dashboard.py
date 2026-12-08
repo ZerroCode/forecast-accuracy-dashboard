@@ -1,6 +1,6 @@
 """Compare the public Streamlit app with the reports checked out from main."""
-import json
 import os
+import sys
 import time
 from datetime import datetime
 from pathlib import Path
@@ -11,6 +11,8 @@ from playwright.sync_api import expect, sync_playwright
 # Set DASHBOARD_URL to run this against a local app, e.g. http://localhost:8501/
 URL = os.getenv("DASHBOARD_URL", "https://forecastaccuracydashboard.streamlit.app/")
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from app_pages._reports import REPORT_LABELS, latest_report  # noqa: E402
 
 
 def app_frame(page, heading):
@@ -25,8 +27,10 @@ def app_frame(page, heading):
 
 
 def check_ranking(browser):
-    """The Accuracy page shows the daily report from main, with the right provider on top."""
-    report = json.loads((ROOT / "data/verification/daily/accuracy.json").read_text(encoding="utf-8"))
+    """The Accuracy page shows the latest readable publication and its top provider."""
+    workflow, report, _ = latest_report("accuracy.json")
+    if report is None:
+        raise AssertionError("No readable accuracy publication in the checkout")
     page = browser.new_page()
     page.goto(URL + "accuracy", wait_until="domcontentloaded")
     app = app_frame(page, "Provider accuracy")
@@ -37,8 +41,11 @@ def check_ranking(browser):
     # The page ranks the scored capture window that has the most cases.
     scored = [g for g in report["groups"] if g["station_id"] == "all" and g["metric"] == "high"
               and g["status"] == "scored"]
-    if scored:
-        group = max(scored, key=lambda g: sum(m["n"] for m in g["metrics"]))
+    if report["ranking_status"] == "blocked_by_unreadable_archive":
+        expect(app.get_by_text("An unreadable archive prevents comparison.")).to_be_visible(timeout=15000)
+        message = "rankings blocked"
+    elif scored:
+        group = min(scored, key=lambda g: (-g["common_cases"], g["cohort"], g["outcome_source"]))
         best = min(group["metrics"], key=lambda m: m["mae_f"])
         top_row = app.locator(".bar-row").first
         # Provider names are styled per page ("nws" is "NWS"), so compare letters only.
@@ -53,7 +60,7 @@ def check_ranking(browser):
         expect(app.get_by_text("No scored providers for this station yet.")).to_be_visible(timeout=15000)
         message = "no scored providers yet"
     page.close()
-    return f"Accuracy page matches the daily report ({updated}): {message}."
+    return f"Accuracy page matches {REPORT_LABELS[workflow]} ({updated}): {message}."
 
 
 def check_model(browser):

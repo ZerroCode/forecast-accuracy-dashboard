@@ -30,22 +30,19 @@ python -m pip install -r requirements-app.txt
 streamlit run streamlit_app.py
 ```
 
-The **Provider accuracy** page reads the published reports in `data/verification/`. It
-ranks providers by capture window, temperature and station, shows per-station error and
-bias heatmaps, and tracks collection health and workflow runs. Open **Reports** to
-switch publication or, after pulling the latest commits locally, choose **Reload files**.
-The scorecards show aggregate results.
+**Today** shows current station weather and the latest observed high, with the winning
+Kalshi bracket when a finalized settlement is available for that station and date.
 
-The **Forecast model** page presents the models in `src/forecast_model/`. Pick a model
-(ridge regression or gradient boosting), uncertainty method, prediction cutoff and
-temperature at the top of the page. In **Station forecast**, pick a station and a
-test date to compare the prediction, its 80% interval and the observed temperature.
-The same view shows source forecasts, the feature pipeline and bracket probabilities.
-It uses the settled Kalshi brackets when that event is on file and marks the bracket
-that settled. Open **Model evaluation** for test scores against individual sources and
-baselines, error by city, interval coverage and validation candidates. The page trains from
-`data/history/dataset.csv` the same way `src/evaluate_models.py` does. The first load of
-each model takes a few seconds, and the result is cached after that.
+**Accuracy** opens the newest readable publication in `data/verification/`. Choose a
+capture window and outcome source to compare provider rankings and the by-city heatmap
+on the same basis. **How It Works** shows collection health from the latest health
+publication, including the daily and market capture counts.
+
+**Model vs Market** compares ridge regression and gradient boosting with the historical
+baselines. Temperature errors and the past-day lookup use midnight forecasts. The
+winning-bracket comparison uses model inputs and market prices from 11 AM ET the day
+before measurement. It includes only events with a priced winning bracket. Trained
+models are cached across visits.
 
 ## Generate a report offline
 

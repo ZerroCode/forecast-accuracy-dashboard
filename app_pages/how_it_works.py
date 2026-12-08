@@ -7,61 +7,14 @@ forecast turns into a published score.
 
 from __future__ import annotations
 
-import json
+from collections import Counter
 from datetime import datetime
-from pathlib import Path
+from html import escape
 
 import streamlit as st
 
 from app_pages import _atmosphere as atm
-
-ROOT = Path(__file__).resolve().parents[1]
-REPORTS_ROOT = ROOT / "data/verification"
-
-
-# ---------------------------------------------------------------------------
-# Data
-# ---------------------------------------------------------------------------
-
-
-def _mtime(path: Path) -> int:
-    return path.stat().st_mtime_ns if path.exists() else 0
-
-
-@st.cache_data(show_spinner=False)
-def _load(kind: str, mtime: int) -> dict | None:
-    path = REPORTS_ROOT / kind / "health.json"
-    if not path.exists():
-        return None
-    try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except (json.JSONDecodeError, OSError):
-        return None
-    if data.get("schema_version") != 1:
-        return None
-    return data
-
-
-def _combine(*reports: dict | None) -> dict:
-    snapshots: list[dict] = []
-    runs: list[dict] = []
-    archive_problems: list[dict] = []
-    latest_generated = ""
-    for report in reports:
-        if not report:
-            continue
-        snapshots.extend(report.get("snapshots") or [])
-        runs.extend(report.get("runs") or [])
-        archive_problems.extend(report.get("archive_problems") or [])
-        iso = report.get("generated_at_utc") or ""
-        if iso > latest_generated:
-            latest_generated = iso
-    return {
-        "snapshots": snapshots,
-        "runs": runs,
-        "archive_problems": archive_problems,
-        "generated_at_utc": latest_generated,
-    }
+from app_pages._reports import REPORT_LABELS, latest_report
 
 
 def _utc_date(iso: str | None) -> str:
@@ -79,41 +32,6 @@ def _utc_date(iso: str | None) -> str:
 
 
 atm.init_atmosphere_state()
-daily = _load("daily", _mtime(REPORTS_ROOT / "daily" / "health.json"))
-market = _load("market", _mtime(REPORTS_ROOT / "market" / "health.json"))
-combined = _combine(daily, market)
-
-snapshots = combined["snapshots"]
-runs = combined["runs"]
-total_captures = len(snapshots)
-saved = sum(1 for s in snapshots if s.get("collection_status") == "saved")
-saved_pct = (saved / total_captures * 100) if total_captures else 0.0
-total_runs = len(runs)
-failed_runs = sum(
-    1
-    for r in runs
-    if int(r.get("failure_count") or 0) > 0 or r.get("status") not in ("completed", None)
-)
-
-generated_label = _utc_date(combined["generated_at_utc"])
-if daily and market:
-    workflow_note = (
-        f"Daily workflow: {len(daily.get('snapshots') or [])} expected captures. "
-        f"Market workflow: {len(market.get('snapshots') or [])} expected captures."
-    )
-elif daily:
-    workflow_note = (
-        f"Daily workflow only: {len(daily.get('snapshots') or [])} expected captures. "
-        "Market workflow report is unavailable."
-    )
-elif market:
-    workflow_note = (
-        f"Market workflow only: {len(market.get('snapshots') or [])} expected captures. "
-        "Daily workflow report is unavailable."
-    )
-else:
-    workflow_note = "No published health report available."
-
 
 # --- Title --------------------------------------------------------------------
 
@@ -162,6 +80,30 @@ st.html(
 
 # --- Collection health strip --------------------------------------------------
 
+_, health, unavailable = latest_report("health.json")
+if health is None:
+    st.warning("No readable collection health report is available.")
+    st.stop()
+for workflow in unavailable:
+    st.warning(f"{REPORT_LABELS[workflow]} unavailable.")
+
+snapshots = health["snapshots"]
+runs = health["runs"]
+total_captures = len(snapshots)
+saved = sum(s.get("collection_status") == "saved" for s in snapshots)
+saved_pct = (saved / total_captures * 100) if total_captures else 0.0
+total_runs = len(runs)
+failed_runs = sum(
+    int(r.get("failure_count") or 0) > 0 or r.get("status") not in ("completed", None)
+    for r in runs
+)
+captures_by_kind = Counter(s.get("kind") for s in snapshots)
+generated_label = _utc_date(health["generated_at_utc"])
+workflow_note = (
+    f"Expected captures by workflow: {captures_by_kind['daily']:,} daily and "
+    f"{captures_by_kind['market']:,} market."
+)
+
 st.html(
     f"""
 <section class="deck-width pipeline-health enter" style="--delay:160ms">
@@ -191,12 +133,12 @@ st.html(
 
 # --- Archive problems disclosure ---------------------------------------------
 
-if combined["archive_problems"]:
-    count = len(combined["archive_problems"])
+if health["archive_problems"]:
+    count = len(health["archive_problems"])
     rows_html = "".join(
-        f'<tr><td>{p.get("date", "")}</td><td>{p.get("provider", "")}</td>'
-        f'<td>{p.get("station_id", "")}</td><td>{p.get("message", "")}</td></tr>'
-        for p in combined["archive_problems"][:25]
+        "<tr>" + "".join(f"<td>{escape(str(p.get(key) or '—'))}</td>"
+                        for key in ("category", "file", "provider", "reason")) + "</tr>"
+        for p in health["archive_problems"][:25]
     )
     st.html(
         f"""
@@ -205,7 +147,7 @@ if combined["archive_problems"]:
     Archive problems ({count}) <span aria-hidden="true">+</span>
   </summary>
   <table class="heatmap" style="margin-top:16px;border-spacing:0;width:100%;font-size:14px">
-    <thead><tr><th style="text-align:left">Date</th><th style="text-align:left">Provider</th><th style="text-align:left">Station</th><th style="text-align:left">Problem</th></tr></thead>
+    <thead><tr><th style="text-align:left">Category</th><th style="text-align:left">File</th><th style="text-align:left">Provider</th><th style="text-align:left">Problem</th></tr></thead>
     <tbody>{rows_html}</tbody>
   </table>
 </details>

@@ -20,7 +20,9 @@ if str(ROOT / "src") not in sys.path:
 from forecast_model.data import CUTOFFS, load_dataset, split  # noqa: E402
 from forecast_model.evaluation import baselines, climatology, score  # noqa: E402
 from forecast_model.features import build_features, target_column, uncertainty_features  # noqa: E402
-from forecast_model.markets import MIN_SIGMA, load_settled_markets  # noqa: E402
+from forecast_model.markets import (  # noqa: E402
+    MIN_SIGMA, add_model_probs, complete_events, load_priced_markets, load_settled_markets, scores,
+)
 from forecast_model.models import candidates, fit_family  # noqa: E402
 from forecast_model.uncertainty import fit_sigma, prob_scores  # noqa: E402
 
@@ -93,4 +95,35 @@ def trained(family: str, cutoff_name: str, metric: str, mtime: float) -> dict:
         },
         "test": test.assign(mu=fit.test_pred, sigma_fixed=fixed, sigma_model3=sigma3.test_sigma),
         "sizes": {"train": len(train), "val": len(val), "test": len(test)},
+    }
+
+
+def market_file_times(directory: Path) -> tuple[tuple[str, int], ...]:
+    return tuple((p.name, p.stat().st_mtime_ns) for p in sorted(directory.glob("*.csv")))
+
+
+@st.cache_data(show_spinner=False, max_entries=8)
+def hit_rates(family: str, cutoff_name: str, dataset_mtime: float,
+              price_times: tuple, settlement_times: tuple) -> dict | None:
+    """Compare the model and market at the same cutoff on events with a priced winner."""
+    try:
+        priced = load_priced_markets(HISTORY, CUTOFFS[cutoff_name].prices_dir)
+    except OSError:
+        return None
+    if priced.empty:
+        return None
+    priced = complete_events(priced[priced["metric"] == "high"])
+    if priced.empty:
+        return None
+
+    model = trained(family, cutoff_name, "high", dataset_mtime)
+    test = model["test"][["station_id", "date", "mu", "sigma_model3"]]
+    joined = priced.merge(test, on=["station_id", "date"], validate="many_to_one")
+    if joined.empty:
+        return None
+    joined = add_model_probs(joined, "model_p", joined["mu"], joined["sigma_model3"], nu=model["sigma3"].nu)
+    return {
+        "kalshi": scores(joined, "market_p"),
+        "model": scores(joined, "model_p"),
+        "events": joined["event_ticker"].nunique(),
     }

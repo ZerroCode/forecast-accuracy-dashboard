@@ -12,6 +12,8 @@ from threading import Lock
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parent
+if str(ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(ROOT / "src"))
 
 
 def drop_outdated_helpers() -> None:

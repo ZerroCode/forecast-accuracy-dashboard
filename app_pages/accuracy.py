@@ -4,61 +4,19 @@ Reads the aggregate ``data/verification/{daily,market}/accuracy.json`` files
 that the collection pipeline already writes. It never touches the raw forecast
 archives, so no individual predictions or errors are exposed.
 
-The deeper collection-health view lives on the How It Works page. The
-original 3-tab provider_accuracy.py is kept in the file tree as a reference
-build and is covered by its own unit tests.
+The collection-health view lives on the How It Works page.
 """
 
 from __future__ import annotations
 
-import json
 from datetime import datetime
-from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import streamlit as st
 
 from app_pages import _atmosphere as atm
-
-ROOT = Path(__file__).resolve().parents[1]
-REPORTS_ROOT = ROOT / "data/verification"
-REPORT_LABELS = {"daily": "Daily report", "market": "Market-open report"}
-PROVIDER_NAMES = {
-    "nws": "NWS",
-    "open_meteo": "Open-Meteo",
-    "openweathermap": "OpenWeather",
-    "pirate_weather": "Pirate Weather",
-    "visual_crossing": "Visual Crossing",
-    "tomorrow_io": "Tomorrow.io",
-    "weatherbit": "Weatherbit",
-    "meteosource": "Meteosource",
-}
-
-
-# ---------------------------------------------------------------------------
-# Data loading
-# ---------------------------------------------------------------------------
-
-
-def _mtimes(kind: str) -> tuple[int, int]:
-    folder = REPORTS_ROOT / kind
-    files = (folder / "accuracy.json", folder / "health.json")
-    return tuple(p.stat().st_mtime_ns if p.exists() else 0 for p in files)
-
-
-@st.cache_data(show_spinner=False)
-def _load(kind: str, mtimes: tuple[int, int]) -> dict | None:
-    folder = REPORTS_ROOT / kind
-    acc_path = folder / "accuracy.json"
-    if not acc_path.exists():
-        return None
-    try:
-        acc = json.loads(acc_path.read_text(encoding="utf-8"))
-    except (json.JSONDecodeError, OSError):
-        return None
-    if acc.get("schema_version") != 1:
-        return None
-    return acc
+from app_pages._reports import REPORT_LABELS, latest_report
+from weather_pipeline.live_report import CAPTURE_WINDOWS, PROVIDER_NAMES
 
 
 def _updated_label(iso: str | None) -> str:
@@ -87,49 +45,12 @@ def _station_label(sid: str, stations: list[atm.Station]) -> str:
     return sid
 
 
-def _group_rows(accuracy: dict, station_id: str, metric: str) -> list[dict]:
-    """Return every scored provider row for a station + metric, one per provider."""
-    rows: list[dict] = []
-    for group in accuracy.get("groups", []):
-        if group.get("status") != "scored":
-            continue
-        if group.get("station_id") != station_id:
-            continue
-        if group.get("metric") != metric:
-            continue
-        for m in group.get("metrics", []):
-            rows.append(
-                {
-                    "cohort": group.get("cohort"),
-                    "outcome_source": group.get("outcome_source"),
-                    "provider": PROVIDER_NAMES.get(m["provider"], m["provider"]),
-                    "mae": float(m["mae_f"]),
-                    "bias": float(m["bias_f"]),
-                    "within_2": float(m.get("within_2f") or 0),
-                    "n": int(m.get("n") or 0),
-                }
-            )
-    return rows
-
-
-def _heatmap_data(accuracy: dict, stations: list[atm.Station], metric: str) -> dict:
-    """Return {station_id: {provider_name: mae_f}} + the set of providers seen."""
-    cells: dict[str, dict[str, float]] = {}
-    providers: set[str] = set()
-    for group in accuracy.get("groups", []):
-        if group.get("status") != "scored":
-            continue
-        if group.get("metric") != metric:
-            continue
-        sid = group.get("station_id")
-        if sid == "all":
-            continue
-        row = cells.setdefault(sid, {})
-        for m in group.get("metrics", []):
-            name = PROVIDER_NAMES.get(m["provider"], m["provider"])
-            providers.add(name)
-            row[name] = float(m["mae_f"])
-    return {"cells": cells, "providers": sorted(providers)}
+def _comparison_label(pair: tuple[str, str]) -> str:
+    cohort, source = pair
+    source = source.replace("kalshi_settlement:", "Kalshi settlement from ")
+    if source == "noaa_ncei_daily_summaries":
+        source = "NOAA NCEI Daily Summaries"
+    return f"{CAPTURE_WINDOWS.get(cohort, cohort)} · {source}"
 
 
 # ---------------------------------------------------------------------------
@@ -140,20 +61,13 @@ def _heatmap_data(accuracy: dict, stations: list[atm.Station], metric: str) -> d
 atm.init_atmosphere_state()
 _stations = atm.load_stations()
 
-daily = _load("daily", _mtimes("daily"))
-market = _load("market", _mtimes("market"))
-
-if daily is None and market is None:
+report_kind, accuracy, unavailable = latest_report("accuracy.json")
+if accuracy is None:
     st.error("No readable published report is available.")
     st.stop()
 
-if daily is None:
-    st.warning("Daily weather workflow report unavailable.")
-if market is None:
-    st.warning("Market openings workflow report unavailable.")
-
-accuracy = daily or market
-report_kind = "daily" if accuracy is daily else "market"
+for workflow in unavailable:
+    st.warning(f"{REPORT_LABELS[workflow]} unavailable.")
 
 
 # --- Title --------------------------------------------------------------------
@@ -203,14 +117,41 @@ with filt_cols[2]:
 
 # --- Provider ranking bars ---------------------------------------------------
 
-rows = _group_rows(accuracy, station_choice, "high")
+if accuracy["status"] == "partial":
+    excluded = ", ".join(PROVIDER_NAMES.get(p, p) for p in accuracy["excluded_providers"])
+    st.warning(f"Partial report. Excluded providers: {excluded}." if excluded else "Partial report.")
+if accuracy["ranking_status"] == "blocked_by_unreadable_archive":
+    st.warning("An unreadable archive prevents comparison.")
+    st.stop()
+
+high_groups = [g for g in accuracy["groups"] if g["metric"] == "high" and g["status"] == "scored"]
+if not high_groups:
+    st.info("No scored providers for this station yet.")
+    st.stop()
+
+# Default to the largest all-station sample, then keep the chosen comparison
+# fixed when the visitor switches stations. Resolve equal sample sizes by name.
+sample_sizes = {}
+for group in high_groups:
+    pair = (group["cohort"], group["outcome_source"])
+    cases = group["common_cases"] if group["station_id"] == "all" else 0
+    sample_sizes[pair] = max(cases, sample_sizes.get(pair, 0))
+comparison = st.selectbox(
+    "Capture window and outcome source",
+    sorted(sample_sizes, key=lambda pair: (-sample_sizes[pair], pair)),
+    format_func=_comparison_label,
+    key="acc_comparison",
+)
+groups = {g["station_id"]: g["metrics"] for g in high_groups
+          if (g["cohort"], g["outcome_source"]) == comparison}
+rows = [
+    {"provider": PROVIDER_NAMES.get(row["provider"], row["provider"]), "mae": row["mae_f"],
+     "bias": row["bias_f"], "within_2": row["within_2f"]}
+    for row in groups.get(station_choice, [])
+]
 if not rows:
     st.info("No scored providers for this station yet.")
 else:
-    # Pick the best cohort/source for display (prefer the one with most cases)
-    best_cohort = max({(r["cohort"], r["outcome_source"]) for r in rows}, key=lambda k: sum(r["n"] for r in rows if (r["cohort"], r["outcome_source"]) == k))
-    rows = [r for r in rows if (r["cohort"], r["outcome_source"]) == best_cohort]
-
     if measure == "rate":
         rows.sort(key=lambda r: r["within_2"], reverse=True)
         max_val = 1.0
@@ -294,21 +235,21 @@ else:
 
 # --- Heatmap ------------------------------------------------------------------
 
-heat = _heatmap_data(accuracy, _stations, "high")
-if heat["cells"]:
-    stations_order = [s for s in _stations if s.id in heat["cells"]]
-    max_val = 0.0
-    for row in heat["cells"].values():
-        for v in row.values():
-            max_val = max(max_val, v)
-    max_val = max_val or 1.0
+heat = {
+    sid: {PROVIDER_NAMES.get(m["provider"], m["provider"]): m["mae_f"] for m in metrics}
+    for sid, metrics in groups.items() if sid != "all"
+}
+if heat:
+    providers = sorted({provider for row in heat.values() for provider in row})
+    stations_order = [s for s in _stations if s.id in heat]
+    max_val = max(max(row.values()) for row in heat.values()) or 1.0
 
-    head_cells = "".join(f"<th scope=\"col\">{p}</th>" for p in heat["providers"])
+    head_cells = "".join(f"<th scope=\"col\">{p}</th>" for p in providers)
     body_rows: list[str] = []
     for s in stations_order:
-        row = heat["cells"][s.id]
+        row = heat[s.id]
         cells = []
-        for p in heat["providers"]:
+        for p in providers:
             v = row.get(p)
             if v is None:
                 cells.append('<td><span style="color:var(--muted)">—</span></td>')
