@@ -12,7 +12,9 @@ from playwright.sync_api import expect, sync_playwright
 URL = os.getenv("DASHBOARD_URL", "https://forecastaccuracydashboard.streamlit.app/")
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "src"))
 from app_pages._reports import REPORT_LABELS, latest_report  # noqa: E402
+from weather_pipeline.live_report import PROVIDER_NAMES  # noqa: E402
 
 
 def app_frame(page, heading):
@@ -27,7 +29,7 @@ def app_frame(page, heading):
 
 
 def check_ranking(browser):
-    """The Accuracy page shows the latest readable publication and its top provider."""
+    """Check the leading provider for highs and lows in the latest readable publication."""
     workflow, report, _ = latest_report("accuracy.json")
     if report is None:
         raise AssertionError("No readable accuracy publication in the checkout")
@@ -38,27 +40,39 @@ def check_ranking(browser):
     updated = f"Updated {when:%b} {when.day}, {when.year} at {when.hour % 12 or 12}:{when:%M %p} ET"
     expect(app.get_by_text(updated, exact=True)).to_be_visible(timeout=15000)
 
-    # The page ranks the scored capture window that has the most cases.
-    scored = [g for g in report["groups"] if g["station_id"] == "all" and g["metric"] == "high"
-              and g["status"] == "scored"]
     if report["ranking_status"] == "blocked_by_unreadable_archive":
         expect(app.get_by_text("An unreadable archive prevents comparison.")).to_be_visible(timeout=15000)
         message = "rankings blocked"
-    elif scored:
-        group = min(scored, key=lambda g: (-g["common_cases"], g["cohort"], g["outcome_source"]))
-        best = min(group["metrics"], key=lambda m: m["mae_f"])
-        top_row = app.locator(".bar-row").first
-        # Provider names are styled per page ("nws" is "NWS"), so compare letters only.
-        label = top_row.get_attribute("aria-label", timeout=15000)
-        provider, miss = label.split(": ")
-        shown = "".join(ch for ch in provider.lower() if ch.isalnum())
-        expected = best["provider"].replace("_", "").removesuffix("map")  # openweathermap is "OpenWeather"
-        if (shown, miss) != (expected, f"{best['mae_f']:.2f}°F"):
-            raise AssertionError(f"Top provider is {label!r}, but the report has {best['provider']} at {best['mae_f']:.2f}°F")
-        message = f"{provider} ranks first with an average miss of {miss}"
+    elif not report["groups"]:
+        expect(app.get_by_text("Waiting for comparable forecasts with verified outcomes.")).to_be_visible(timeout=15000)
+        message = "waiting for a comparable sample"
     else:
-        expect(app.get_by_text("No scored providers for this station yet.")).to_be_visible(timeout=15000)
-        message = "no scored providers yet"
+        # Both temperature panels must reflect the same publication and capture window.
+        def default_order(g):
+            cases = g["common_cases"] if g["station_id"] == "all" and g["status"] == "scored" else 0
+            return -cases, g["cohort"], g["outcome_source"]
+
+        chosen = min(report["groups"], key=default_order)
+        messages = []
+        for metric in ("high", "low"):
+            panel = app.locator(f'.ranking-panel[data-temperature="{metric}"]')
+            expect(panel).to_be_visible(timeout=15000)
+            rows = panel.locator(".bar-row")
+            group = next((g for g in report["groups"] if g["station_id"] == "all" and g["metric"] == metric
+                          and (g["cohort"], g["outcome_source"]) == (chosen["cohort"], chosen["outcome_source"])), None)
+            if not group or group["status"] != "scored":
+                expect(rows).to_have_count(0)
+                messages.append(f"{metric}s pending")
+                continue
+            metrics = group["metrics"]
+            expect(rows).to_have_count(len(metrics))
+            best_mae = min(m["mae_f"] for m in metrics)
+            leaders = {PROVIDER_NAMES.get(m["provider"], m["provider"]) for m in metrics if m["mae_f"] == best_mae}
+            provider, miss = rows.first.get_attribute("aria-label").split(": ")
+            if provider not in leaders or miss != f"{best_mae:.2f}°F":
+                raise AssertionError(f"Unexpected top provider for {metric}s: {provider}, {miss}")
+            messages.append(f"{metric}s: {provider} at {miss}")
+        message = ", ".join(messages)
     page.close()
     return f"Accuracy page matches {REPORT_LABELS[workflow]} ({updated}): {message}."
 

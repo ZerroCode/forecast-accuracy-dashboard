@@ -68,7 +68,7 @@ def latest_observation(station_id: str) -> dict | None:
             if (
                 row.get("station_id") == station_id
                 and row.get("complete") is True
-                and row.get("actual_high_f") is not None
+                and (row.get("actual_high_f") is not None or row.get("actual_low_f") is not None)
             ):
                 return row
     return None
@@ -103,7 +103,7 @@ class ThermoMarker:
     bracket_width_pct: float | None = None
 
 
-def render_thermometer_html(center_f: float, markers: Iterable[ThermoMarker]) -> str:
+def render_thermometer_html(center_f: float, markers: Iterable[ThermoMarker], target: date) -> str:
     """Return the full HTML for the forecast thermometer card.
 
     The axis spans 16°F (center - 8 → center + 8 roughly). Markers position via
@@ -138,10 +138,10 @@ def render_thermometer_html(center_f: float, markers: Iterable[ThermoMarker]) ->
         )
         marker_html.append(
             f'<div class="thermo-marker {m.kind}" style="left:{left:.2f}%;--delay:{delay}ms{bracket}">'
-            f'<button type="button" aria-label="{m.label}: {m.value}." class="thermo-target">'
+            f'<button type="button" aria-label="{m.label} high for {target:%B} {target.day}: {m.value}F" class="thermo-target">'
             f'<span class="marker-label"><small>{m.label}</small>{atm.render_readout(m.value)}</span>'
             f"</button>"
-            f'<span class="chart-tip" aria-hidden="true">{m.label} · {m.value}</span>'
+            f'<span class="chart-tip" aria-hidden="true">{m.label} high · {target:%b} {target.day} · {m.value}F</span>'
             f"</div>"
         )
 
@@ -303,7 +303,7 @@ if _tomorrow_high_f is not None:
     # Model + Kalshi markers hidden until live artifacts exist.
     _model = nullable_model_prediction(_station.id, _tomorrow_date)
     _market = nullable_kalshi_price(_station.id, _tomorrow_date, "high")
-    st.html(render_thermometer_html(float(_tomorrow_high_f), markers))
+    st.html(render_thermometer_html(float(_tomorrow_high_f), markers, _tomorrow_date))
 else:
     st.html(
         """
@@ -320,45 +320,30 @@ else:
 _obs = latest_observation(_station.id)
 if _obs is not None:
     _obs_date = date.fromisoformat(_obs["target_date_local"])
-    _actual_high = round(_obs["actual_high_f"])
     _obs_nws = _forecasts.get(_obs_date.isoformat())
     if _obs_nws is None:
         _obs_nws = nws_forecasts(_station.id, _obs_date).get(_obs_date.isoformat())
-    _obs_nws_high = round(_obs_nws["forecast_high_f"]) if _obs_nws and _obs_nws.get("forecast_high_f") is not None else None
-    _obs_kalshi = winning_bracket(
-        _read_jsonl(_jsonl_path("markets", _obs_date)), _station.id, _obs_date, "high", _station.timezone
-    )
-
-    # All .score-line typography (dt / dd / p) is controlled by styles.css now.
-    # No inline font-size / line-height here — those were overriding the
-    # stylesheet and fighting the browser's default <dd> left margin.
-    scorecard_cols: list[str] = []
-    scorecard_cols.append(
-        "<div>"
-        "<dt>Actual high</dt>"
-        f'<dd class="display">{atm.render_readout(f"{_actual_high}°")}</dd>'
-        "<p>Observed</p>"
-        "</div>"
-    )
-    if _obs_nws_high is not None:
-        _diff = _obs_nws_high - _actual_high
-        _note = "Nailed it" if _diff == 0 else f"Missed by {abs(_diff)}°F"
-        scorecard_cols.append(
-            "<div>"
-            "<dt>NWS forecast</dt>"
-            f'<dd class="display">{atm.render_readout(f"{_obs_nws_high}°")}</dd>'
-            f"<p>{_note}</p>"
-            "</div>"
+    markets = _read_jsonl(_jsonl_path("markets", _obs_date))
+    observed_sections = []
+    for metric in ("high", "low"):
+        actual = _obs.get(f"actual_{metric}_f")
+        if actual is None:
+            observed_sections.append(f"<p>No observed {metric} for this date.</p>")
+            continue
+        readings = [(f"Actual {metric}", f"{actual:g}°", "NOAA observation")]
+        forecast = (_obs_nws or {}).get(f"forecast_{metric}_f")
+        if forecast is not None:
+            miss = abs(forecast - actual)
+            note = "Exact hit" if miss == 0 else f"Missed by {miss:g}°F"
+            readings.append(("NWS forecast", f"{forecast:g}°", note))
+        winner = winning_bracket(markets, _station.id, _obs_date, metric, _station.timezone)
+        if winner:
+            readings.append(("Kalshi winner", winner, "Winning bracket"))
+        columns = "".join(
+            f'<div><dt>{label}</dt><dd class="display">{atm.render_readout(value)}</dd><p>{note}</p></div>'
+            for label, value, note in readings
         )
-    # Model column hidden until live predictions file exists.
-    if _obs_kalshi:
-        scorecard_cols.append(
-            "<div>"
-            "<dt>Kalshi winner</dt>"
-            f'<dd class="display">{atm.render_readout(_obs_kalshi)}</dd>'
-            "<p>Winning bracket</p>"
-            "</div>"
-        )
+        observed_sections.append(f'<dl class="score-line" aria-label="Daily {metric}">{columns}</dl>')
 
     scorecard_title = "How did yesterday go?" if _obs_date == _today_local - timedelta(days=1) else "Latest observed day"
     st.html(
@@ -370,7 +355,7 @@ if _obs is not None:
       {_obs_date:%a, %b} {_obs_date.day} · Observed
     </span>
   </div>
-  <dl class="score-line">{''.join(scorecard_cols)}</dl>
+  {''.join(observed_sections)}
 </section>
 """
     )

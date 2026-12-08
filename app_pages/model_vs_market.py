@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 from datetime import date
+from math import ceil
 
 import streamlit as st
 
 from app_pages import _atmosphere as atm
+from app_pages._accuracy_charts import quality_legend, ranking_bars
 from app_pages._brackets import bracket_name
 from app_pages._model_training import (
     DATASET, HISTORY, MODELS, hit_rates, market_file_times, settled_brackets, trained,
@@ -15,17 +17,15 @@ from forecast_model.data import CITY, CUTOFFS
 from forecast_model.features import target_column
 from forecast_model.markets import add_model_probs, std_ppf
 
-NWS_BASELINE_KEY = "NWS MOS"
-
 
 # ---------------------------------------------------------------------------
 # Data
 # ---------------------------------------------------------------------------
 
 
-def _day_brackets(station_id: str, day: str, mu: float, sigma: float, nu: float | None) -> list[dict]:
+def _day_brackets(metric: str, station_id: str, day: str, mu: float, sigma: float, nu: float | None) -> list[dict]:
     """The model's chance for each Kalshi bracket that day, coldest first ([] if no event)."""
-    markets = settled_brackets("high")
+    markets = settled_brackets(metric)
     if markets.empty:
         return []
     event = markets[(markets["station_id"] == station_id) & (markets["date"] == day)]
@@ -111,61 +111,30 @@ model_family = st.selectbox(
     key="mvm_family",
 )
 
+metric = st.radio("Temperature", ["high", "low"], format_func=lambda m: f"Daily {m}s",
+                  horizontal=True, key="mvm_metric")
 with st.spinner(f"Training {MODELS[model_family]['name']} on the historical dataset…"):
     dataset_mtime = DATASET.stat().st_mtime
-    model = trained(model_family, "midnight", "high", dataset_mtime)
+    model = trained(model_family, "midnight", metric, dataset_mtime)
 
 
-# --- Error bars (indexed to NWS MOS) -----------------------------------------
-
-table = model["table"]
-chosen_method = MODELS[model_family]["method"]
-baseline_mae = None
-for _, row in table.iterrows():
-    if row["method"] == NWS_BASELINE_KEY:
-        baseline_mae = float(row["mae"])
-        break
-if baseline_mae is None:
-    baseline_mae = float(table["mae"].max())
-
-ranked = []
-for _, row in table.iterrows():
-    index = float(row["mae"]) / baseline_mae * 100
-    ranked.append(
-        {"method": str(row["method"]), "mae": float(row["mae"]), "index": index}
+# Compare methods in degrees, using the same error scale as provider rankings.
+error_table = model["table"].dropna(subset=["mae"]).sort_values(["mae", "method"])
+if error_table.empty:
+    error_chart = f"<figcaption>No shared test cases for daily {metric}s.</figcaption>"
+else:
+    error_rows = list(error_table[["method", "mae"]].itertuples(index=False, name=None))
+    error_chart = (
+        f'<figcaption>Mean absolute error across {error_table["n"].iloc[0]:,} shared station-days '
+        f'for daily {metric}s at the midnight cutoff. Shorter bars are better.</figcaption>'
+        + ranking_bars(error_rows, "miss", max(1, ceil(error_table["mae"].max())))
+        + quality_legend("miss")
     )
-ranked.sort(key=lambda r: r["index"])
-# Keep the top 6 methods for readability
-ranked_view = ranked[:6]
-
-max_index = max(r["index"] for r in ranked_view) or 100
-bars_html: list[str] = []
-for i, r in enumerate(ranked_view):
-    highlighted = r["method"] == chosen_method
-    width_pct = min(100.0, r["index"] / max_index * 100)
-    delay = i * 60
-    filled = " filled" if highlighted else ""
-    index_label = f"{r['index']:.0f}"
-    bars_html.append(
-        f'<div class="bar-row" tabindex="0" aria-label="{r["method"]}: index {r["index"]:.0f}">'
-        f'<span>{r["method"]}</span>'
-        f'<span class="bar-track" aria-hidden="true">'
-        f'<span class="bar-fill{filled}" style="left:0;width:{width_pct:.2f}%;--delay:{delay}ms"></span>'
-        f"</span>"
-        f'<span class="bar-value">{atm.render_readout(index_label)}</span>'
-        "</div>"
-    )
-
 st.html(
     f"""
-<figure class="deck-card report-glass enter" style="--delay:80ms;margin-top:24px">
-  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
-    <h2 style="font-size:28px">How far off was each forecast?</h2>
-  </div>
-  <figcaption style="margin:4px 0 16px;font-size:14px;color:var(--muted)">
-    Midnight forecasts. Lower is better. NWS MOS error is indexed to 100.
-  </figcaption>
-  <div class="bar-list">{''.join(bars_html)}</div>
+<figure class="deck-card report-glass enter" style="margin-top:24px">
+  <h2>How far off was each forecast?</h2>
+  {error_chart}
 </figure>
 """
 )
@@ -175,29 +144,12 @@ st.html(
 
 cutoff = CUTOFFS["open"]
 hit = hit_rates(model_family, cutoff.name, dataset_mtime, market_file_times(HISTORY / cutoff.prices_dir),
-                market_file_times(HISTORY / "kalshi"))
+                market_file_times(HISTORY / "kalshi"), metric=metric)
 if hit is not None:
-    model_rate = hit["model"]["top_bracket_hit_rate"] * 100
-    kalshi_rate = hit["kalshi"]["top_bracket_hit_rate"] * 100
-    max_hit = max(model_rate, kalshi_rate) or 100
     hit_rows = [
-        ("Kalshi", kalshi_rate),
-        (MODELS[model_family]["name"], model_rate),
+        ("Kalshi", hit["kalshi"]["top_bracket_hit_rate"]),
+        (MODELS[model_family]["name"], hit["model"]["top_bracket_hit_rate"]),
     ]
-    hit_bars: list[str] = []
-    for i, (label, value) in enumerate(hit_rows):
-        width_pct = value / max_hit * 100
-        delay = i * 60
-        filled = " filled" if label != "Kalshi" else ""
-        hit_bars.append(
-            f'<div class="bar-row" tabindex="0" aria-label="{label}: {value:.0f}%">'
-            f'<span>{label}</span>'
-            f'<span class="bar-track" aria-hidden="true">'
-            f'<span class="bar-fill{filled}" style="left:0;width:{width_pct:.2f}%;--delay:{delay}ms"></span>'
-            f"</span>"
-            f'<span class="bar-value">{atm.render_readout(f"{value:.0f}%")}</span>'
-            "</div>"
-        )
     st.html(
         f"""
 <figure class="deck-card report-glass enter" style="--delay:160ms;margin-top:24px">
@@ -205,19 +157,20 @@ if hit is not None:
     <h2 style="font-size:28px">Who picked the winning bracket?</h2>
   </div>
   <figcaption style="margin:4px 0 16px;font-size:14px;color:var(--muted)">
-    Both forecasts use the 11 AM ET cutoff on the day before measurement. Each of the {hit['events']:,} events has a priced winning bracket. Higher is better.
+    Daily {metric}s at the 11 AM ET cutoff on the day before measurement. Each of the {hit['events']:,} events has a priced winning bracket. Higher is better.
   </figcaption>
-  <div class="bar-list">{''.join(hit_bars)}</div>
+  {ranking_bars(hit_rows, "rate", 1)}
+  {quality_legend("rate")}
 </figure>
 """
     )
 else:
     st.html(
-        """
+        f"""
 <section class="deck-card report-glass enter" style="--delay:160ms;margin-top:24px">
   <h2 style="font-size:28px">Who picked the winning bracket?</h2>
   <p style="color:var(--muted);margin-top:8px;font-size:14px">
-    No settled events with a priced winning bracket overlap the opening-cutoff predictions.
+    No settled events with a priced winning bracket overlap the opening-cutoff predictions for daily {metric}s.
   </p>
 </section>
 """
@@ -236,23 +189,8 @@ for name in ("model3", "fixed"):
             coverage = float(coverage) * 100
             break
 
-callout_body = "Kalshi's prices are too modest."
-callout_detail = "Historical analysis shows market favorites win more often than their prices imply."
 if coverage is not None:
-    callout_detail += (
-        f" The model's 80% prediction interval covers roughly {coverage:.0f}% of observations,"
-        " so its uncertainty is reasonably calibrated."
-    )
-
-st.html(
-    f"""
-<aside class="deck-width enter" style="--delay:240ms;margin-top:32px;border-left:2px solid var(--orange);padding:4px 20px">
-  <p style="font-family:var(--font-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--blue)">Key finding · Calibration</p>
-  <h2 style="margin-top:8px;font-size:28px;color:var(--ink)">{callout_body}</h2>
-  <p style="margin-top:8px;max-width:50rem;color:var(--muted)">{callout_detail}</p>
-</aside>
-"""
-)
+    st.caption(f"The model’s 80% prediction interval contained {coverage:.1f}% of observed daily {metric}s in the test period.")
 
 
 # --- Past-day lookup ---------------------------------------------------------
@@ -290,14 +228,14 @@ if picked.isoformat() not in city_days.index:
     st.info("There is no verified temperature for this city on that date. Try another date.")
 else:
     day = city_days.loc[picked.isoformat()]
-    mu, sigma, actual = float(day["mu"]), float(day["sigma_model3"]), float(day[target_column("high")])
+    mu, sigma, actual = float(day["mu"]), float(day["sigma_model3"]), float(day[target_column(metric)])
     nu = model["sigma3"].nu
     half = float(std_ppf(0.9, nu)) * sigma
     lower, upper = mu - half, mu + half
     verdict = "inside" if lower <= actual <= upper else "outside"
     stats = [
-        ("Predicted high", f"{mu:.1f}°", MODELS[model_family]["name"]),
-        ("Actual high", f"{actual:.0f}°", f"Model missed by {abs(mu - actual):.1f}°F"),
+        (f"Predicted {metric}", f"{mu:.1f}°", MODELS[model_family]["name"]),
+        (f"Actual {metric}", f"{actual:.0f}°", f"Model missed by {abs(mu - actual):.1f}°F"),
         ("Uncertainty", f"±{half:.1f}°", "80% range"),
     ]
     stats_html = "".join(
@@ -313,19 +251,19 @@ else:
   </div>
   <dl class="score-line day-stats">{stats_html}</dl>
   {_range_chart_html(lower, upper, mu, actual)}
-  <p style="margin-top:14px;font-size:14px">The model gave an 80% chance of a high between {lower:.1f}° and {upper:.1f}°. The actual high landed {verdict} that range.</p>
+  <p style="margin-top:14px;font-size:14px">The model gave an 80% chance of a {metric} between {lower:.1f}° and {upper:.1f}°. The actual {metric} landed {verdict} that range.</p>
 </section>
 """
     )
 
-    brackets = _day_brackets(city_id, picked.isoformat(), mu, sigma, nu)
+    brackets = _day_brackets(metric, city_id, picked.isoformat(), mu, sigma, nu)
     if brackets:
         top = max(b["p"] for b in brackets)
         rows_html = "".join(
             f'<div class="bar-row" tabindex="0" aria-label="{b["name"]}: {b["p"]:.0%}{", winning bracket" if b["won"] else ""}">'
             f'<span>{b["name"]}{" ✓" if b["won"] else ""}</span>'
             '<span class="bar-track" aria-hidden="true">'
-            f'<span class="bar-fill{" filled" if b["p"] == top else ""}" style="left:0;width:{b["p"] / top * 100:.2f}%;--delay:{i * 60}ms"></span>'
+            f'<span class="bar-fill{" filled" if b["p"] == top else ""}" style="left:0;width:{b["p"] * 100:.2f}%;--delay:{i * 60}ms"></span>'
             "</span>"
             f'<span class="bar-value">{atm.render_readout(format(b["p"], ".0%"))}</span>'
             "</div>"
@@ -335,7 +273,7 @@ else:
             f"""
 <figure class="deck-card report-glass enter" style="--delay:80ms;margin:24px 0 0">
   <h2 style="font-size:28px">The model's chance for each bracket</h2>
-  <figcaption style="margin:4px 0 16px;font-size:14px">Kalshi's brackets for that day. ✓ marks the one that won.</figcaption>
+  <figcaption style="margin:4px 0 16px;font-size:14px">Each bar shows a probability on a 0–100% scale. ✓ marks the winning bracket.</figcaption>
   <div class="bar-list">{rows_html}</div>
 </figure>
 """

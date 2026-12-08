@@ -16,7 +16,10 @@ def _valid_group(group: dict) -> bool:
         return False
     if not all(isinstance(group.get(key), str) for key in ("station_id", "cohort", "outcome_source")):
         return False
-    if group.get("metric") not in ("high", "low") or not isinstance(group.get("common_cases"), int):
+    if group.get("metric") not in ("high", "low") or type(group.get("common_cases")) is not int or group["common_cases"] < 0:
+        return False
+    dates = group.get("distinct_dates")
+    if dates is not None and (type(dates) is not int or dates < 0):
         return False
     if group.get("status") == "insufficient_common_history":
         return True
@@ -30,6 +33,14 @@ def _valid_group(group: dict) -> bool:
             value = row.get(key)
             if type(value) not in (float, int) or not math.isfinite(value):
                 return False
+        if row["mae_f"] < 0 or not 0 <= row["within_2f"] <= 1:
+            return False
+        within_one = row.get("within_1f")
+        if within_one is not None and (type(within_one) not in (float, int) or not 0 <= within_one <= 1):
+            return False
+        cases = row.get("n")
+        if cases is not None and (type(cases) is not int or cases < 0):
+            return False
     return True
 
 
@@ -43,6 +54,9 @@ def _read(path: Path, mtime_ns: int) -> tuple[datetime, dict]:
     if timestamp.tzinfo is None:
         raise ValueError("Missing publication time zone")
     if path.name == "accuracy.json":
+        for key in ("minimum_distinct_dates", "comparison_tolerance_seconds"):
+            if key in report and (type(report[key]) is not int or report[key] < 0):
+                raise ValueError("Invalid comparison threshold")
         ranking_states = ("available", "insufficient_common_history", "blocked_by_unreadable_archive")
         if report.get("status") not in ("partial", "complete") or report.get("ranking_status") not in ranking_states:
             raise ValueError("Invalid ranking status")

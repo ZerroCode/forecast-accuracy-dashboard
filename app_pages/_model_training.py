@@ -104,7 +104,7 @@ def market_file_times(directory: Path) -> tuple[tuple[str, int], ...]:
 
 @st.cache_data(show_spinner=False, max_entries=8)
 def hit_rates(family: str, cutoff_name: str, dataset_mtime: float,
-              price_times: tuple, settlement_times: tuple) -> dict | None:
+              price_times: tuple, settlement_times: tuple, metric: str = "high") -> dict | None:
     """Compare the model and market at the same cutoff on events with a priced winner."""
     try:
         priced = load_priced_markets(HISTORY, CUTOFFS[cutoff_name].prices_dir)
@@ -112,11 +112,11 @@ def hit_rates(family: str, cutoff_name: str, dataset_mtime: float,
         return None
     if priced.empty:
         return None
-    priced = complete_events(priced[priced["metric"] == "high"])
+    priced = complete_events(priced[priced["metric"] == metric])
     if priced.empty:
         return None
 
-    model = trained(family, cutoff_name, "high", dataset_mtime)
+    model = trained(family, cutoff_name, metric, dataset_mtime)
     test = model["test"][["station_id", "date", "mu", "sigma_model3"]]
     joined = priced.merge(test, on=["station_id", "date"], validate="many_to_one")
     if joined.empty:

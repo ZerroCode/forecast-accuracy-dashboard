@@ -30,19 +30,21 @@ python -m pip install -r requirements-app.txt
 streamlit run streamlit_app.py
 ```
 
-**Today** shows current station weather and the latest observed high, with the winning
-Kalshi bracket when a finalized settlement is available for that station and date.
+**Today** shows current station weather and the latest observed high and low. Each
+has its own NWS forecast comparison and winning Kalshi bracket when available.
 
 **Accuracy** opens the newest readable publication in `data/verification/`. Choose a
-capture window and outcome source to compare provider rankings and the by-city heatmap
-on the same basis. **How It Works** shows collection health from the latest health
-publication, including the daily and market capture counts.
+capture window and outcome source to compare separate daily-high and daily-low
+rankings. Switch between mean absolute error, the share within 2°F, and signed bias.
+The city matrix uses the selected measure. Provider scorecards include sample counts
+and both 1°F and 2°F hit rates. **How It Works** shows collection health from the
+latest health publication, including the daily and market capture counts.
 
 **Model vs Market** compares ridge regression and gradient boosting with the historical
-baselines. Temperature errors and the past-day lookup use midnight forecasts. The
-winning-bracket comparison uses model inputs and market prices from 11 AM ET the day
-before measurement. It includes only events with a priced winning bracket. Trained
-models are cached across visits.
+baselines. Select highs or lows for the historical evaluation and past-day lookup.
+Both use midnight forecasts. The winning-bracket comparison uses model inputs and
+market prices from 11 AM ET the day before measurement. It includes only events
+with a priced winning bracket. Trained models are cached across visits.
 
 ## Generate a report offline
 

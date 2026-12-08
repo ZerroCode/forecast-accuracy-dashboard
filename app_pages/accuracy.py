@@ -10,13 +10,28 @@ The collection-health view lives on the How It Works page.
 from __future__ import annotations
 
 from datetime import datetime
+from html import escape
+from math import ceil
 from zoneinfo import ZoneInfo
 
 import streamlit as st
 
 from app_pages import _atmosphere as atm
+from app_pages._accuracy_charts import quality_color, quality_legend, ranking_bars, value_label
 from app_pages._reports import REPORT_LABELS, latest_report
 from weather_pipeline.live_report import CAPTURE_WINDOWS, PROVIDER_NAMES
+from weather_pipeline.verification import COMPARISON_TOLERANCE, MIN_SCORE_DATES
+
+
+MEASURES = {
+    "miss": ("Mean absolute error", "mae_f", "Which providers miss by the fewest degrees?",
+             "Mean absolute error counts every miss in degrees. Shorter bars are better."),
+    "rate": ("Within 2°F", "within_2f", "Who gets within 2°F most often?",
+             "The hit rate is the share of forecasts within 2°F of the verified temperature. Longer bars are better."),
+    "bias": ("Signed bias", "bias_f", "Which providers run warm or cool?",
+             "Negative values run cool and positive values run warm. Providers closest to zero rank first. "
+             "Warm and cool misses can cancel each other out."),
+}
 
 
 def _updated_label(iso: str | None) -> str:
@@ -77,7 +92,7 @@ st.html(
 <header class="page-title deck-width enter">
   <p class="eyebrow">02 / Verification report</p>
   <h1>Provider accuracy</h1>
-  <p class="subhead">How far off was each forecast, on average? Lower is better.</p>
+  <p class="subhead">Compare forecasts of daily highs and lows against the same verified outcomes within each ranking.</p>
 </header>
 """
 )
@@ -96,12 +111,8 @@ with filt_cols[0]:
 with filt_cols[1]:
     measure = st.selectbox(
         "Measure",
-        options=["miss", "rate", "bias"],
-        format_func=lambda v: {
-            "miss": "Average miss",
-            "rate": "Within 2°F",
-            "bias": "Too hot / too cold",
-        }[v],
+        options=list(MEASURES),
+        format_func=lambda key: MEASURES[key][0],
         key="acc_measure",
     )
 with filt_cols[2]:
@@ -124,17 +135,18 @@ if accuracy["ranking_status"] == "blocked_by_unreadable_archive":
     st.warning("An unreadable archive prevents comparison.")
     st.stop()
 
-high_groups = [g for g in accuracy["groups"] if g["metric"] == "high" and g["status"] == "scored"]
-if not high_groups:
-    st.info("No scored providers for this station yet.")
+measure_name, field, question, explanation = MEASURES[measure]
+all_groups = accuracy["groups"]
+if not all_groups:
+    st.info("Waiting for comparable forecasts with verified outcomes.")
     st.stop()
 
-# Default to the largest all-station sample, then keep the chosen comparison
-# fixed when the visitor switches stations. Resolve equal sample sizes by name.
+# Include comparisons with only lows or pending observations. Prefer the
+# largest published all-station sample when choosing the initial view.
 sample_sizes = {}
-for group in high_groups:
+for group in all_groups:
     pair = (group["cohort"], group["outcome_source"])
-    cases = group["common_cases"] if group["station_id"] == "all" else 0
+    cases = group["common_cases"] if group["station_id"] == "all" and group["status"] == "scored" else 0
     sample_sizes[pair] = max(cases, sample_sizes.get(pair, 0))
 comparison = st.selectbox(
     "Capture window and outcome source",
@@ -142,158 +154,95 @@ comparison = st.selectbox(
     format_func=_comparison_label,
     key="acc_comparison",
 )
-groups = {g["station_id"]: g["metrics"] for g in high_groups
+groups = {(g["metric"], g["station_id"]): g for g in all_groups
           if (g["cohort"], g["outcome_source"]) == comparison}
-rows = [
-    {"provider": PROVIDER_NAMES.get(row["provider"], row["provider"]), "mae": row["mae_f"],
-     "bias": row["bias_f"], "within_2": row["within_2f"]}
-    for row in groups.get(station_choice, [])
-]
-if not rows:
-    st.info("No scored providers for this station yet.")
-else:
-    if measure == "rate":
-        rows.sort(key=lambda r: r["within_2"], reverse=True)
-        max_val = 1.0
-    elif measure == "bias":
-        rows.sort(key=lambda r: abs(r["bias"]))
-        max_val = max((abs(r["bias"]) for r in rows), default=1.0) or 1.0
+temperatures = {"high": "Daily highs", "low": "Daily lows"}
+
+
+def sample_label(group: dict) -> str:
+    cases = group["common_cases"]
+    label = f"{cases:,} shared station-day{'s' if cases != 1 else ''}"
+    dates = group.get("distinct_dates")
+    if dates is not None:
+        label += f" · {dates:,} target date{'s' if dates != 1 else ''}"
+    return label
+
+
+def provider(row: dict) -> str:
+    return PROVIDER_NAMES.get(row["provider"], row["provider"])
+
+
+station_groups = {metric: groups.get((metric, station_choice)) for metric in temperatures}
+values = [abs(row[field]) for group in station_groups.values() if group and group["status"] == "scored"
+          for row in group["metrics"]]
+axis_limit = 1 if measure == "rate" else max(1, ceil(max(values, default=0)))
+st.html(f'<header class="accuracy-section"><h2>{question}</h2><p>{explanation}</p></header>')
+panels = []
+for metric, title in temperatures.items():
+    group = station_groups[metric]
+    if group and group["status"] == "scored":
+        entries = [(provider(row), row[field]) for row in group["metrics"]]
+        entries.sort(key=lambda item: (-item[1] if measure == "rate" else abs(item[1]), item[0]))
+        contents = f'<p class="sample-count">{sample_label(group)}</p>' + ranking_bars(entries, measure, axis_limit)
+    elif group:
+        contents = f'<p>Waiting for more comparable dates.</p><p class="sample-count">{sample_label(group)}</p>'
     else:
-        rows.sort(key=lambda r: r["mae"])
-        max_val = max((r["mae"] for r in rows), default=1.0) or 1.0
+        contents = "<p>No verified sample for this selection.</p>"
+    panels.append(f'<section class="deck-card ranking-panel" data-temperature="{metric}"><h3>{title}</h3>{contents}</section>')
+st.html(f'<div class="ranking-pair">{"".join(panels)}</div>{quality_legend(measure)}')
 
-    caption = {
-        "miss": "Shorter bars mean smaller misses.",
-        "rate": "Longer bars mean more forecasts within 2°F of the actual high.",
-        "bias": "Left of zero = too cold. Right of zero = too hot.",
-    }[measure]
+# The scorecards expose all published statistics, independent of the chart measure.
+with st.expander("Provider scorecards"):
+    for metric, title in temperatures.items():
+        group = station_groups[metric]
+        if not group or group["status"] != "scored":
+            st.caption(f"{title} · No published scores for this selection.")
+            continue
+        table = []
+        for row in sorted(group["metrics"], key=lambda r: (r["mae_f"], provider(r))):
+            within_one = row.get("within_1f")
+            cases = row["n"] if row.get("n") is not None else group["common_cases"]
+            table.append(
+                f'<tr><th scope="row">{escape(provider(row))}</th><td>{value_label("miss", row["mae_f"])}</td>'
+                f'<td>{value_label("bias", row["bias_f"])}</td>'
+                f'<td>{value_label("rate", within_one) if within_one is not None else "—"}</td>'
+                f'<td>{value_label("rate", row["within_2f"])}</td><td>{cases:,}</td></tr>'
+            )
+        st.html(f'<div class="accuracy-table-scroll"><table class="accuracy-table"><caption>{title}</caption>'
+                '<thead><tr><th>Provider</th><th>Mean absolute error</th><th>Signed bias</th>'
+                '<th>Within 1°F</th><th>Within 2°F</th><th>Cases</th></tr></thead>'
+                f'<tbody>{"".join(table)}</tbody></table></div>')
 
-    bars_html: list[str] = []
-    for i, r in enumerate(rows):
-        if measure == "rate":
-            value = r["within_2"] * 100
-            label_val = f"{value:.0f}%"
-            left_pct = 0
-            width_pct = min(100, value)
-            signed = False
-            negative = False
-        elif measure == "bias":
-            value = r["bias"]
-            label_val = f"{'+' if value > 0 else ''}{value:.2f}°F"
-            width_pct = min(50, abs(value) / max_val * 50) if max_val else 0
-            if value < 0:
-                left_pct = 50 - width_pct
-            else:
-                left_pct = 50
-            signed = True
-            negative = value < 0
-        else:
-            value = r["mae"]
-            label_val = f"{value:.2f}°F"
-            left_pct = 0
-            width_pct = min(100, value / max_val * 100)
-            signed = False
-            negative = False
-        delay = i * 60
-        filled = " filled" if (i == 0 and measure != "bias") or signed else ""
-        neg_cls = " negative" if negative else ""
-        zero_rule = (
-            '<span style="position:absolute;top:-3px;bottom:-3px;left:50%;border-left:1px solid var(--line)"></span>'
-            if signed
-            else ""
-        )
-        bars_html.append(
-            f'<div class="bar-row with-rate" tabindex="0" '
-            f'aria-label="{r["provider"]}: {label_val}">'
-            f'<span>{r["provider"]}</span>'
-            f'<span class="bar-track" aria-hidden="true">{zero_rule}'
-            f'<span class="bar-fill{filled}{neg_cls}" style="left:{left_pct:.2f}%;width:{width_pct:.2f}%;--delay:{delay}ms"></span>'
-            f"</span>"
-            f'<span class="bar-value">{atm.render_readout(label_val)}</span>'
-            f'<span style="text-align:right;font-family:var(--font-mono)">{r["within_2"] * 100:.0f}%</span>'
-            f"</div>"
-        )
-
-    section_title = {
-        "miss": "Provider ranking",
-        "rate": "Within 2°F",
-        "bias": "Temperature bias",
-    }[measure]
-    st.html(
-        f"""
-<figure class="deck-card report-glass enter" style="--delay:80ms;margin-top:24px">
-  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
-    <h2 style="font-size:28px">{section_title}</h2>
-  </div>
-  <figcaption style="margin:4px 0 16px;font-size:14px;color:var(--muted)">{caption}</figcaption>
-  <div style="margin-bottom:4px;text-align:right;font-family:var(--font-mono);font-size:12px;text-transform:uppercase">Within 2°F</div>
-  <div class="bar-list">{''.join(bars_html)}</div>
-</figure>
-"""
-    )
-
-
-# --- Heatmap ------------------------------------------------------------------
-
-heat = {
-    sid: {PROVIDER_NAMES.get(m["provider"], m["provider"]): m["mae_f"] for m in metrics}
-    for sid, metrics in groups.items() if sid != "all"
-}
-if heat:
-    providers = sorted({provider for row in heat.values() for provider in row})
-    stations_order = [s for s in _stations if s.id in heat]
-    max_val = max(max(row.values()) for row in heat.values()) or 1.0
-
-    head_cells = "".join(f"<th scope=\"col\">{p}</th>" for p in providers)
-    body_rows: list[str] = []
-    for s in stations_order:
-        row = heat[s.id]
+# The city matrix holds the capture window, outcome source, and measure fixed.
+st.html('<header class="accuracy-section"><h2>How does accuracy vary by city?</h2></header>')
+map_metric = st.radio("City breakdown", list(temperatures), format_func=temperatures.get,
+                      horizontal=True, key="acc_map_metric")
+city_rows = {s.id: {provider(row): row[field] for row in group["metrics"]} for s in _stations
+             if (group := groups.get((map_metric, s.id))) and group["status"] == "scored"}
+if not city_rows:
+    st.info("No city has enough shared dates for this temperature and comparison.")
+else:
+    providers = sorted({name for row in city_rows.values() for name in row})
+    headers = "".join(f'<th scope="col">{escape(name)}</th>' for name in providers)
+    body = []
+    for station in _stations:
+        values = city_rows.get(station.id, {})
         cells = []
-        for p in providers:
-            v = row.get(p)
-            if v is None:
-                cells.append('<td><span style="color:var(--muted)">—</span></td>')
+        for name in providers:
+            value = values.get(name)
+            if value is None:
+                cells.append('<td aria-label="No published score">—</td>')
             else:
-                shade = min(100, v / max_val * 100)
-                cells.append(
-                    f'<td><button aria-label="{s.city}, {p}: {v:.1f}°F" '
-                    f'style="background:color-mix(in srgb, var(--blue) {shade * 0.6:.0f}%, var(--wash))">'
-                    f'{v:.1f}</button></td>'
-                )
-        body_rows.append(
-            f'<tr><th scope="row">{s.city}</th>{"".join(cells)}</tr>'
-        )
+                label = value_label(measure, value)
+                cells.append(f'<td aria-label="{escape(station.city)}, {escape(name)}: {label}">'
+                             f'<span class="heat-value" style="background:{quality_color(measure, value)}">{label}</span></td>')
+        body.append(f'<tr><th scope="row">{escape(station.city)}</th>{"".join(cells)}</tr>')
+    st.html(f'<figure class="deck-card report-glass city-matrix"><div class="accuracy-table-scroll">'
+            f'<table class="accuracy-table"><caption>{temperatures[map_metric]} · {measure_name} by city</caption>'
+            f'<thead><tr><th scope="col">Station</th>{headers}</tr></thead><tbody>{"".join(body)}</tbody></table></div>'
+            f'{quality_legend(measure)}<figcaption>Each city uses its own shared station-days. A dash means no published score.</figcaption></figure>')
 
-    st.html(
-        f"""
-<figure class="deck-card report-glass enter" style="--delay:160ms;margin-top:24px">
-  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
-    <h2 style="font-size:28px">By-city heatmap</h2>
-  </div>
-  <figcaption style="margin:4px 0 16px;font-size:14px;color:var(--muted)">
-    Higher numbers mean the forecast missed by more degrees.
-  </figcaption>
-  <div style="overflow-x:auto">
-    <table class="heatmap" style="min-width:560px">
-      <thead><tr><th scope="col" style="text-align:left">Station</th>{head_cells}</tr></thead>
-      <tbody>{''.join(body_rows)}</tbody>
-    </table>
-  </div>
-</figure>
-"""
-    )
-
-
-# --- Fair comparison aside ---------------------------------------------------
-
-st.html(
-    """
-<aside class="deck-width enter" style="--delay:240ms;margin-top:32px;border-top:1px solid var(--line);padding-top:24px">
-  <h2 style="font-size:22px">What makes it a fair comparison?</h2>
-  <p style="margin-top:8px;color:var(--muted);max-width:52rem">
-    Same station, same dates, same outcome source, forecasts captured within 10 minutes of
-    each other, and at least five shared dates before we publish a score.
-  </p>
-</aside>
-"""
-)
+minimum_dates = accuracy.get("minimum_distinct_dates", MIN_SCORE_DATES)
+tolerance_minutes = accuracy.get("comparison_tolerance_seconds", COMPARISON_TOLERANCE) / 60
+st.caption("Each ranking uses the same station-days, outcome source and capture window for every provider. "
+           f"Scores require at least {minimum_dates} shared target dates and captures within {tolerance_minutes:g} minutes of each other.")
