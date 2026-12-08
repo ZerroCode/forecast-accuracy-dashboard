@@ -4,10 +4,12 @@ import os
 import time
 from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from playwright.sync_api import expect, sync_playwright
 
-URL = "https://forecastaccuracydashboard.streamlit.app/"
+# Set DASHBOARD_URL to run this against a local app, e.g. http://localhost:8501/
+URL = os.getenv("DASHBOARD_URL", "https://forecastaccuracydashboard.streamlit.app/")
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -23,54 +25,49 @@ def app_frame(page, heading):
 
 
 def check_ranking(browser):
-    publications = ROOT / "data/verification"
-    reports = [(json.loads((folder / "accuracy.json").read_text()), folder)
-               for folder in (publications / "daily", publications / "market")]
-    report, folder = max(reports, key=lambda pair: pair[0]["generated_at_utc"])
-    group = next(g for g in report["groups"] if g["station_id"] == "all" and g["cohort"] == "daily_late"
-                 and g["metric"] == "high" and g["outcome_source"] == "kalshi_settlement:The Weather Company")
-    sections = (folder / "summary.md").read_text().split("\n### ")
-    section = next(part for part in sections if part.startswith("Late daily forecasts · high temperatures\n")
-                   and "Kalshi settlement from The Weather Company" in part)
+    """The Accuracy page shows the daily report from main, with the right provider on top."""
+    report = json.loads((ROOT / "data/verification/daily/accuracy.json").read_text(encoding="utf-8"))
     page = browser.new_page()
-    page.goto(URL, wait_until="domcontentloaded")
+    page.goto(URL + "accuracy", wait_until="domcontentloaded")
     app = app_frame(page, "Provider accuracy")
-    generated = datetime.fromisoformat(report["generated_at_utc"]).strftime("%b %d, %Y %H:%M UTC")
-    expect(app.get_by_text(f"Generated {generated}", exact=False).first).to_be_visible(timeout=15000)
-    rank = app.get_by_role("tabpanel", name="Provider ranking")
-    for label, value in (("Capture window", "Late daily forecasts"), ("Outcome source", "Kalshi settlement (The Weather Company)")):
-        widget = rank.get_by_test_id("stSelectbox").filter(has_text=label)
-        if widget.count() and value not in widget.inner_text():
-            widget.get_by_role("combobox").click()
-            app.get_by_role("option", name=value, exact=True).click()
-    if group["status"] == "scored":
-        top_row = next(line for line in section.splitlines() if line.startswith("| ") and
-                       not line.startswith(("| Provider ", "| ---")))
-        provider, mae, _bias = [cell.strip() for cell in top_row.strip("|").split("|")]
-        for label, value in (("Most accurate", provider), ("Lowest MAE", f"{mae} °F"),
-                             ("Shared station-days", str(group["common_cases"]))):
-            metric = rank.get_by_test_id("stMetric").filter(has=app.get_by_text(label, exact=True))
-            expect(metric.get_by_test_id("stMetricValue")).to_have_text(value)
-        message = f"{provider}, MAE {mae} °F, {group['common_cases']} shared station-days"
+    when = datetime.fromisoformat(report["generated_at_utc"]).astimezone(ZoneInfo("America/New_York"))
+    updated = f"Updated {when:%b} {when.day}, {when.year} at {when.hour % 12 or 12}:{when:%M %p} ET"
+    expect(app.get_by_text(updated, exact=True)).to_be_visible(timeout=15000)
+
+    # The page ranks the scored capture window that has the most cases.
+    scored = [g for g in report["groups"] if g["station_id"] == "all" and g["metric"] == "high"
+              and g["status"] == "scored"]
+    if scored:
+        group = max(scored, key=lambda g: sum(m["n"] for m in g["metrics"]))
+        best = min(group["metrics"], key=lambda m: m["mae_f"])
+        top_row = app.locator(".bar-row").first
+        # Provider names are styled per page ("nws" is "NWS"), so compare letters only.
+        label = top_row.get_attribute("aria-label", timeout=15000)
+        provider, miss = label.split(": ")
+        shown = "".join(ch for ch in provider.lower() if ch.isalnum())
+        expected = best["provider"].replace("_", "").removesuffix("map")  # openweathermap is "OpenWeather"
+        if (shown, miss) != (expected, f"{best['mae_f']:.2f}°F"):
+            raise AssertionError(f"Top provider is {label!r}, but the report has {best['provider']} at {best['mae_f']:.2f}°F")
+        message = f"{provider} ranks first with an average miss of {miss}"
     else:
-        expect(rank.get_by_text("Not scored yet:", exact=False)).to_be_visible()
-        message = "insufficient comparable dates"
+        expect(app.get_by_text("No scored providers for this station yet.")).to_be_visible(timeout=15000)
+        message = "no scored providers yet"
     page.close()
-    return f"Late daily highs matched the {folder.name} report generated {generated}: {message}."
+    return f"Accuracy page matches the daily report ({updated}): {message}."
 
 
 def check_model(browser):
+    """The model trains and the past-day lookup shows a prediction with its 80% range."""
     page = browser.new_page()  # Fresh visitor session, including navigation time.
     start = time.monotonic()
-    page.goto(URL + "forecast_model", wait_until="domcontentloaded")
-    app = app_frame(page, "Prediction")
+    page.goto(URL + "model_vs_market", wait_until="domcontentloaded")
+    app = app_frame(page, "Look back at a day")
     expect(app.get_by_text("Predicted high", exact=True)).to_be_visible(timeout=30000)
-    for panel in (".st-key-prediction_panel", ".st-key-brackets_panel"):
-        chart = app.locator(panel).get_by_test_id("stVegaLiteChart")
-        expect(chart.locator("svg.marks, canvas").first).to_be_visible(timeout=30000)
+    expect(app.locator(".range-chart .range-band")).to_be_visible(timeout=30000)
+    expect(app.get_by_test_id("stException")).to_have_count(0)
     elapsed = time.monotonic() - start
     page.close()
-    return f"Prediction interval and bracket chart loaded for the default station and test date in {elapsed:.1f}s."
+    return f"Model prediction and 80% range loaded for the default city and date in {elapsed:.1f}s."
 
 
 if __name__ == "__main__":
