@@ -1,6 +1,8 @@
 from pathlib import Path
 import sys
 import unittest
+from datetime import date
+from unittest.mock import patch
 
 try:
     from streamlit.testing.v1 import AppTest
@@ -21,6 +23,33 @@ class NavigationTests(unittest.TestCase):
         page.switch_page("app_pages/accuracy.py").run()
         self.assertFalse(page.exception)
         self.assertFalse(page.error)
+
+    def test_sky_preview_persists_between_pages(self):
+        page = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=120).run()
+        page.switch_page("app_pages/accuracy.py").run()
+        page.button(key="pick_sky_rain").click().run()
+        for path in ("model_vs_market", "how_it_works", "today"):
+            page.switch_page(f"app_pages/{path}.py").run()
+            self.assertFalse(page.exception)
+            self.assertEqual(page.session_state["atm_sky_preview"], "rain")
+            self.assertEqual(page.button(key="pick_sky_live").label, "Live")
+
+    def test_latest_completed_station_reading(self):
+        from app_pages._observations import recent_observation
+
+        with patch("app_pages._observations.requests.post") as post:
+            post.return_value.json.return_value = {
+                "meta": {"sids": ["USW00094728 6"]},
+                "data": [["2026-12-07", ["67", " "], ["41", " "]],
+                         ["2026-12-09", ["50", " "], ["35", " "]],
+                         ["2026-12-08", ["50", "E"], ["M", " "]],
+                         ["2026-12-06", ["53", " "], ["41", " "]]],
+            }
+            args = (date(2026, 12, 5), date(2026, 12, 8))
+            result = recent_observation.__wrapped__("USW00094728", *args)
+            self.assertEqual((result["target_date_local"], result["actual_high_f"], result["actual_low_f"]),
+                             ("2026-12-07", 67, 41))
+            self.assertIsNone(recent_observation.__wrapped__("USW00023174", *args))
 
     def test_pages_link_without_reloading_the_app(self):
         # An internal <a href> starts a new session and resets city, theme and sky.

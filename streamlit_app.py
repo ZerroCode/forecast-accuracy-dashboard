@@ -240,6 +240,19 @@ if weather is not None:
 else:
     _chip_temp = "—°"
 
+_sky_preview_value = st.session_state.get("atm_sky_preview", "live")
+_is_live_sky = _sky_preview_value == "live"
+
+# Inject the CSS mask url for the current sky scene into a CSS variable
+# scoped to the sky-popover container. The button ::before pseudo-element
+# in styles.css reads --sky-icon-mask to render the inline SVG icon.
+_sky_mask = _sky.icon_mask_url(_sky_preview_value)
+st.markdown(
+    f"<style>.st-key-sky_popover_slot, .st-key-sky_popover_slot_preview "
+    f"{{--sky-icon-mask: {_sky_mask};}}</style>",
+    unsafe_allow_html=True,
+)
+
 with st.container(key="masthead", horizontal=True, vertical_alignment="center"):
     with st.container(key="masthead_wordmark"):
         st.page_link(st_pages[0], label="Forecast Accuracy")
@@ -273,6 +286,24 @@ with st.container(key="masthead", horizontal=True, vertical_alignment="center"):
                         type="primary" if is_current_station else "secondary",
                     ):
                         st.session_state["atm_station"] = station.id
+                        st.rerun()
+        with st.container(
+            key=f"sky_popover_slot{'' if _is_live_sky else '_preview'}"
+        ):
+            with st.popover("Sky preview", use_container_width=False, help="Sky preview"):
+                st.markdown(
+                    '<p class="popover-heading">Sky preview</p>',
+                    unsafe_allow_html=True,
+                )
+                for scene_id, scene_label in [("live", "Live"), *_sky.SCENE_LABELS.items()]:
+                    is_current_scene = scene_id == _sky_preview_value
+                    if st.button(
+                        scene_label,
+                        key=f"pick_sky_{scene_id}",
+                        use_container_width=True,
+                        type="primary" if is_current_scene else "secondary",
+                    ):
+                        st.session_state["atm_sky_preview"] = scene_id
                         st.rerun()
         with st.container(key="theme_toggle_slot"):
             if st.button(

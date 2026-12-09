@@ -1154,29 +1154,26 @@ select option { background: #1a293b; color: #f7faff; }
 }
 
 /* --------------------------------------------------------------------- */
-/* Floating sky popover (Today page only, bottom-right)                  */
+/* Global sky preview beside the theme toggle                  */
 /* --------------------------------------------------------------------- */
 .st-key-sky_popover_slot,
 .st-key-sky_popover_slot_preview {
-  position: fixed !important;
-  bottom: 24px !important;
-  right: 24px !important;
-  z-index: 60 !important;
-  width: 48px !important;
-  height: 48px !important;
+  position: relative !important;
+  width: 40px !important;
+  height: 40px !important;
   margin: 0 !important;
   padding: 0 !important;
 }
 .st-key-sky_popover_slot [data-testid="stPopover"],
 .st-key-sky_popover_slot_preview [data-testid="stPopover"] {
-  width: 48px !important;
-  min-width: 48px !important;
+  width: 40px !important;
+  min-width: 40px !important;
 }
 .st-key-sky_popover_slot button,
 .st-key-sky_popover_slot_preview button {
-  width: 48px !important;
-  height: 48px !important;
-  min-height: 48px !important;
+  width: 40px !important;
+  height: 40px !important;
+  min-height: 40px !important;
   padding: 0 !important;
   border-radius: 50% !important;
   background: var(--chip-bg) !important;
@@ -1218,7 +1215,7 @@ select option { background: #1a293b; color: #f7faff; }
 /* Hide every element Streamlit renders inside the button — our ::before is
  * the only visible content. */
 .st-key-sky_popover_slot button > *,
-.st-key-sky_popover_slot_preview button > * { visibility: hidden !important; }
+.st-key-sky_popover_slot_preview button > * { opacity: 0 !important; }
 /* Streamlit wraps the label in an inner <div><p>…</p></div>. Force it to
  * fill the button and center its content in both axes so there is no
  * residual indent from Streamlit's default padding. */
@@ -1267,7 +1264,7 @@ select option { background: #1a293b; color: #f7faff; }
 .st-key-sky_popover_slot button > div > div:last-child,
 .st-key-sky_popover_slot_preview button > div > div:last-child { overflow: hidden !important; max-width: 0 !important; font-size: 0 !important; }
 
-/* Size the Material Symbol so it fills the 48px circle cleanly. Material
+/* Size the Material Symbol so it fills the 40px circle cleanly. Material
  * icons render dead-center via their own font box, so no flex trickery needed. */
 .st-key-sky_popover_slot button [data-testid*="stIconMaterial"],
 .st-key-sky_popover_slot_preview button [data-testid*="stIconMaterial"],
@@ -1291,7 +1288,7 @@ select option { background: #1a293b; color: #f7faff; }
 /* "Not Live" indicator dot — rendered on the PARENT container (not the
  * button) so the button can use overflow: hidden safely. */
 .st-key-sky_popover_slot_preview {
-  position: fixed !important;
+  position: relative !important;
   overflow: visible !important;
 }
 .st-key-sky_popover_slot_preview::after {

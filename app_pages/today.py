@@ -1,6 +1,6 @@
 """Today — live weather hero, tomorrow's NWS forecast, thermometer, yesterday scorecard.
 
-Data policy: every number comes from a file that exists today. The model
+The model
 prediction and Kalshi price markers are hidden because no live artifact
 writes them yet; when such a file lands later we will slot them in via
 ``_nullable_model_prediction`` / ``_nullable_kalshi_price``.
@@ -17,7 +17,7 @@ from zoneinfo import ZoneInfo
 import streamlit as st
 
 from app_pages import _atmosphere as atm
-from app_pages import _sky
+from app_pages._observations import recent_observation
 from app_pages._brackets import winning_bracket
 from weather_pipeline.storage import read_jsonl
 
@@ -59,19 +59,25 @@ def nws_forecasts(station_id: str, through: date) -> dict[str, dict]:
     return latest
 
 
-def latest_observation(station_id: str) -> dict | None:
-    """Return the most recent `complete` NOAA observation row for the station."""
-    today = date.today()
-    for i in range(21):
-        d = today - timedelta(days=i)
-        for row in _read_jsonl(_jsonl_path("observations", d)):
-            if (
-                row.get("station_id") == station_id
-                and row.get("complete") is True
-                and (row.get("actual_high_f") is not None or row.get("actual_low_f") is not None)
-            ):
-                return row
-    return None
+def latest_observation(station: atm.Station, today: date) -> dict | None:
+    yesterday = today - timedelta(days=1)
+    archived = None
+    for path in sorted((DATA_ROOT / "observations").glob("*/*/*.jsonl"), reverse=True):
+        if path.stem > yesterday.isoformat():
+            continue
+        matches = [row for row in _read_jsonl(path)
+                   if row.get("station_id") == station.id and row.get("complete")
+                   and row.get("target_date_local") == path.stem
+                   and all(row.get(f"actual_{metric}_f") is not None for metric in ("high", "low"))]
+        if matches:
+            archived = dict(max(matches, key=lambda row: row.get("retrieved_at_utc", "")),
+                            source="NOAA observation")
+            break
+    if archived and archived["target_date_local"] == yesterday.isoformat():
+        return archived
+    start = (date.fromisoformat(archived["target_date_local"]) + timedelta(days=1)
+             if archived else yesterday - timedelta(days=365))
+    return recent_observation(station.ncei_id, start, yesterday) or archived
 
 
 # ---------------------------------------------------------------------------
@@ -186,44 +192,6 @@ _today_local = _now_local.date()
 _tomorrow_local = _today_local + timedelta(days=1)
 
 
-# --- Sky preview popover (Today only, floating bottom-right) -----------------
-# City switcher is handled by the chip-popover in the masthead. Here we just
-# expose the Sky preview (Live / Clear / Night / Cloudy / Rain / Snow / Fog /
-# Sunrise / Sunset) as a 44px circular floating button bottom-right.
-
-_sky_preview_value = st.session_state.get("atm_sky_preview", "live")
-_is_live_sky = _sky_preview_value == "live"
-
-# Inject the CSS mask url for the current sky scene into a CSS variable
-# scoped to the sky-popover container. The button ::before pseudo-element
-# in styles.css reads --sky-icon-mask to render the inline SVG icon.
-_sky_mask = _sky.icon_mask_url(_sky_preview_value)
-st.markdown(
-    f"<style>.st-key-sky_popover_slot, .st-key-sky_popover_slot_preview "
-    f"{{--sky-icon-mask: {_sky_mask};}}</style>",
-    unsafe_allow_html=True,
-)
-
-with st.container(
-    key=f"sky_popover_slot{'' if _is_live_sky else '_preview'}"
-):
-    with st.popover("", use_container_width=False, help="Sky preview"):
-        st.markdown(
-            '<p class="popover-heading">Sky preview</p>',
-            unsafe_allow_html=True,
-        )
-        for scene_id, scene_label in [("live", "Live"), *_sky.SCENE_LABELS.items()]:
-            is_current_scene = scene_id == _sky_preview_value
-            if st.button(
-                scene_label,
-                key=f"pick_sky_{scene_id}",
-                use_container_width=True,
-                type="primary" if is_current_scene else "secondary",
-            ):
-                st.session_state["atm_sky_preview"] = scene_id
-                st.rerun()
-
-
 # --- Hero + tomorrow card -----------------------------------------------------
 
 _forecasts = nws_forecasts(_station.id, datetime.now(timezone.utc).date())
@@ -317,7 +285,7 @@ else:
 
 # --- "How did yesterday go?" -------------------------------------------------
 
-_obs = latest_observation(_station.id)
+_obs = latest_observation(_station, _today_local)
 if _obs is not None:
     _obs_date = date.fromisoformat(_obs["target_date_local"])
     _obs_nws = _forecasts.get(_obs_date.isoformat())
@@ -330,7 +298,7 @@ if _obs is not None:
         if actual is None:
             observed_sections.append(f"<p>No observed {metric} for this date.</p>")
             continue
-        readings = [(f"Actual {metric}", f"{actual:g}°", "NOAA observation")]
+        readings = [(f"Actual {metric}", f"{actual:g}°", _obs["source"])]
         forecast = (_obs_nws or {}).get(f"forecast_{metric}_f")
         if forecast is not None:
             miss = abs(forecast - actual)
@@ -359,6 +327,10 @@ if _obs is not None:
 </section>
 """
     )
+
+
+else:
+    st.info("No completed daily high and low are available for this station yet.")
 
 
 # --- CTA to Model vs Market ---------------------------------------------------
