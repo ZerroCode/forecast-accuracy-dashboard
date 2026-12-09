@@ -1,0 +1,279 @@
+"""Current station conditions, the archived NWS forecast, and completed observations."""
+
+from __future__ import annotations
+
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+import streamlit as st
+
+from app_pages import _atmosphere as atm, _sky
+from app_pages._observations import recent_observation
+from app_pages._brackets import winning_bracket
+from weather_pipeline.storage import read_jsonl
+
+DATA_ROOT = Path("data")
+
+
+# ---------------------------------------------------------------------------
+# JSONL loaders
+# ---------------------------------------------------------------------------
+
+
+def _jsonl_path(subdir: str, d: date) -> Path:
+    return DATA_ROOT / subdir / f"{d.year:04d}/{d.month:02d}/{d:%Y-%m-%d}.jsonl"
+
+
+@st.cache_data(max_entries=32, show_spinner=False)
+def _read_partition(path: Path, mtime_ns: int) -> list[dict]:
+    return read_jsonl(path)
+
+
+def _read_jsonl(path: Path) -> list[dict]:
+    try:
+        return _read_partition(path, path.stat().st_mtime_ns)
+    except (ValueError, OSError):
+        return []
+
+
+def nws_forecasts(station_id: str, through: date) -> dict[str, dict]:
+    """Index the most recently captured NWS forecasts by local target date."""
+    latest = {}
+    for offset in range(4):
+        capture_day = through - timedelta(days=offset)
+        for row in _read_jsonl(_jsonl_path("forecasts", capture_day)):
+            if row.get("provider") != "nws" or row.get("station_id") != station_id:
+                continue
+            target = row["target_date_local"]
+            if target not in latest or row["retrieved_at_utc"] > latest[target]["retrieved_at_utc"]:
+                latest[target] = row
+    return latest
+
+
+def latest_observation(station: atm.Station, today: date) -> dict | None:
+    yesterday = today - timedelta(days=1)
+    archived = None
+    for path in sorted((DATA_ROOT / "observations").glob("*/*/*.jsonl"), reverse=True):
+        if path.stem > yesterday.isoformat():
+            continue
+        matches = [row for row in _read_jsonl(path)
+                   if row.get("station_id") == station.id and row.get("complete")
+                   and row.get("target_date_local") == path.stem
+                   and all(row.get(f"actual_{metric}_f") is not None for metric in ("high", "low"))]
+        if matches:
+            archived = dict(max(matches, key=lambda row: row.get("retrieved_at_utc", "")),
+                            source="NOAA observation")
+            break
+    if archived and archived["target_date_local"] == yesterday.isoformat():
+        return archived
+    start = (date.fromisoformat(archived["target_date_local"]) + timedelta(days=1)
+             if archived else yesterday - timedelta(days=365))
+    return recent_observation(station.ncei_id, start, yesterday) or archived
+
+
+# ---------------------------------------------------------------------------
+# Thermometer
+# ---------------------------------------------------------------------------
+
+
+def render_thermometer_html(high_f: float, target: date) -> str:
+    """Show the NWS high on a 15°F axis, with the forecast eight degrees from the start."""
+    start = high_f - 8
+    value = f"{round(high_f)}°"
+
+    tick_html = []
+    for i in range(16):
+        major = " major" if i % 5 == 0 else ""
+        left = i / 15 * 100
+        delay = i * 15
+        label = ""
+        if major:
+            label = f"<span>{int(start + i)}°F</span>"
+        tick_html.append(
+            f'<span class="thermo-tick{major}" style="left:{left:.2f}%;--delay:{delay}ms">{label}</span>'
+        )
+
+    return f"""
+<figure class="deck-card thermo-card enter" style="--delay:80ms">
+  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
+    <h2 style="font-size:30px;line-height:1">Forecast thermometer</h2>
+  </div>
+  <div class="thermometer">
+    <div class="thermo-axis" aria-hidden="true"></div>
+    {''.join(tick_html)}
+    <div class="thermo-markers">
+      <div class="thermo-marker" style="left:{8 / 15:.2%};--delay:120ms">
+        <button type="button" aria-label="NWS forecast high for {target:%B} {target.day}: {value}F" class="thermo-target">
+          <span class="marker-label"><small>NWS forecast</small>{atm.render_readout(value)}</span>
+        </button>
+        <span class="chart-tip" aria-hidden="true">NWS forecast high · {target:%b} {target.day} · {value}F</span>
+      </div>
+    </div>
+  </div>
+  <figcaption style="font-size:14px;color:var(--muted);margin-top:14px">
+    Come back tomorrow to see who was right.
+  </figcaption>
+</figure>
+"""
+
+
+# ---------------------------------------------------------------------------
+# Page
+# ---------------------------------------------------------------------------
+
+
+atm.init_atmosphere_state()
+_stations = atm.load_stations()
+try:
+    _station = atm.station_by_id(_stations, st.session_state["atm_station"])
+except KeyError:
+    _station = _stations[0]
+_weather = atm.fetch_station_weather(_station.latitude, _station.longitude, _station.timezone)
+_now_local = datetime.now(ZoneInfo(_station.timezone))
+_today_local = _now_local.date()
+_tomorrow_local = _today_local + timedelta(days=1)
+
+
+# --- Hero + tomorrow card -----------------------------------------------------
+
+_forecasts = nws_forecasts(_station.id, datetime.now(timezone.utc).date())
+_future_days = [_tomorrow_local + timedelta(days=offset) for offset in range(4)]
+_tomorrow_date = next((day for day in _future_days if day.isoformat() in _forecasts), _today_local)
+_tomorrow_nws = _forecasts.get(_tomorrow_date.isoformat())
+_tomorrow_high_f = _tomorrow_nws.get("forecast_high_f") if _tomorrow_nws else None
+_tomorrow_label = {_tomorrow_local: "Tomorrow's high", _today_local: "Today's high"}.get(_tomorrow_date, "Forecast high")
+
+_hero_temp_html = (
+    atm.render_readout(f"{round(_weather['temperature_f'])}°")
+    if _weather
+    else '<span class="readout">—°</span>'
+)
+_hero_condition = _sky.weather_condition(_weather)
+_hero_range_html = "High and low unavailable"
+if _weather and _weather.get("high_f") is not None and _weather.get("low_f") is not None:
+    high = atm.render_readout(f"{_weather['high_f']:.0f}°")
+    low = atm.render_readout(f"{_weather['low_f']:.0f}°")
+    _hero_range_html = f"H: {high}&nbsp;&nbsp;L: {low}"
+# Use .day rather than "%-d", which raises ValueError on Windows.
+_date_str = f"{_now_local:%a, %b} {_now_local.day}"
+
+_tomorrow_rows: list[str] = []
+if _tomorrow_high_f is not None:
+    _tomorrow_rows.append(
+        '<div class="tomorrow-row">'
+        '<span aria-hidden="true" class="tomorrow-icon">'
+        '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'
+        '<path d="M5 18h13a4 4 0 0 0 .5-8 6 6 0 0 0-11.5 2A3 3 0 1 0 5 18Z"/></svg>'
+        "</span>"
+        '<dt>NWS forecast</dt>'
+        f'<dd>{atm.render_readout(f"{round(_tomorrow_high_f)}°")}</dd>'
+        "</div>"
+    )
+_tomorrow_card_html = ""
+if _tomorrow_rows:
+    _tomorrow_card_html = f"""
+<section class="deck-card tomorrow-card enter" aria-labelledby="tomorrow-high" style="--delay:80ms">
+  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
+    <h2 id="tomorrow-high">{_tomorrow_label}</h2>
+  </div>
+  <p class="tomorrow-date">{_tomorrow_date:%a, %b} {_tomorrow_date.day} · °F</p>
+  <dl>
+    {''.join(_tomorrow_rows)}
+  </dl>
+</section>
+"""
+
+_hero_html = f"""
+<div class="weather-hero deck-width enter">
+  <div class="hero-observation">
+    <p class="weather-kicker"><span></span> Current conditions</p>
+    <h1>{_station.city}</h1>
+    <div class="hero-temperature" aria-live="polite">{_hero_temp_html}</div>
+    <p class="hero-condition">{_hero_condition}</p>
+    <p class="hero-range">{_hero_range_html}</p>
+    <p class="hero-station">{_station.name} · {_station.nws_code} · {_date_str}</p>
+  </div>
+  {_tomorrow_card_html}
+</div>
+"""
+st.html(_hero_html)
+
+
+# --- Thermometer --------------------------------------------------------------
+
+if _tomorrow_high_f is not None:
+    st.html(render_thermometer_html(float(_tomorrow_high_f), _tomorrow_date))
+else:
+    st.html(
+        """
+<section class="deck-card enter" style="--delay:80ms;padding:22px 24px;margin-top:16px">
+  <h2 style="font-size:24px">Forecast thermometer</h2>
+  <p style="color:var(--muted);margin-top:8px">No upcoming NWS forecast is available for this station yet.</p>
+</section>
+"""
+    )
+
+
+# --- "How did yesterday go?" -------------------------------------------------
+
+_obs = latest_observation(_station, _today_local)
+if _obs is not None:
+    _obs_date = date.fromisoformat(_obs["target_date_local"])
+    _obs_nws = _forecasts.get(_obs_date.isoformat())
+    if _obs_nws is None:
+        _obs_nws = nws_forecasts(_station.id, _obs_date).get(_obs_date.isoformat())
+    markets = _read_jsonl(_jsonl_path("markets", _obs_date))
+    observed_sections = []
+    for metric in ("high", "low"):
+        actual = _obs.get(f"actual_{metric}_f")
+        if actual is None:
+            observed_sections.append(f"<p>No observed {metric} for this date.</p>")
+            continue
+        readings = [(f"Actual {metric}", f"{actual:g}°", _obs["source"])]
+        forecast = (_obs_nws or {}).get(f"forecast_{metric}_f")
+        if forecast is not None:
+            miss = abs(forecast - actual)
+            note = "Exact hit" if miss == 0 else f"Missed by {miss:g}°F"
+            readings.append(("NWS forecast", f"{forecast:g}°", note))
+        winner = winning_bracket(markets, _station.id, _obs_date, metric, _station.timezone)
+        if winner:
+            readings.append(("Kalshi winner", winner, "Winning bracket"))
+        columns = "".join(
+            f'<div><dt>{label}</dt><dd class="display">{atm.render_readout(value)}</dd><p>{note}</p></div>'
+            for label, value, note in readings
+        )
+        observed_sections.append(f'<dl class="score-line" aria-label="Daily {metric}">{columns}</dl>')
+
+    scorecard_title = "How did yesterday go?" if _obs_date == _today_local - timedelta(days=1) else "Latest observed day"
+    st.html(
+        f"""
+<section class="deck-card enter" style="--delay:160ms;padding:22px 24px;margin-top:20px">
+  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
+    <h2 style="font-size:30px;line-height:1">{scorecard_title}</h2>
+    <span style="font-family:var(--font-mono);font-size:14px;margin-left:auto;color:var(--muted)">
+      {_obs_date:%a, %b} {_obs_date.day} · Observed
+    </span>
+  </div>
+  {''.join(observed_sections)}
+</section>
+"""
+    )
+
+
+else:
+    st.info("No completed daily high and low are available for this station yet.")
+
+
+# --- CTA to Model vs Market ---------------------------------------------------
+# st.page_link, not an <a href>: a plain link reloads the app and starts a new
+# session, which resets the chosen city, theme and sky.
+
+with st.container(key="results_cta", horizontal=True, vertical_alignment="center"):
+    st.html(
+        """
+<h2 style="font-size:28px">This is Kalshi. Can a model beat it?</h2>
+<p style="margin-top:8px;font-size:14px">Historical evaluation compares our model against NWS and the Kalshi market on the same dates.</p>
+"""
+    )
+    st.page_link("app_pages/model_vs_market.py", label="See the results", width="content")
