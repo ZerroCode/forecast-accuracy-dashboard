@@ -146,8 +146,8 @@ if health["archive_problems"]:
   <summary style="min-height:44px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600;list-style:none">
     Archive problems ({count}) <span aria-hidden="true">+</span>
   </summary>
-  <table class="heatmap" style="margin-top:16px;border-spacing:0;width:100%;font-size:14px">
-    <thead><tr><th style="text-align:left">Category</th><th style="text-align:left">File</th><th style="text-align:left">Provider</th><th style="text-align:left">Problem</th></tr></thead>
+  <table class="archive-problems">
+    <thead><tr><th>Category</th><th>File</th><th>Provider</th><th>Problem</th></tr></thead>
     <tbody>{rows_html}</tbody>
   </table>
 </details>

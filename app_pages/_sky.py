@@ -28,18 +28,7 @@ from __future__ import annotations
 
 import math
 import urllib.parse
-
-SCENE_IDS: tuple[str, ...] = (
-    "rain",
-    "storm",
-    "snow",
-    "day",
-    "night",
-    "cloud",
-    "fog",
-    "sunrise",
-    "sunset",
-)
+from functools import lru_cache
 
 SCENE_LABELS: dict[str, str] = {
     "rain": "Rain",
@@ -52,6 +41,7 @@ SCENE_LABELS: dict[str, str] = {
     "sunrise": "Sunrise",
     "sunset": "Sunset",
 }
+SCENE_IDS = tuple(SCENE_LABELS)
 
 
 def _scatter(i: int, salt: int) -> float:
@@ -119,6 +109,7 @@ def _naturals(scene: str) -> str:
     return "".join(bits)
 
 
+@lru_cache(maxsize=len(SCENE_LABELS) + 1)
 def render_sky(scene: str = "day") -> str:
     if scene not in SCENE_IDS:
         scene = "day"
@@ -128,7 +119,6 @@ def render_sky(scene: str = "day") -> str:
         f'<div class="live-sky">'
         f'<div class="sky-cloud-plate"></div>'
         f'<div class="sky-cloud-veil"></div>'
-        f'<div class="sky-horizon"></div>'
         f"{_naturals(scene)}"
         f"{_particles(scene)}"
         f"{_ripples(scene)}"
@@ -225,6 +215,7 @@ def _touchdown_tile(width: int = 560, height: int = 60, count: int = 12) -> str:
 CARDS = ":is(.deck-card,.st-key-results_cta)"
 
 
+@lru_cache(maxsize=len(SCENE_LABELS) + 1)
 def landing_css(scene: str) -> str:
     """CSS that makes the scene's rain or snow land on the cards ("" for dry scenes)."""
     if scene in ("rain", "storm"):
@@ -345,6 +336,7 @@ SCENE_SVGS: dict[str, str] = {
 }
 
 
+@lru_cache(maxsize=len(SCENE_LABELS) + 1)
 def icon_mask_url(scene: str) -> str:
     """Return a ready-to-use ``url("data:image/svg+xml;utf8,...")`` for the
     given scene, suitable for CSS ``mask-image``. Falls back to "live"."""
@@ -374,3 +366,22 @@ def resolve_scene(weather: dict | None, preview: str | None = "live") -> str:
     if code >= 2:
         return "cloud"
     return "day" if is_day else "night"
+
+
+def weather_condition(weather: dict | None) -> str:
+    """Name the reported condition independently of the decorative preview."""
+    if not weather:
+        return "Current reading unavailable"
+    code = weather["weather_code"]
+    scene = resolve_scene(weather)
+    if scene == "snow":
+        return "Light snow" if code == 71 else "Snow"
+    if scene == "rain":
+        return "Light rain" if code in (51, 53, 55, 61, 80) else "Rain"
+    if scene == "cloud":
+        return "Partly cloudy" if code == 2 else "Cloudy"
+    if scene in ("fog", "storm"):
+        return {"fog": "Fog", "storm": "Thunderstorms"}[scene]
+    if code == 1:
+        return "Mostly clear"
+    return "Sunny" if scene == "day" else "Clear"

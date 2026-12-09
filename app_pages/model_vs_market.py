@@ -25,7 +25,7 @@ from forecast_model.markets import add_model_probs, std_ppf
 
 def _day_brackets(metric: str, station_id: str, day: str, mu: float, sigma: float, nu: float | None) -> list[dict]:
     """The model's chance for each Kalshi bracket that day, coldest first ([] if no event)."""
-    markets = settled_brackets(metric)
+    markets = settled_brackets(metric, market_file_times(HISTORY / "kalshi"))
     if markets.empty:
         return []
     event = markets[(markets["station_id"] == station_id) & (markets["date"] == day)]
@@ -107,13 +107,13 @@ st.html(
 model_family = st.selectbox(
     "Model to inspect",
     options=list(MODELS.keys()),
-    format_func=lambda k: MODELS[k]["name"],
+    format_func=lambda k: MODELS[k],
     key="mvm_family",
 )
 
 metric = st.radio("Temperature", ["high", "low"], format_func=lambda m: f"Daily {m}s",
                   horizontal=True, key="mvm_metric")
-with st.spinner(f"Training {MODELS[model_family]['name']} on the historical dataset…"):
+with st.spinner(f"Training {MODELS[model_family]} on the historical dataset…"):
     dataset_mtime = DATASET.stat().st_mtime
     model = trained(model_family, "midnight", metric, dataset_mtime)
 
@@ -148,7 +148,7 @@ hit = hit_rates(model_family, cutoff.name, dataset_mtime, market_file_times(HIST
 if hit is not None:
     hit_rows = [
         ("Kalshi", hit["kalshi"]["top_bracket_hit_rate"]),
-        (MODELS[model_family]["name"], hit["model"]["top_bracket_hit_rate"]),
+        (MODELS[model_family], hit["model"]["top_bracket_hit_rate"]),
     ]
     st.html(
         f"""
@@ -179,18 +179,8 @@ else:
 
 # --- Calibration callout -----------------------------------------------------
 
-calibration = model.get("calibration", {})
-coverage = None
-for name in ("model3", "fixed"):
-    if name in calibration and calibration[name] is not None:
-        stat = calibration[name]
-        coverage = stat.get("in_80", stat.get("coverage_80"))
-        if coverage is not None:
-            coverage = float(coverage) * 100
-            break
-
-if coverage is not None:
-    st.caption(f"The model’s 80% prediction interval contained {coverage:.1f}% of observed daily {metric}s in the test period.")
+coverage = model["coverage_80"]
+st.caption(f"The model’s 80% prediction interval contained {coverage:.1%} of observed daily {metric}s in the test period.")
 
 
 # --- Past-day lookup ---------------------------------------------------------
@@ -234,7 +224,7 @@ else:
     lower, upper = mu - half, mu + half
     verdict = "inside" if lower <= actual <= upper else "outside"
     stats = [
-        (f"Predicted {metric}", f"{mu:.1f}°", MODELS[model_family]["name"]),
+        (f"Predicted {metric}", f"{mu:.1f}°", MODELS[model_family]),
         (f"Actual {metric}", f"{actual:.0f}°", f"Model missed by {abs(mu - actual):.1f}°F"),
         ("Uncertainty", f"±{half:.1f}°", "80% range"),
     ]
@@ -258,12 +248,11 @@ else:
 
     brackets = _day_brackets(metric, city_id, picked.isoformat(), mu, sigma, nu)
     if brackets:
-        top = max(b["p"] for b in brackets)
         rows_html = "".join(
             f'<div class="bar-row" tabindex="0" aria-label="{b["name"]}: {b["p"]:.0%}{", winning bracket" if b["won"] else ""}">'
             f'<span>{b["name"]}{" ✓" if b["won"] else ""}</span>'
             '<span class="bar-track" aria-hidden="true">'
-            f'<span class="bar-fill{" filled" if b["p"] == top else ""}" style="left:0;width:{b["p"] * 100:.2f}%;--delay:{i * 60}ms"></span>'
+            f'<span class="bar-fill" style="left:0;width:{b["p"] * 100:.2f}%;--delay:{i * 60}ms"></span>'
             "</span>"
             f'<span class="bar-value">{atm.render_readout(format(b["p"], ".0%"))}</span>'
             "</div>"

@@ -1,30 +1,4 @@
-/* ==========================================================================
- * Forecast Ledger — flattened stylesheet for Streamlit
- *
- * Combines design-handoff/index.css + design-handoff/sky.css from the Figma
- * Make source. Every color, size, spacing, variable, hover effect and
- * @keyframes is preserved verbatim.
- *
- * Minimum Streamlit adaptations (noted in-place):
- *   - `@import 'tailwindcss'` and `@theme { ... }` removed (Tailwind-only syntax).
- *     The font variables that lived in @theme are moved into :root.
- *   - `@layer base { ... }` and `@layer components { ... }` wrappers are
- *     unwrapped.
- *   - The Figma source scoped nearly every rule under `.deck`, `.atmosphere`,
- *     or `.deck.atmosphere` — classes set on the React root. Streamlit's
- *     HTML sanitizer strips the `<script>` we'd use to add those classes to
- *     body, so the scoping prefixes have been dropped and rules apply at
- *     document scope. :root carries the dark atmosphere palette as default.
- *   - `url('/forecast-storm.webp')` becomes `url('./app/static/forecast-storm.webp')`
- *     for Streamlit's static-serving prefix.
- *   - The top-level sky container is renamed `.fl-sky.fl-sky--{scene}` per
- *     the handoff brief. Inner element names (`.sky-cloud-plate`,
- *     `.sky-horizon`, `.precipitation`, etc.) are unchanged.
- *   - A short "Streamlit chrome" block at the top hides Streamlit's menu,
- *     header, sidebar toggles, and makes `.stApp` transparent so the sky
- *     renders behind the main content.
- * ========================================================================== */
-
+/* Shared stylesheet for the Streamlit dashboard. */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&display=swap');
 
 /* Force Material Symbols font on any element that carries an icon class or
@@ -244,8 +218,6 @@ body { background: var(--bg); color: var(--ink); }
 @keyframes grow { from { transform: scaleX(0); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
 @keyframes tick { from { transform: scaleY(0); opacity: 0; } to { transform: scaleY(1); opacity: 1; } }
 @keyframes drop { 0% { transform: translateY(-14px); opacity: 0; } 68% { transform: translateY(2px); opacity: 1; } 100% { transform: translateY(0); opacity: 1; } }
-@keyframes roll { from { transform: translateY(0); } to { transform: translateY(calc(-1em * var(--digit))); } }
-@keyframes paper-drift { to { transform: translate(24px, 24px); } }
 @keyframes sky-reveal { from { opacity: 0; } to { opacity: 1; } }
 /* Two copies of the cloud photo run this half a cycle apart. One is always fully
  * opaque while the other resets, so the clouds drift one way without a jump. */
@@ -271,27 +243,8 @@ h1 { letter-spacing: -.055em; }
 button,select { cursor: pointer; }
 :where(a,button,select,summary,[tabindex]):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 
-/* ---- Layout + masthead ------------------------------------------------ */
 .deck-width { width: min(calc(100% - 40px), 1200px); margin-inline: auto; }
-.graph-paper { position: fixed; inset: 0; z-index: -1; overflow: hidden; opacity: .05; pointer-events: none; }
-.graph-paper svg { position: absolute; inset: -24px 0 0 -24px; width: calc(100% + 24px); height: calc(100% + 24px); animation: paper-drift 60s var(--ease) infinite; }
-
-.masthead { position: sticky; top: 0; z-index: 20; isolation: isolate; color: white; border: 0; background: transparent; }
-.masthead::before { content: ''; position: absolute; z-index: -1; inset: 0 0 -18px; pointer-events: none; background: linear-gradient(#081329eb,#081329bf 52%,#08132900); opacity: 0; transition: opacity 250ms var(--ease); }
-.masthead[data-scrolled='true']::before { opacity: 1; }
-.masthead,.deck-card,.station-chip,.theme-button { transition: background-color 400ms var(--ease), color 400ms var(--ease), transform 180ms var(--ease); }
-.masthead-inner { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); gap: 8px; min-height: 72px; align-items: center; padding: 0; }
-.wordmark { justify-self: start; font: 600 23px/1 var(--font-sans); min-height: 44px; white-space: nowrap; letter-spacing: -.055em; background: transparent; border: 0; color: inherit; padding: 0; text-decoration: none; }
-.deck-nav { display: flex; align-items: center; gap: 44px; isolation: isolate; position: relative; align-self: stretch; }
-/* (Old plain-HTML .deck-nav / .station-chip / .theme-button rules removed —
- * we no longer render an HTML masthead. The actual masthead is built from
- * st.container + st.page_link + st.popover wrappers; those are styled via
- * .st-key-* selectors further down.) */
-
-/* ---- Enter animation + small chips ------------------------------------ */
 .enter { animation: enter 600ms var(--ease) var(--delay,0ms) backwards; }
-.sample, .closest { display: inline-block; font: 600 12px/1.2 var(--font-mono); text-transform: uppercase; letter-spacing: .07em; border: 1px solid currentColor; padding: 3px 6px; }
-.closest { margin-left: 6px; background: var(--wash); color: var(--ink); }
 
 /* ---- Cards + buttons -------------------------------------------------- */
 .deck-card, .st-key-results_cta {
@@ -334,20 +287,10 @@ button,select { cursor: pointer; }
 .st-key-results_cta [data-testid="stPageLink-NavLink"]:is(:hover, :focus-visible)::after { transform: rotate(45deg) translate(3px, -3px); }
 .st-key-results_cta [data-testid="stPageLink-NavLink"]:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
-/* ---- Readout (rolling digits) ----------------------------------------- */
+/* ---- Readout ---------------------------------------------------------- */
 .readout { display: inline-flex; align-items: baseline; white-space: nowrap; font-variant-numeric: tabular-nums; line-height: 1; }
-.digit-window { display: inline-block; height: 1em; overflow: hidden; vertical-align: bottom; }
-.digit-strip { display: grid; transform: translateY(calc(-1em * var(--digit))); animation: roll 700ms var(--ease) both; }
-.digit-strip > span { display: block; height: 1em; }
 
 /* ---- Hero / Today ----------------------------------------------------- */
-/* (Old City / Sky selectbox pill rules removed — those UIs are now
- * popovers: the City selector is the station-chip popover in the masthead
- * and the Sky selector is the floating 44px round popover bottom-right
- * on the Today page.) */
-.hero-control { display: flex; align-items: center; gap: 5px; padding-inline: 10px 5px; min-height: 44px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); font-size: 14px; white-space: nowrap; color: var(--ink); }
-.hero-control span { color: var(--muted); }
-.hero-control select { min-width: 0; min-height: 44px; max-width: 100%; padding-inline: 2px 3px; color: var(--ink); font-weight: 600; background: transparent; border: 0; appearance: none; }
 select option { background: #1a293b; color: #f7faff; }
 
 .weather-hero { display: grid; grid-template-columns: minmax(0,1.16fr) minmax(0,1fr); position: relative; align-items: end; gap: clamp(18px,5vw,64px); padding: 6px 0 23px; }
@@ -373,27 +316,19 @@ select option { background: #1a293b; color: #f7faff; }
 .thermo-card { padding: 19px 24px 13px; }
 .thermometer { position: relative; height: 175px; margin: 2px 18px 0; }
 .thermo-axis { position: absolute; inset: 81px 0 auto; height: 2px; background: currentColor; animation: grow 550ms var(--ease) both; transform-origin: left; }
-.thermo-band { position: absolute; top: 51px; height: 31px; background: color-mix(in srgb, var(--blue) 14%, transparent); border: 1px solid var(--line); text-align: center; padding-top: 5px; font: 600 12px/1.2 var(--font-mono); text-transform: uppercase; transform-origin: 50% center; animation: grow 550ms var(--ease) 180ms both; }
 .thermo-tick { position: absolute; top: 83px; height: 6px; border-left: 1px solid; transform-origin: top; animation: tick 500ms var(--ease) var(--delay) both; }
 .thermo-tick.major { height: 12px; }
 .thermo-tick span { position: absolute; top: 15px; left: 0; transform: translateX(-50%); font: 12px/1 var(--font-mono); white-space: nowrap; }
 .thermo-marker { position: absolute; top: 81px; width: 0; animation: drop 560ms var(--ease) var(--delay) backwards; transition: opacity 180ms var(--ease); }
-.thermo-markers:has(.thermo-marker:is(:hover,:focus-within)) .thermo-marker:not(:hover,:focus-within) { opacity: .4; }
 .thermo-marker:is(:hover,:focus-within) { z-index: 4; }
 .thermo-target { display: block; position: absolute; bottom: 0; min-width: 44px; min-height: 44px; white-space: nowrap; transition: transform 180ms var(--ease); background: transparent; border: 0; color: inherit; }
 .marker-label { display: grid; row-gap: 2px; font: 600 clamp(17px,3vw,26px)/1.05 var(--font-sans); transition: transform 180ms var(--ease); }
 .marker-label small { font: 600 12px/1.15 var(--font-mono); text-transform: uppercase; }
 .thermo-target::after { content: ''; width: 13px; height: 13px; border: 2px solid; border-radius: 50% 50% 50% 0; rotate: -45deg; position: absolute; bottom: -5px; }
-.nws .thermo-target { padding-left: 10px; padding-bottom: 32px; text-align: left; }
-.nws .thermo-target::after { left: -6px; background: var(--blue); border-color: var(--ink); }
-.model .thermo-target { right: 0; padding-right: 10px; padding-bottom: 32px; text-align: right; }
-.model .thermo-target::after { right: -6px; background: var(--card-text, var(--ink)); border-color: var(--muted); }
-.market .thermo-target { top: 37px; bottom: auto; translate: -26% 0; }
-.market .thermo-target::after { display: none; }
+.thermo-marker .thermo-target { padding-left: 10px; padding-bottom: 32px; text-align: left; }
+.thermo-marker .thermo-target::after { left: -6px; background: var(--blue); border-color: var(--ink); }
 .thermo-markers { position: absolute; inset: 0; pointer-events: none; }
 .thermo-target { pointer-events: auto; }
-.market { width: var(--bracket); }
-.market::before { content: ''; position: absolute; inset: 3px 0 auto; height: 7px; background: var(--orange); box-shadow: 0 0 10px var(--orange); }
 .thermo-marker:is(:hover,:focus-within) .thermo-target { transform: translateY(-4px); }
 .thermo-marker:is(:hover,:focus-within) .marker-label { transform: scale(1.05); }
 .chart-tip { position: absolute; z-index: 5; pointer-events: none; opacity: 0; padding: 7px 9px; background: var(--ink); color: var(--bg); border: 1px solid var(--bg); font: 12px/1.4 var(--font-mono); white-space: nowrap; transition: opacity 180ms var(--ease); }
@@ -404,8 +339,7 @@ select option { background: #1a293b; color: #f7faff; }
 }
 .deck-card .thermo-marker .chart-tip { color: var(--bg) !important; }
 .thermo-target:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-.thermo-marker:is(:hover,:focus-within) .chart-tip,
-.bar-row:is(:hover,:focus-visible) .chart-tip { opacity: 1; }
+.thermo-marker:is(:hover,:focus-within) .chart-tip { opacity: 1; }
 
 /* ---- Scorecard ("How did yesterday go?") ------------------------------ */
 /* Horizontal scorecard row with evenly-shared columns (1-4 depending on
@@ -462,10 +396,7 @@ select option { background: #1a293b; color: #f7faff; }
 .bar-row { position: relative; display: grid; grid-template-columns: minmax(88px,1fr) minmax(30px,3fr) 63px; align-items: center; gap: 9px; min-height: 44px; font-size: 14px; transition: opacity 180ms var(--ease); }
 .bar-track { position: relative; height: 24px; border-bottom: 1px solid var(--line); }
 .bar-fill { position: absolute; inset-block: 0; border: 1px solid transparent; background: var(--chart-fill); transform-origin: left; animation: grow 540ms var(--ease) var(--delay) both; }
-.bar-fill.negative { transform-origin: right; }
-.bar-fill.filled { background: var(--chart-fill); }
 .bar-value { text-align: right; font: 600 18px/1 var(--font-sans); transition: transform 180ms var(--ease); }
-.bar-row .chart-tip { bottom: calc(100% - 2px); right: 0; }
 
 /* Provider rankings and scored model comparisons share a quality scale. */
 .accuracy-section { margin: 24px 0 8px; }
@@ -513,16 +444,9 @@ select option { background: #1a293b; color: #f7faff; }
 .range-key i.range-band { width: 26px; height: 12px; }
 .range-key i.range-dot { width: 12px; height: 12px; }
 
-/* ---- Heatmap ---------------------------------------------------------- */
-.heatmap { width: 100%; border-collapse: separate; border-spacing: 4px; text-align: center; font-size: 14px; }
-.heatmap th { font-weight: 600; }
-.heatmap th[scope="row"] { text-align: left; font-weight: 500; padding-right: 8px; }
-.heatmap td { padding: 0; }
-.heatmap td button { min-height: 44px; width: 100%; font: 500 14px/1 var(--font-mono); border: 0; background: transparent; color: inherit; border-radius: 4px; cursor: pointer; }
-.heatmap td, .heatmap button { transition: opacity 180ms var(--ease), transform 180ms var(--ease); }
-.heatmap [data-dim='true'] { opacity: .5; }
-.heatmap [data-match='true'] { text-decoration: underline; text-underline-offset: 4px; }
-.heatmap [data-hot='true'] { position: relative; z-index: 1; transform: scale(1.05); outline: 2px solid var(--ink); outline-offset: 1px; box-shadow: 0 0 12px #d3e9ff7a; }
+.archive-problems { width: 100%; margin-top: 16px; border-spacing: 0; text-align: center; font-size: 14px; }
+.archive-problems th { text-align: left; font-weight: 600; }
+.archive-problems td { padding: 0; }
 
 /* ---- Page title (Accuracy / Model vs Market / How It Works hero) ----- */
 .page-title {
@@ -667,22 +591,7 @@ select option { background: #1a293b; color: #f7faff; }
   margin: 0 !important;
 }
 
-/* ---- Footer ----------------------------------------------------------- */
-.atmosphere-footer {
-  margin-top: 40px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  border-top: 1px solid var(--line);
-  padding: 16px 0;
-  font-size: 14px;
-  color: var(--muted);
-}
-.atmosphere-footer a { color: inherit; text-underline-offset: 4px; }
-
-/* ---- Sky stage (renamed from .sky-stage/.live-sky/.scene-X to .fl-sky--X) */
+/* ---- Sky stage -------------------------------------------------------- */
 .fl-sky { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
 .fl-sky .live-sky { position: absolute; inset: 0; background: linear-gradient(164deg, var(--sky-top), var(--sky-mid) 57%, var(--sky-bottom)); overflow: hidden; --sky-top: #202f44; --sky-mid: #455d76; --sky-bottom: #899daa; --mist: #a3bacb; }
 .fl-sky--rain .live-sky    { --sky-top: #26364c; --sky-mid: #435d76; --sky-bottom: #8195a9; --mist: #a7bdd0; }
@@ -696,9 +605,6 @@ select option { background: #1a293b; color: #f7faff; }
 .fl-sky--sunset .live-sky  { --sky-top: #303860; --sky-mid: #895b87; --sky-bottom: #ee9a76; --mist: #ffc7b0; }
 
 .fl-sky .sky-scrim { position: absolute; inset: 0; background: var(--sky-scrim); pointer-events: none; }
-.sky-horizon { position: absolute; inset: 0; opacity: .5; }
-.phase-morning .sky-horizon { background: linear-gradient(transparent 60%, #ffd5a957); }
-.phase-evening .sky-horizon { background: linear-gradient(transparent 48%, #f0a0a958); }
 
 .sky-cloud-plate, .sky-cloud-veil { position: absolute; inset: -9%; }
 .sky-cloud-plate { --cloud-time: 46s; }
@@ -798,6 +704,7 @@ select option { background: #1a293b; color: #f7faff; }
  * underneath the chip. Pin everything to flex: 0 0 auto, nowrap. */
 .st-key-masthead_station {
   justify-self: end !important;
+  justify-content: flex-end;
   display: flex !important;
   flex-direction: row !important;
   flex-wrap: nowrap !important;
@@ -1001,10 +908,6 @@ select option { background: #1a293b; color: #f7faff; }
 .st-key-deck_nav [data-testid="stPageLinkIcon"],
 .st-key-masthead_wordmark [data-testid="stPageLinkIcon"] {
   display: none !important;
-}
-
-.st-key-masthead_station {
-  display: flex; justify-content: flex-end; align-items: center; gap: 12px;
 }
 
 /* --------------------------------------------------------------------- */
@@ -1212,84 +1115,12 @@ select option { background: #1a293b; color: #f7faff; }
           mask-position: center;
   pointer-events: none;
 }
-/* Hide every element Streamlit renders inside the button — our ::before is
- * the only visible content. */
-.st-key-sky_popover_slot button > *,
-.st-key-sky_popover_slot_preview button > * { opacity: 0 !important; }
-/* Streamlit wraps the label in an inner <div><p>…</p></div>. Force it to
- * fill the button and center its content in both axes so there is no
- * residual indent from Streamlit's default padding. */
-.st-key-sky_popover_slot button > div,
-.st-key-sky_popover_slot_preview button > div,
-.st-key-sky_popover_slot button p,
-.st-key-sky_popover_slot_preview button p {
-  margin: 0 !important;
-  padding: 0 !important;
-  line-height: 1 !important;
-  font-size: inherit !important;
-  font-family: inherit !important;
-  color: inherit !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 100% !important;
-  height: 100% !important;
-  text-align: center !important;
-}
-.st-key-sky_popover_slot button:hover,
-.st-key-sky_popover_slot_preview button:hover {
-  background: var(--glass-hover) !important;
-}
-/* Hide every chevron variant: explicit testid, the second+ Material icon
- * via sibling combinator, and nth-of-type fallback. Keeps ONLY the first
- * Material icon (our intentional scene glyph). */
-.st-key-sky_popover_slot button [data-testid="stPopoverChevron"],
-.st-key-sky_popover_slot_preview button [data-testid="stPopoverChevron"],
-.st-key-sky_popover_slot button [data-testid*="hevron"],
-.st-key-sky_popover_slot_preview button [data-testid*="hevron"],
-.st-key-sky_popover_slot button [class*="material-symbols"] ~ [class*="material-symbols"],
-.st-key-sky_popover_slot_preview button [class*="material-symbols"] ~ [class*="material-symbols"],
-.st-key-sky_popover_slot button [data-testid*="stIconMaterial"] ~ [data-testid*="stIconMaterial"],
-.st-key-sky_popover_slot_preview button [data-testid*="stIconMaterial"] ~ [data-testid*="stIconMaterial"],
-.st-key-sky_popover_slot button [class*="material-symbols"]:nth-of-type(n+2),
-.st-key-sky_popover_slot_preview button [class*="material-symbols"]:nth-of-type(n+2),
-.st-key-sky_popover_slot button > div > div:last-child [class*="material-symbols"],
-.st-key-sky_popover_slot_preview button > div > div:last-child [class*="material-symbols"],
-.st-key-sky_popover_slot button > div > div:last-child [data-testid*="stIconMaterial"],
-.st-key-sky_popover_slot_preview button > div > div:last-child [data-testid*="stIconMaterial"] { display: none !important; }
-
-/* Belt-and-suspenders: if the font hasn't fully loaded and the chevron is
- * still rendering as text, clip it. The intentional icon (first child of
- * the button's inner <div>) is unaffected. */
-.st-key-sky_popover_slot button > div > div:last-child,
-.st-key-sky_popover_slot_preview button > div > div:last-child { overflow: hidden !important; max-width: 0 !important; font-size: 0 !important; }
-
-/* Size the Material Symbol so it fills the 40px circle cleanly. Material
- * icons render dead-center via their own font box, so no flex trickery needed. */
-.st-key-sky_popover_slot button [data-testid*="stIconMaterial"],
-.st-key-sky_popover_slot_preview button [data-testid*="stIconMaterial"],
-.st-key-sky_popover_slot button [class*="material-symbols"],
-.st-key-sky_popover_slot_preview button [class*="material-symbols"] {
-  font-size: 28px !important;
-  width: 28px !important;
-  height: 28px !important;
-  line-height: 1 !important;
-  color: var(--chip-text) !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  margin: 0 !important;
-}
-.st-key-sky_popover_slot button p,
-.st-key-sky_popover_slot_preview button p {
-  margin: 0 !important; color: inherit !important;
-  font: inherit !important;
-}
-/* "Not Live" indicator dot — rendered on the PARENT container (not the
- * button) so the button can use overflow: hidden safely. */
-.st-key-sky_popover_slot_preview {
-  position: relative !important;
-  overflow: visible !important;
+/* Leave the native button label available to assistive technology. */
+:is(.st-key-sky_popover_slot, .st-key-sky_popover_slot_preview) button > * { opacity: 0; }
+:is(.st-key-sky_popover_slot, .st-key-sky_popover_slot_preview) button:hover { filter: brightness(1.15); }
+:is(.st-key-sky_popover_slot, .st-key-sky_popover_slot_preview) button:focus-visible {
+  outline: 2px solid var(--nav-text-current);
+  outline-offset: 3px;
 }
 .st-key-sky_popover_slot_preview::after {
   content: '';
@@ -1311,9 +1142,9 @@ select option { background: #1a293b; color: #f7faff; }
  * App.tsx, drawn as mask-image overlays so the icon color follows currentColor.
  * The label text is hidden (color transparent). One ::before layer draws the
  * sun; one ::after draws the moon; opacity + rotate are driven by
- * --sun-opacity / --moon-opacity / --sun-rotate / --moon-rotate injected by
- * Python per theme, so each toggle click cross-fades + rotates for 400ms. */
+ * --sun-opacity / --moon-opacity / --sun-rotate / --moon-rotate set per theme, so each toggle click cross-fades + rotates for 400ms. */
 .st-key-theme_toggle_slot button {
+  display: flex !important;
   position: relative !important;
   width: 40px !important; height: 40px !important;
   min-height: 40px !important;
@@ -1352,8 +1183,7 @@ select option { background: #1a293b; color: #f7faff; }
 }
 .st-key-theme_toggle_slot button:hover { filter: brightness(1.15); }
 .st-key-theme_toggle_slot button:focus-visible { outline: 2px solid var(--nav-text-current); outline-offset: 3px; }
-.st-key-theme_toggle_slot button p,
-.st-key-theme_toggle_slot button div { display: none !important; }
+.st-key-theme_toggle_slot button > * { opacity: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   .st-key-deck_nav::before,
@@ -1425,7 +1255,6 @@ select option { background: var(--paper-solid) !important; color: var(--ink) !im
   .st-key-masthead_wordmark * { font-size: 20px !important; }
   .st-key-deck_nav [data-testid="stPageLink-NavLink"],
   .st-key-deck_nav [data-testid="stPageLink-NavLink"] * { font-size: 14px !important; }
-  .station-chip, .station-chip * { font-size: 13px !important; }
 }
 @media (max-width: 1140px) {
   .st-key-masthead {
@@ -1453,29 +1282,13 @@ select option { background: var(--paper-solid) !important; color: var(--ink) !im
 }
 
 /* ---- Media queries ---------------------------------------------------- */
-@media (max-width: 880px) {
-  .deck-nav { gap: 20px; }
-  .wordmark { font-size: 19px; }
-}
-@media (max-width: 780px) {
-  .masthead-inner { grid-template-columns: minmax(0,1fr) auto; gap: 0 8px; padding-top: 4px; }
-  .station-controls { position: static; grid-column: 2; grid-row: 1; }
-  .deck-nav { grid-row: 2; grid-column: 1/-1; justify-self: center; }
-}
 @media (max-width: 670px) {
   .weather-hero { grid-template-columns: minmax(0,1fr); align-items: start; padding-bottom: 18px; }
-  .score-line { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .score-line > div:nth-child(3) { border-left: 0; }
   .score-line > div:nth-child(n+3) { border-top: 1px solid var(--line); }
 }
 @media (max-width: 530px) {
   .deck-width { width: calc(100% - 30px); }
-  .wordmark { font-size: 18px; }
-  .station-chip { font-size: 12px; padding-inline: 5px; }
-  .deck-nav { gap: clamp(8px,3vw,16px); }
-  .deck-nav a, .deck-nav button { font-size: 14px; padding-inline: 3px; }
-  .hero-control { gap: 3px; padding-inline: 7px 3px; min-width: 0; }
-  .hero-control select { width: auto; max-width: min(34vw,140px); text-overflow: ellipsis; }
   .tomorrow-card { padding-inline: 14px; }
   .report-glass { padding: 15px 12px; }
   .thermo-card h2 { font-size: 21px; }
@@ -1499,9 +1312,7 @@ select option { background: var(--paper-solid) !important; color: var(--ink) !im
   .fl-sky--snow .precipitation i { top: var(--y); }
   .deck-card:hover, .deck-card:hover::before, .deck-card:active::before,
   .st-key-results_cta:hover, .st-key-results_cta [data-testid="stPageLink-NavLink"]:hover,
-  .deck-nav a:hover span, .deck-nav button:hover span,
   .thermo-marker:is(:hover,:focus-within) .thermo-target,
   .thermo-marker:is(:hover,:focus-within) .marker-label,
-  .bar-row:is(:hover,:focus-visible) .bar-value,
-  .heatmap [data-hot='true'] { transform: none !important; }
+  .bar-row:is(:hover,:focus-visible) .bar-value { transform: none !important; }
 }

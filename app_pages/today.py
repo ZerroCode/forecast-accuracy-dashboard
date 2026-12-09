@@ -1,22 +1,14 @@
-"""Today — live weather hero, tomorrow's NWS forecast, thermometer, yesterday scorecard.
-
-The model
-prediction and Kalshi price markers are hidden because no live artifact
-writes them yet; when such a file lands later we will slot them in via
-``_nullable_model_prediction`` / ``_nullable_kalshi_price``.
-"""
+"""Current station conditions, the archived NWS forecast, and completed observations."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
-from typing import Iterable
 from zoneinfo import ZoneInfo
 
 import streamlit as st
 
-from app_pages import _atmosphere as atm
+from app_pages import _atmosphere as atm, _sky
 from app_pages._observations import recent_observation
 from app_pages._brackets import winning_bracket
 from weather_pipeline.storage import read_jsonl
@@ -81,45 +73,14 @@ def latest_observation(station: atm.Station, today: date) -> dict | None:
 
 
 # ---------------------------------------------------------------------------
-# Live-data gaps (return None today; slot in when the artifact exists)
+# Thermometer
 # ---------------------------------------------------------------------------
 
 
-def nullable_model_prediction(station_id: str, target_date: date) -> dict | None:
-    """Placeholder — no live model-prediction artifact exists yet."""
-    return None
-
-
-def nullable_kalshi_price(station_id: str, target_date: date, metric: str) -> dict | None:
-    """Placeholder — no live Kalshi price file exists in the current pipeline."""
-    return None
-
-
-# ---------------------------------------------------------------------------
-# Rendering helpers
-# ---------------------------------------------------------------------------
-
-
-@dataclass
-class ThermoMarker:
-    kind: str  # 'nws' | 'model' | 'market'
-    label: str
-    value: str
-    at: float
-    bracket_width_pct: float | None = None
-
-
-def render_thermometer_html(center_f: float, markers: Iterable[ThermoMarker], target: date) -> str:
-    """Return the full HTML for the forecast thermometer card.
-
-    The axis spans 16°F (center - 8 → center + 8 roughly). Markers position via
-    ``left = (value - start) / 15 * 100%``.
-    """
-    start = center_f - 8
-    end = start + 15
-
-    def pos(v: float) -> float:
-        return max(0.0, min(100.0, (v - start) / 15 * 100))
+def render_thermometer_html(high_f: float, target: date) -> str:
+    """Show the NWS high on a 15°F axis, with the forecast eight degrees from the start."""
+    start = high_f - 8
+    value = f"{round(high_f)}°"
 
     tick_html = []
     for i in range(16):
@@ -127,43 +88,28 @@ def render_thermometer_html(center_f: float, markers: Iterable[ThermoMarker], ta
         left = i / 15 * 100
         delay = i * 15
         label = ""
-        if i % 5 == 0 or i == 15:
+        if major:
             label = f"<span>{int(start + i)}°F</span>"
         tick_html.append(
             f'<span class="thermo-tick{major}" style="left:{left:.2f}%;--delay:{delay}ms">{label}</span>'
         )
 
-    marker_html = []
-    for idx, m in enumerate(markers):
-        left = pos(m.at)
-        delay = idx * 80 + 120
-        bracket = (
-            f";--bracket:{m.bracket_width_pct:.2f}%"
-            if m.bracket_width_pct is not None
-            else ""
-        )
-        marker_html.append(
-            f'<div class="thermo-marker {m.kind}" style="left:{left:.2f}%;--delay:{delay}ms{bracket}">'
-            f'<button type="button" aria-label="{m.label} high for {target:%B} {target.day}: {m.value}F" class="thermo-target">'
-            f'<span class="marker-label"><small>{m.label}</small>{atm.render_readout(m.value)}</span>'
-            f"</button>"
-            f'<span class="chart-tip" aria-hidden="true">{m.label} high · {target:%b} {target.day} · {m.value}F</span>'
-            f"</div>"
-        )
-
-    band_html = ""
-    # The 80% range band comes from the model's sigma; hidden until a live
-    # prediction file lands.
     return f"""
 <figure class="deck-card thermo-card enter" style="--delay:80ms">
   <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
     <h2 style="font-size:30px;line-height:1">Forecast thermometer</h2>
   </div>
   <div class="thermometer">
-    {band_html}
     <div class="thermo-axis" aria-hidden="true"></div>
     {''.join(tick_html)}
-    <div class="thermo-markers">{''.join(marker_html)}</div>
+    <div class="thermo-markers">
+      <div class="thermo-marker" style="left:{8 / 15:.2%};--delay:120ms">
+        <button type="button" aria-label="NWS forecast high for {target:%B} {target.day}: {value}F" class="thermo-target">
+          <span class="marker-label"><small>NWS forecast</small>{atm.render_readout(value)}</span>
+        </button>
+        <span class="chart-tip" aria-hidden="true">NWS forecast high · {target:%b} {target.day} · {value}F</span>
+      </div>
+    </div>
   </div>
   <figcaption style="font-size:14px;color:var(--muted);margin-top:14px">
     Come back tomorrow to see who was right.
@@ -184,9 +130,6 @@ try:
 except KeyError:
     _station = _stations[0]
 _weather = atm.fetch_station_weather(_station.latitude, _station.longitude, _station.timezone)
-_resolved = atm.resolve_scene(
-    st.session_state["atm_sky_preview"], _weather, _station.timezone
-)
 _now_local = datetime.now(ZoneInfo(_station.timezone))
 _today_local = _now_local.date()
 _tomorrow_local = _today_local + timedelta(days=1)
@@ -206,7 +149,7 @@ _hero_temp_html = (
     if _weather
     else '<span class="readout">—°</span>'
 )
-_hero_condition = _resolved["condition"]
+_hero_condition = _sky.weather_condition(_weather)
 _hero_range_html = "High and low unavailable"
 if _weather and _weather.get("high_f") is not None and _weather.get("low_f") is not None:
     high = atm.render_readout(f"{_weather['high_f']:.0f}°")
@@ -260,18 +203,7 @@ st.html(_hero_html)
 # --- Thermometer --------------------------------------------------------------
 
 if _tomorrow_high_f is not None:
-    markers = [
-        ThermoMarker(
-            kind="nws",
-            label="NWS forecast",
-            value=f"{round(_tomorrow_high_f)}°",
-            at=float(_tomorrow_high_f),
-        )
-    ]
-    # Model + Kalshi markers hidden until live artifacts exist.
-    _model = nullable_model_prediction(_station.id, _tomorrow_date)
-    _market = nullable_kalshi_price(_station.id, _tomorrow_date, "high")
-    st.html(render_thermometer_html(float(_tomorrow_high_f), markers, _tomorrow_date))
+    st.html(render_thermometer_html(float(_tomorrow_high_f), _tomorrow_date))
 else:
     st.html(
         """

@@ -1,9 +1,4 @@
-"""Shared training + evaluation wrapper for the historical forecast model.
-
-Both the legacy `model_dashboard.py` page and the new atmosphere Model vs Market
-page call ``trained()`` here. It is a pure data layer — no Streamlit widgets
-render from this module, so it is safe to import.
-"""
+"""Cached training and evaluation for Model vs Market."""
 
 from __future__ import annotations
 
@@ -21,7 +16,7 @@ from forecast_model.data import CUTOFFS, load_dataset, split  # noqa: E402
 from forecast_model.evaluation import baselines, climatology, score  # noqa: E402
 from forecast_model.features import build_features, target_column, uncertainty_features  # noqa: E402
 from forecast_model.markets import (  # noqa: E402
-    MIN_SIGMA, add_model_probs, complete_events, load_priced_markets, load_settled_markets, scores,
+    add_model_probs, complete_events, load_priced_markets, load_settled_markets, scores,
 )
 from forecast_model.models import candidates, fit_family  # noqa: E402
 from forecast_model.uncertainty import fit_sigma, prob_scores  # noqa: E402
@@ -29,29 +24,7 @@ from forecast_model.uncertainty import fit_sigma, prob_scores  # noqa: E402
 HISTORY = ROOT / "data" / "history"
 DATASET = HISTORY / "dataset.csv"
 
-MODELS = {
-    "ridge": {
-        "name": "Ridge regression",
-        "method": "ML: Ridge regression",
-        "description": (
-            "A linear blend of the source forecasts, their trailing biases, ensemble "
-            "statistics, persistence and season. Inputs are imputed and standardized, "
-            "cities are one-hot encoded, and the L2 strength is chosen on validation."
-        ),
-        "inputs": "Impute missing values (with indicators), standardize, one-hot city",
-    },
-    "boost": {
-        "name": "Gradient boosting",
-        "method": "ML: Gradient boosting",
-        "description": (
-            "Histogram gradient-boosted trees over the same features, so the blend can "
-            "change with season, source spread and city. Learning rate and tree depth "
-            "are chosen on validation."
-        ),
-        "inputs": "Raw values (trees handle missing values), one-hot city",
-    },
-}
-SIGMAS = {"model3": "Daily (Model 3)", "fixed": "Fixed by city"}
+MODELS = {"ridge": "Ridge regression", "boost": "Gradient boosting"}
 
 
 @st.cache_data(show_spinner=False)
@@ -60,7 +33,7 @@ def dataset(mtime: float) -> pd.DataFrame:
 
 
 @st.cache_data(show_spinner=False)
-def settled_brackets(metric: str) -> pd.DataFrame:
+def settled_brackets(metric: str, settlement_times: tuple) -> pd.DataFrame:
     return load_settled_markets(HISTORY, metric)
 
 
@@ -78,23 +51,16 @@ def trained(family: str, cutoff_name: str, metric: str, mtime: float) -> dict:
     sigma3 = fit_sigma(models[fit.name], columns, target, sigma_features, train, val, test)
 
     methods = {
-        MODELS[family]["method"]: fit.test_pred,
+        f"ML: {MODELS[family]}": fit.test_pred,
         **baselines(test, metric, cutoff, climatology(pd.concat([train, val]), target)),
     }
-    table, per_city = score(methods, test[target], test["station_id"])
-    fixed = test["station_id"].map(fit.sigma).clip(lower=MIN_SIGMA)
+    table, _ = score(methods, test[target], test["station_id"])
+    coverage = prob_scores(test[target], fit.test_pred, sigma3.test_sigma, sigma3.nu)["coverage_80"]
     return {
-        "fit": fit,
         "sigma3": sigma3,
-        "pipeline": models[fit.name],
         "table": table,
-        "per_city": per_city,
-        "calibration": {
-            "fixed": prob_scores(test[target], fit.test_pred, fixed),
-            "model3": prob_scores(test[target], fit.test_pred, sigma3.test_sigma, sigma3.nu),
-        },
-        "test": test.assign(mu=fit.test_pred, sigma_fixed=fixed, sigma_model3=sigma3.test_sigma),
-        "sizes": {"train": len(train), "val": len(val), "test": len(test)},
+        "coverage_80": coverage,
+        "test": test[["station_id", "date", target]].assign(mu=fit.test_pred, sigma_model3=sigma3.test_sigma),
     }
 
 
