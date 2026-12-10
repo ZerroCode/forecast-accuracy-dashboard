@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 import backfill_history
 from backfill_history import extrema, mos_rows, open_meteo_rows, ticker_date, write_csv
-from build_dataset import build
+from build_dataset import build, fill_recent_observations
 from weather_pipeline.config import load_stations
 
 NYC = load_stations(ROOT / "config/stations.csv")[0]
@@ -80,6 +80,17 @@ class BackfillTests(unittest.TestCase):
         self.assertEqual((rows[0]["obs_high_f"], rows[0]["mos_high_f"], rows[0]["kalshi_high_f"]),
                          ("48", "44", "48"))
         self.assertIn("kalshi_low_f", fields)
+
+    def test_kalshi_fills_only_days_after_the_last_noaa_reading(self):
+        rows = [
+            {"station_id": "nyc", "date": "2026-11-30", "obs_high_f": "", "kalshi_high_f": "41"},  # old gap
+            {"station_id": "nyc", "date": "2026-12-01", "obs_high_f": "45", "kalshi_high_f": "45"},
+            {"station_id": "nyc", "date": "2026-12-02", "obs_high_f": "", "kalshi_high_f": "50"},
+            {"station_id": "nyc", "date": "2026-12-03", "obs_high_f": "", "kalshi_high_f": ""},
+        ]
+        fill_recent_observations(rows)
+        self.assertEqual([row["obs_high_f"] for row in rows], ["", "45", "50", ""])
+        self.assertEqual([row["obs_source"] for row in rows], ["", "noaa", "kalshi", ""])
 
 
 if __name__ == "__main__":

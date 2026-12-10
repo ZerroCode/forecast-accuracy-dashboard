@@ -19,6 +19,9 @@ used by Kalshi, and days with missing hours are left blank. Per-station files ar
 cached under `data/history/<source>/`, so interrupted runs resume where they stopped.
 `src/build_dataset.py` joins them into `data/history/dataset.csv`, one row per
 station per day. NOAA highs matched Kalshi settled values on 99.7% of overlapping days.
+NOAA publishes about a week late, so for days after a station's last NOAA reading the
+observed high and low come from Kalshi's settled value (`obs_source` is `kalshi`).
+Earlier gaps stay empty, so already-scored days never change.
 
 ```shell
 python src/backfill_history.py            # all sources; re-run to retry failures
@@ -89,6 +92,19 @@ series and cutoffs, then rerun evaluation:
 python src/backfill_prices.py --cutoff open --series KXHIGHNY KXHIGHCHI --start 2026-01-01
 python src/backfill_prices.py --cutoff midnight --series KXHIGHNY KXHIGHCHI --start 2026-01-01
 python src/evaluate_models.py   # writes outputs/<cutoff>/metrics.json and figures/
+```
+
+## Live predictions
+
+`src/predict_live.py` predicts tomorrow's high in every city at both cutoffs with the
+ridge model and Model 3, trained exactly as in the evaluation. Run it once each evening
+before midnight Eastern. It saves each prediction and its Kalshi bracket chances to
+`data/live/` and never overwrites them. On later runs it fills in the winning bracket
+and Kalshi's prices at each cutoff, raw and sharpened with Model 4's weight, and
+prints how the model, Kalshi, and sharpened Kalshi did so far.
+
+```shell
+python src/predict_live.py
 ```
 
 The [model results notebook](../notebooks/model_results.ipynb) reads metrics and

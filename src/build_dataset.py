@@ -39,7 +39,26 @@ def build(history_dir: Path) -> tuple[list[str], list[dict]]:
     # Weather-source rows define the date range; Kalshi-only days are dropped.
     rows = [{"station_id": key[0], "date": key[1], **values}
             for key, values in sorted(merged.items()) if "obs_high_f" in values or "mos_high_f" in values]
-    return fields, rows
+    fill_recent_observations(rows)
+    return fields + ["obs_source"], rows
+
+
+def fill_recent_observations(rows: list[dict]) -> None:
+    """NOAA publishes about a week late. For days after a station's last NOAA reading, use
+    Kalshi's settled value, which comes from the same station and matches NOAA on over 99%
+    of days. Earlier gaps are left empty so already-scored days never change."""
+    for metric in ("high", "low"):
+        obs, kalshi = f"obs_{metric}_f", f"kalshi_{metric}_f"
+        last_noaa = {}
+        for row in rows:
+            if row.get(obs):
+                last_noaa[row["station_id"]] = max(row["date"], last_noaa.get(row["station_id"], ""))
+        for row in rows:
+            if not row.get(obs) and row.get(kalshi) and row["date"] > last_noaa.get(row["station_id"], ""):
+                row[obs] = row[kalshi]
+                row["obs_source"] = "kalshi"
+    for row in rows:
+        row.setdefault("obs_source", "noaa" if row.get("obs_high_f") or row.get("obs_low_f") else "")
 
 
 def main() -> int:
