@@ -129,7 +129,9 @@ try:
     _station = atm.station_by_id(_stations, st.session_state["atm_station"])
 except KeyError:
     _station = _stations[0]
-_weather = atm.fetch_station_weather(_station.latitude, _station.longitude, _station.timezone)
+_weather = atm.fetch_station_weather(
+    _station.latitude, _station.longitude, _station.timezone, _station.nws_code
+)
 _now_local = datetime.now(ZoneInfo(_station.timezone))
 _today_local = _now_local.date()
 _tomorrow_local = _today_local + timedelta(days=1)

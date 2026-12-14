@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import logging
 from dataclasses import dataclass
 from html import escape
 from pathlib import Path
@@ -17,6 +18,7 @@ import streamlit as st
 
 STATIONS_PATH = Path(__file__).resolve().parents[1] / "config/stations.csv"
 OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -85,16 +87,25 @@ class _WeatherUnavailable(Exception):
     """Raised inside the cached fetch so a failure is never cached."""
 
 
-def fetch_station_weather(latitude: float, longitude: float, tz: str) -> dict | None:
-    """Return a trimmed view of the latest Open-Meteo forecast, or None on error.
+def fetch_station_weather(
+    latitude: float, longitude: float, tz: str, nws_code: str | None = None
+) -> dict | None:
+    """Return a trimmed view of the current weather, or None on error.
 
-    Successes are cached for ten minutes per (lat, lon, tz); failures are not, so
-    one slow or rate-limited request doesn't blank the reading for ten minutes.
+    Open-Meteo is tried first. It limits requests per IP, and Streamlit Cloud
+    shares IPs between apps, so the hosted site can be refused; the NWS station
+    feed is the fallback. Successes are cached for ten minutes; failures are not.
     """
     try:
         return _fetch_station_weather_cached(latitude, longitude, tz)
-    except _WeatherUnavailable:
-        return None
+    except _WeatherUnavailable as exc:
+        logger.warning("Open-Meteo reading failed: %r", exc.__cause__ or exc)
+    if nws_code:
+        try:
+            return _fetch_nws_observation_cached(nws_code)
+        except _WeatherUnavailable as exc:
+            logger.warning("NWS reading failed for %s: %r", nws_code, exc.__cause__ or exc)
+    return None
 
 
 @st.cache_data(ttl=600, show_spinner=False)
@@ -132,6 +143,60 @@ def _fetch_station_weather_cached(latitude: float, longitude: float, tz: str) ->
         "is_day": bool(current.get("is_day", 1)),
         "high_f": _first(daily.get("temperature_2m_max")),
         "low_f": _first(daily.get("temperature_2m_min")),
+    }
+
+
+# NWS icon names (https://api.weather.gov/icons) mapped to the WMO codes the
+# sky scenes and condition labels already understand.
+_NWS_ICON_CODES = {
+    **dict.fromkeys(("skc", "wind_skc", "hot", "cold"), 0),
+    **dict.fromkeys(("few", "wind_few"), 1),
+    **dict.fromkeys(("sct", "wind_sct"), 2),
+    **dict.fromkeys(("bkn", "ovc", "wind_bkn", "wind_ovc"), 3),
+    **dict.fromkeys(("fog", "haze", "smoke", "dust"), 45),
+    **dict.fromkeys(("rain", "rain_showers", "rain_showers_hi", "fzra", "rain_fzra"), 63),
+    **dict.fromkeys(("snow", "blizzard", "rain_snow", "snow_sleet", "sleet",
+                     "snow_fzra", "rain_sleet"), 73),
+    **dict.fromkeys(("tsra", "tsra_sct", "tsra_hi", "tornado", "hurricane",
+                     "tropical_storm"), 95),
+}
+
+
+@st.cache_data(ttl=600, show_spinner=False)
+def _fetch_nws_observation_cached(nws_code: str) -> dict:
+    try:
+        response = requests.get(
+            f"https://api.weather.gov/stations/{nws_code}/observations",
+            params={"limit": 6},
+            headers={"User-Agent": "forecast-accuracy-dashboard", "Accept": "application/geo+json"},
+            timeout=6,
+        )
+        response.raise_for_status()
+        observations = [f.get("properties") or {} for f in response.json().get("features") or []]
+    except (requests.RequestException, ValueError) as exc:
+        raise _WeatherUnavailable from exc
+
+    # The newest observation can lack a temperature or an icon, so take each
+    # from the newest observation that has it.
+    temp_c = next((o["temperature"]["value"] for o in observations
+                   if isinstance((o.get("temperature") or {}).get("value"), (int, float))), None)
+    observed = next((o for o in observations if o.get("icon")), None)
+    if temp_c is None or observed is None:
+        raise _WeatherUnavailable
+    # e.g. https://api.weather.gov/icons/land/night/rain,40?size=medium
+    parts = observed["icon"].split("?")[0].split("/")
+    is_day = "night" not in parts
+    token = parts[parts.index("day" if is_day else "night") + 1].split(",")[0] if (
+        "day" in parts or "night" in parts) else ""
+    code = _NWS_ICON_CODES.get(token, 3)
+    if code in (63, 73) and "light" in (observed.get("textDescription") or "").lower():
+        code -= 2
+    return {
+        "temperature_f": temp_c * 9 / 5 + 32,
+        "weather_code": code,
+        "is_day": is_day,
+        "high_f": None,
+        "low_f": None,
     }
 
 
