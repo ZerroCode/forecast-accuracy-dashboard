@@ -8,6 +8,35 @@ and verify them against observed temperatures or contract settlements. A separat
 historical evaluation tests forecast models and can download Kalshi price snapshots
 on demand for comparison. A Streamlit dashboard presents the published reports.
 
+## Dashboard demos
+
+<details open>
+<summary><strong>Provider accuracy demo</strong> (13 seconds)</summary>
+
+![Recording of the Measure filter switching to Within 2°F and the city matrix switching to daily lows](docs/media/provider-accuracy-demo.webp)
+
+[Open the provider accuracy MP4](docs/media/provider-accuracy.mp4)
+
+</details>
+
+<details open>
+<summary><strong>Model vs Market demo</strong> (12 seconds)</summary>
+
+![Recording of the historical model evaluation switching to daily lows and opening a past prediction and its observed temperature](docs/media/model-vs-market-demo.webp)
+
+[Open the Model vs Market MP4](docs/media/model-vs-market.mp4)
+
+</details>
+
+<details>
+<summary>Screenshots</summary>
+
+![Dashboard filters and side-by-side provider rankings for daily highs and lows](docs/media/provider-accuracy.webp)
+
+![Historical mean absolute error chart comparing ridge regression with forecast baselines](docs/media/model-vs-market.webp)
+
+</details>
+
 ## Latest reports
 
 Each workflow publishes a snapshot of the analysis. The summary shows collection

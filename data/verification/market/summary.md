@@ -1,25 +1,24 @@
 # Live forecast collection
 
-As of 2026-12-11T10:09:05Z — complete analysis.
+As of 2026-12-14T15:34:40Z — complete analysis.
 
-Expected captures: 3832. Ranking: available.
+Expected captures: 3946. Ranking: available.
 
 | Measure | Status | Count |
 | --- | --- | ---: |
-| Collection | missing | 201 |
+| Collection | missing | 330 |
 | Collection | request_failed | 3 |
-| Collection | saved | 3628 |
-| Timing | daily_before_schedule | 200 |
-| Timing | daily_late | 1012 |
-| Timing | market_late | 2416 |
-| Outcome | awaiting_outcome | 160 |
-| Outcome | measurement_pending | 160 |
-| Outcome | ready | 4074 |
+| Collection | saved | 3613 |
+| Timing | daily_before_schedule | 320 |
+| Timing | daily_late | 845 |
+| Timing | market_late | 2448 |
+| Outcome | measurement_pending | 240 |
+| Outcome | ready | 4426 |
 
 ## Market openings
 
-- High: 0 of 232 discovered station-days qualified.
-- Low: 0 of 232 discovered station-days qualified.
+- High: 0 of 240 discovered station-days qualified.
+- Low: 0 of 240 discovered station-days qualified.
 
 Dates with a verified high and low at the same station: 0 (milestone: 5).
 
@@ -29,15 +28,27 @@ Lower mean absolute error is better. Positive bias means the forecast was too wa
 
 ### Early daily forecasts · high temperatures
 
-Verified against Kalshi settlement from The Weather Company over 24 shared station-days and 3 distinct target dates.
+Verified against Kalshi settlement from The Weather Company over 56 shared station-days and 7 distinct target dates.
 
-Waiting for 5 common target dates.
+| Provider | Mean absolute error (°F) | Signed bias (°F) |
+| --- | ---: | ---: |
+| NWS | 1.95 | -0.84 |
+| Pirate Weather | 2.22 | -1.60 |
+| Open-Meteo | 2.23 | -1.51 |
+| Visual Crossing | 2.34 | -1.80 |
+| OpenWeather | 2.44 | -0.11 |
 
 ### Early daily forecasts · low temperatures
 
-Verified against Kalshi settlement from The Weather Company over 24 shared station-days and 3 distinct target dates.
+Verified against Kalshi settlement from The Weather Company over 56 shared station-days and 7 distinct target dates.
 
-Waiting for 5 common target dates.
+| Provider | Mean absolute error (°F) | Signed bias (°F) |
+| --- | ---: | ---: |
+| Pirate Weather | 1.45 | +0.32 |
+| NWS | 1.59 | +0.30 |
+| Visual Crossing | 2.02 | +0.71 |
+| OpenWeather | 2.30 | +0.37 |
+| Open-Meteo | 2.95 | -2.30 |
 
 ### Late daily forecasts · high temperatures
 
@@ -65,27 +76,27 @@ Verified against Kalshi settlement from The Weather Company over 149 shared stat
 
 ### Late market forecasts · high temperatures
 
-Verified against Kalshi settlement from The Weather Company over 201 shared station-days and 26 distinct target dates.
+Verified against Kalshi settlement from The Weather Company over 212 shared station-days and 27 distinct target dates.
 
 | Provider | Mean absolute error (°F) | Signed bias (°F) |
 | --- | ---: | ---: |
-| NWS | 1.79 | -0.87 |
-| Pirate Weather | 2.24 | -1.66 |
-| OpenWeather | 2.30 | -0.70 |
-| Visual Crossing | 2.36 | -2.17 |
-| Open-Meteo | 2.94 | -2.51 |
+| NWS | 1.83 | -0.90 |
+| Pirate Weather | 2.24 | -1.61 |
+| OpenWeather | 2.33 | -0.56 |
+| Visual Crossing | 2.33 | -2.07 |
+| Open-Meteo | 2.77 | -2.27 |
 
 ### Late market forecasts · low temperatures
 
-Verified against Kalshi settlement from The Weather Company over 201 shared station-days and 26 distinct target dates.
+Verified against Kalshi settlement from The Weather Company over 212 shared station-days and 27 distinct target dates.
 
 | Provider | Mean absolute error (°F) | Signed bias (°F) |
 | --- | ---: | ---: |
-| NWS | 1.63 | +0.42 |
-| Pirate Weather | 1.64 | +0.52 |
-| Visual Crossing | 1.95 | +0.68 |
-| OpenWeather | 2.35 | +0.19 |
-| Open-Meteo | 2.87 | -2.15 |
+| NWS | 1.56 | +0.37 |
+| Pirate Weather | 1.59 | +0.45 |
+| Visual Crossing | 1.94 | +0.67 |
+| OpenWeather | 2.28 | +0.32 |
+| Open-Meteo | 2.96 | -2.21 |
 
 Comparisons require identical station-days, outcome sources, capture cohort and arrivals within 10 minutes.
 Scores remain unpublished until 5 common target dates are available.
