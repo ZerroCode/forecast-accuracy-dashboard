@@ -81,13 +81,26 @@ def init_atmosphere_state() -> None:
 # ---------------------------------------------------------------------------
 
 
-@st.cache_data(ttl=600, show_spinner=False)
+class _WeatherUnavailable(Exception):
+    """Raised inside the cached fetch so a failure is never cached."""
+
+
 def fetch_station_weather(latitude: float, longitude: float, tz: str) -> dict | None:
     """Return a trimmed view of the latest Open-Meteo forecast, or None on error.
 
-    Cached for ten minutes per (lat, lon, tz). Open-Meteo's free tier requires no
-    API key and allows attribution-light use for small sites.
+    Successes are cached for ten minutes per (lat, lon, tz); failures are not, so
+    one slow or rate-limited request doesn't blank the reading for ten minutes.
     """
+    try:
+        return _fetch_station_weather_cached(latitude, longitude, tz)
+    except _WeatherUnavailable:
+        return None
+
+
+@st.cache_data(ttl=600, show_spinner=False)
+def _fetch_station_weather_cached(latitude: float, longitude: float, tz: str) -> dict:
+    # Open-Meteo's free tier needs no API key. st.cache_data doesn't store a call
+    # that raises, so every failure path raises _WeatherUnavailable.
     try:
         response = requests.get(
             OPEN_METEO_URL,
@@ -100,19 +113,19 @@ def fetch_station_weather(latitude: float, longitude: float, tz: str) -> dict | 
                 "timezone": tz,
                 "temperature_unit": "fahrenheit",
             },
-            timeout=4,
+            timeout=6,
         )
         response.raise_for_status()
         payload = response.json()
-    except (requests.RequestException, ValueError):
-        return None
+    except (requests.RequestException, ValueError) as exc:
+        raise _WeatherUnavailable from exc
 
     current = payload.get("current") or {}
     daily = payload.get("daily") or {}
     temp = current.get("temperature_2m")
     code = current.get("weather_code")
     if not isinstance(temp, (int, float)) or not isinstance(code, (int, float)):
-        return None
+        raise _WeatherUnavailable
     return {
         "temperature_f": float(temp),
         "weather_code": int(code),
