@@ -1,24 +1,25 @@
 # Live forecast collection
 
-As of 2026-12-14T15:34:40Z — complete analysis.
+As of 2026-12-15T11:07:26Z — complete analysis.
 
-Expected captures: 3946. Ranking: available.
+Expected captures: 3834. Ranking: available.
 
 | Measure | Status | Count |
 | --- | --- | ---: |
 | Collection | missing | 330 |
 | Collection | request_failed | 3 |
-| Collection | saved | 3613 |
-| Timing | daily_before_schedule | 320 |
-| Timing | daily_late | 845 |
-| Timing | market_late | 2448 |
-| Outcome | measurement_pending | 240 |
-| Outcome | ready | 4426 |
+| Collection | saved | 3501 |
+| Timing | daily_before_schedule | 360 |
+| Timing | daily_late | 789 |
+| Timing | market_late | 2352 |
+| Outcome | awaiting_outcome | 160 |
+| Outcome | measurement_pending | 160 |
+| Outcome | ready | 4330 |
 
 ## Market openings
 
-- High: 0 of 240 discovered station-days qualified.
-- Low: 0 of 240 discovered station-days qualified.
+- High: 0 of 232 discovered station-days qualified.
+- Low: 0 of 232 discovered station-days qualified.
 
 Dates with a verified high and low at the same station: 0 (milestone: 5).
 
@@ -76,27 +77,27 @@ Verified against Kalshi settlement from The Weather Company over 149 shared stat
 
 ### Late market forecasts · high temperatures
 
-Verified against Kalshi settlement from The Weather Company over 212 shared station-days and 27 distinct target dates.
+Verified against Kalshi settlement from The Weather Company over 204 shared station-days and 26 distinct target dates.
 
 | Provider | Mean absolute error (°F) | Signed bias (°F) |
 | --- | ---: | ---: |
-| NWS | 1.83 | -0.90 |
-| Pirate Weather | 2.24 | -1.61 |
-| OpenWeather | 2.33 | -0.56 |
-| Visual Crossing | 2.33 | -2.07 |
-| Open-Meteo | 2.77 | -2.27 |
+| NWS | 1.82 | -0.87 |
+| Pirate Weather | 2.22 | -1.56 |
+| Visual Crossing | 2.30 | -2.02 |
+| OpenWeather | 2.31 | -0.50 |
+| Open-Meteo | 2.69 | -2.18 |
 
 ### Late market forecasts · low temperatures
 
-Verified against Kalshi settlement from The Weather Company over 212 shared station-days and 27 distinct target dates.
+Verified against Kalshi settlement from The Weather Company over 204 shared station-days and 26 distinct target dates.
 
 | Provider | Mean absolute error (°F) | Signed bias (°F) |
 | --- | ---: | ---: |
-| NWS | 1.56 | +0.37 |
-| Pirate Weather | 1.59 | +0.45 |
-| Visual Crossing | 1.94 | +0.67 |
-| OpenWeather | 2.28 | +0.32 |
-| Open-Meteo | 2.96 | -2.21 |
+| NWS | 1.57 | +0.41 |
+| Pirate Weather | 1.58 | +0.47 |
+| Visual Crossing | 1.95 | +0.70 |
+| OpenWeather | 2.30 | +0.34 |
+| Open-Meteo | 2.93 | -2.15 |
 
 Comparisons require identical station-days, outcome sources, capture cohort and arrivals within 10 minutes.
 Scores remain unpublished until 5 common target dates are available.
