@@ -7,6 +7,7 @@ import tempfile
 import traceback
 import unittest
 from datetime import date, datetime, timedelta, timezone
+from http.client import RemoteDisconnected
 from pathlib import Path
 from unittest.mock import Mock, patch
 from urllib.error import HTTPError
@@ -92,6 +93,13 @@ class TemperatureTests(unittest.TestCase):
 
 
 class HttpTests(unittest.TestCase):
+    def test_dropped_connection_is_retried(self):
+        with patch("weather_pipeline.http.urlopen",
+                   side_effect=[RemoteDisconnected("dropped"), io.BytesIO(b'{"ok": true}')]), \
+                patch("weather_pipeline.http.time.sleep") as sleep:
+            self.assertEqual(get_json("https://example.com/data"), {"ok": True})
+        sleep.assert_called_once()
+
     def test_auth_failure_is_not_retried_and_traceback_redacts_key(self):
         private = "https://example.test?appid=secret"
         error = HTTPError(private, 401, "secret", {}, io.BytesIO(b"secret"))

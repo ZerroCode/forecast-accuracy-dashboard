@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 import backfill_history
-from backfill_history import extrema, mos_rows, open_meteo_rows, ticker_date, write_csv
+from backfill_history import extend, extrema, mos_rows, open_meteo_rows, ticker_date, write_csv
 from build_dataset import build, fill_recent_observations
 from weather_pipeline.config import load_stations
 
@@ -43,6 +43,37 @@ class BackfillTests(unittest.TestCase):
         self.assertEqual(extrema(list(range(24))), (23, 0))
         self.assertEqual(extrema(list(range(23))), ("", ""))
         self.assertEqual(extrema([1] * 23 + [None]), ("", ""))
+
+    def test_extend_adds_days_and_fills_blanks_without_changing_saved_values(self):
+        saved = [{"date": "2026-12-13", "a": "40.0", "b": ""}]
+        fetched = [{"date": "2026-12-13", "a": 46.6, "b": 41.0}, {"date": "2026-12-14", "a": 50.0, "b": ""}]
+        self.assertEqual(extend(saved, fetched), [{"date": "2026-12-13", "a": "40.0", "b": 41.0},
+                                                  {"date": "2026-12-14", "a": 50.0, "b": ""}])
+        self.assertEqual(extend(saved, []), [{"date": "2026-12-13", "a": "40.0"}])
+
+    def test_runs_extend_the_current_year_and_finish_the_previous_one(self):
+        calls = []
+
+        def fetch(station, start, end):
+            calls.append((start, end))
+            return [{"station_id": station.station_id, "date": day.isoformat(), "mos_high_f": 50.0}
+                    for day in backfill_history.days(start, end)]
+
+        def run(directory, end):
+            calls.clear()
+            argv = ["x", "--sources", "mos", "--start", "2026-01-01", "--end", end, "--out-dir", directory]
+            with patch.object(sys, "argv", argv), patch.object(backfill_history, "load_stations", return_value=[NYC]), \
+                    patch.dict(backfill_history.SOURCE_FETCH, mos=fetch), patch("time.sleep"), patch("builtins.print"):
+                self.assertEqual(backfill_history.main(), 0)
+            return list(calls)
+
+        with tempfile.TemporaryDirectory() as directory:
+            run(directory, "2026-12-29")
+            self.assertEqual(run(directory, "2027-01-02"), [(date(2026, 12, 22), date(2026, 12, 31)),
+                                                            (date(2027, 1, 1), date(2027, 1, 2))])
+            saved = backfill_history.read_csv(Path(directory) / "mos" / NYC.station_id / "2026.csv")
+            self.assertEqual((len(saved), saved[-1]["date"]), (365, "2026-12-31"))
+            self.assertEqual(run(directory, "2027-01-20"), [(date(2027, 1, 1), date(2027, 1, 20))])
 
     def test_mos_uses_previous_day_00z_and_12z_runs(self):
         with patch.object(backfill_history, "get_text", return_value=MOS_CSV):

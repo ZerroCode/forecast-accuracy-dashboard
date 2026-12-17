@@ -17,6 +17,8 @@ Live collection began in October 2026, which is too short for model training.
 Model forecasts are converted to daily extrema over the local-standard-time day
 used by Kalshi, and days with missing hours are left blank. Per-station files are
 cached under `data/history/<source>/`, so interrupted runs resume where they stopped.
+Later runs add new days and fill recent blanks but never change a saved forecast, since
+providers revise their archives; `--refresh` downloads everything again.
 `src/build_dataset.py` joins them into `data/history/dataset.csv`, one row per
 station per day. NOAA highs matched Kalshi settled values on 99.7% of overlapping days.
 NOAA publishes about a week late, so for days after a station's last NOAA reading the
@@ -97,13 +99,27 @@ python src/evaluate_models.py   # writes outputs/<cutoff>/metrics.json and figur
 ## Live predictions
 
 `src/predict_live.py` predicts tomorrow's high in every city at both cutoffs with the
-ridge model and Model 3, trained exactly as in the evaluation. Run it once each evening
-before midnight Eastern. It saves each prediction and its Kalshi bracket chances to
-`data/live/` and never overwrites them. On later runs it fills in the winning bracket
-and Kalshi's prices at each cutoff, raw and sharpened with Model 4's weight, and
-prints how the model, Kalshi, and sharpened Kalshi did so far.
+ridge model and Model 3, trained exactly as in the evaluation. It saves each prediction
+and its Kalshi bracket chances to `data/live/` and never overwrites them. On later runs it
+fills in the winning bracket and Kalshi's prices at each cutoff, raw and sharpened with
+Model 4's weight, and prints how the model, Kalshi, and sharpened Kalshi did so far.
+
+The [Update predictions and history](../.github/workflows/update-predictions.yml) workflow
+keeps the dashboard current without manual runs. Each run:
+
+1. Extends `data/history/` through yesterday and rebuilds `dataset.csv`. A day appears in
+   the past-day date picker once Kalshi settles it, usually the next morning.
+2. Adds Kalshi's prices for newly settled days.
+3. Predicts tomorrow, from 5 PM Eastern, when all of its forecasts are published.
+
+GitHub often starts scheduled jobs hours late, so the workflow is scheduled hourly and
+repeat runs change nothing. If no run starts in the evening, the next one predicts the
+current day from the forecasts published by each cutoff and marks it as made late
+(`made_before_day` is False). To update by hand, run the workflow from the Actions tab or:
 
 ```shell
+python src/backfill_history.py
+python src/build_dataset.py
 python src/predict_live.py
 ```
 

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from math import ceil
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -216,29 +216,39 @@ coverage = model["coverage_80"]
 st.caption(f"The model’s 80% prediction interval contained {coverage:.1%} of observed daily {metric}s in the test period.")
 
 
-# --- Today's live call -------------------------------------------------------
+# --- Live calls for today and tomorrow ---------------------------------------
 
-# Saved each evening by src/predict_live.py: daily highs at the midnight cutoff, never overwritten.
+# Saved by the update-predictions workflow (src/predict_live.py): daily highs at the midnight
+# cutoff, never overwritten. Tomorrow's call appears each evening.
 LIVE = Path("data/live")
 live_station = atm.station_by_id(atm.load_stations(), st.session_state["atm_station"])
 live_tz = ZoneInfo(live_station.timezone)
-live_today = datetime.now(live_tz).date().isoformat()
-live = pd.read_csv(LIVE / "predictions.csv") if (LIVE / "predictions.csv").exists() else pd.DataFrame()
-if not live.empty:
-    live = live[(live.station_id == live_station.id) & (live.date == live_today) & (live.cutoff == "midnight")]
-if not live.empty:
-    call = live.iloc[0]
-    brackets = pd.read_csv(LIVE / "brackets.csv")
-    brackets = brackets[(brackets.station_id == live_station.id) & (brackets.date == live_today)
-                        & (brackets.cutoff == "midnight")]
-    actual = "Pending" if pd.isna(call.actual_high) else f"{call.actual_high:.0f}°"
-    call_stats = [
-        ("Predicted high", f"{call.mu:.1f}°", f"80% range {call.low_80:.0f}–{call.high_80:.0f}°F"),
-        ("Actual high", actual, "Kalshi settles the morning after" if actual == "Pending" else "Kalshi settled value"),
-    ]
+live_today = datetime.now(live_tz).date()
+
+
+def _live_rows(name: str) -> pd.DataFrame:
+    """This city's saved rows at the midnight cutoff."""
+    if not (LIVE / name).exists():
+        return pd.DataFrame(columns=["date"])
+    rows = pd.read_csv(LIVE / name)
+    return rows[(rows.station_id == live_station.id) & (rows.cutoff == "midnight")]
+
+
+live_calls, live_brackets = _live_rows("predictions.csv"), _live_rows("brackets.csv")
+for day_name, live_day in (("today", live_today), ("tomorrow", live_today + timedelta(days=1))):
+    call = live_calls[live_calls.date == live_day.isoformat()]
+    if call.empty:
+        continue
+    call = call.iloc[0]
+    call_stats = [("Predicted high", f"{call.mu:.1f}°", f"80% range {call.low_80:.0f}–{call.high_80:.0f}°F")]
+    brackets = live_brackets[live_brackets.date == live_day.isoformat()]
     if not brackets.empty:
         top = brackets.loc[brackets.model_p.idxmax()]
-        call_stats.insert(1, ("Our top bracket", top.bracket, f"{top.model_p:.0%} chance"))
+        call_stats.append(("Our top bracket", top.bracket, f"{top.model_p:.0%} chance"))
+    if day_name == "today":
+        actual = "Pending" if pd.isna(call.actual_high) else f"{call.actual_high:.0f}°"
+        call_stats.append(("Actual high", actual, "Kalshi settles the morning after" if actual == "Pending"
+                           else "Kalshi settled value"))
     call_html = "".join(
         f'<div><dt>{name}</dt><dd class="display">{atm.render_readout(value)}</dd><p>{note}</p></div>'
         for name, value, note in call_stats
@@ -249,10 +259,10 @@ if not live.empty:
         timing += ", after the day began, using only forecasts published by midnight"
     st.html(
         f"""
-<section class="deck-card report-glass enter" style="margin-top:40px">
+<section class="deck-card report-glass enter" style="margin-top:{40 if day_name == "today" else 24}px">
   <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
-    <h2 style="font-size:28px">Our call for today: {CITY.get(live_station.id, live_station.city)}</h2>
-    <span style="font-family:var(--font-mono);font-size:14px;margin-left:auto">{date.fromisoformat(live_today):%a, %b} {date.fromisoformat(live_today).day}</span>
+    <h2 style="font-size:28px">Our call for {day_name}: {CITY.get(live_station.id, live_station.city)}</h2>
+    <span style="font-family:var(--font-mono);font-size:14px;margin-left:auto">{live_day:%a, %b} {live_day.day}</span>
   </div>
   <dl class="score-line day-stats">{call_html}</dl>
   <p style="margin-top:14px;font-size:14px;color:var(--muted)">{timing}. Ridge regression with Model 3 uncertainty, midnight cutoff.</p>

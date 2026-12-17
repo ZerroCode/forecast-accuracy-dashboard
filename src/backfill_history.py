@@ -8,7 +8,9 @@ Sources (all free, no keys):
 
 Each station/year (or Kalshi series) is cached as its own CSV under
 data/history/<source>/ so interrupted runs resume. Completed past years are
-skipped unless --refresh is given; the final year is always re-downloaded.
+skipped unless --refresh is given. The final year is extended instead: new days are
+added and blanks in the last week filled, but saved forecasts never change, because
+providers revise their archives and that would alter days already scored.
 """
 from __future__ import annotations
 
@@ -43,6 +45,7 @@ OPEN_METEO_LEADS = ("previous_day1", "previous_day2", "previous_day3")
 MOS_RUNS = {"mos": "12:00:00", "mos00": "00:00:00"}
 MOS_URL = "https://mesonet.agron.iastate.edu/cgi-bin/request/mos.py"
 NCEI_URL = "https://www.ncei.noaa.gov/access/services/data/v1"
+RECHECK_DAYS = 7  # how far back a later run looks for values missing the first time
 
 
 def parse_args() -> argparse.Namespace:
@@ -77,6 +80,19 @@ def year_chunks(start: date, end: date):
 def days(start: date, end: date):
     for offset in range((end - start).days + 1):
         yield start + timedelta(days=offset)
+
+
+def read_csv(path: Path) -> list[dict]:
+    with path.open(newline="", encoding="utf-8") as handle:
+        return list(csv.DictReader(handle))
+
+
+def extend(saved: list[dict], fetched: list[dict]) -> list[dict]:
+    """Saved rows plus fetched ones, by date. A saved value always wins over a fetched one."""
+    rows = {row["date"]: row for row in fetched}
+    for row in saved:
+        rows[row["date"]] = {**rows.get(row["date"], {}), **{k: v for k, v in row.items() if v != ""}}
+    return [rows[day] for day in sorted(rows)]
 
 
 def extrema(values: list) -> tuple:
@@ -218,10 +234,17 @@ def main() -> int:
             for year, start, end in chunks:
                 name = f"{station.station_id}.csv" if year is None else f"{station.station_id}/{year}.csv"
                 path = args.out_dir / source / name
-                if path.exists() and not args.refresh and year is not None and year < args.end.year:
-                    continue
+                saved = []
+                if path.exists() and not args.refresh and year is not None:
+                    # A year stays open for a week after it ends, to finish its last days.
+                    if date(year, 12, 31) < args.end - timedelta(days=RECHECK_DAYS):
+                        continue
+                    saved = read_csv(path)
+                    if saved:
+                        last = date.fromisoformat(saved[-1]["date"])
+                        start = max(start, min(last, end) - timedelta(days=RECHECK_DAYS))
                 try:
-                    rows = SOURCE_FETCH[source](station, start, end)
+                    rows = extend(saved, SOURCE_FETCH[source](station, start, end))
                 except Exception as exc:
                     failures.append(f"{source} {station.station_id} {year or ''}: {exc}")
                     continue

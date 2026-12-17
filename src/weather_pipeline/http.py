@@ -95,7 +95,7 @@ def _fetch(
             exc.close()
             if exc.code not in {429, 500, 502, 503, 504}:
                 break
-        except (URLError, TimeoutError, json.JSONDecodeError) as exc:
+        except (URLError, ConnectionError, TimeoutError, json.JSONDecodeError) as exc:
             error_type = type(exc).__name__
 
         if attempt < attempts:

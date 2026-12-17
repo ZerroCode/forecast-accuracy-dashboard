@@ -83,8 +83,10 @@ def check_model(browser):
     start = time.monotonic()
     page.goto(URL + "model_vs_market", wait_until="domcontentloaded")
     app = app_frame(page, "Look back at a day")
-    expect(app.get_by_text("Predicted high", exact=True)).to_be_visible(timeout=30000)
-    expect(app.locator(".range-chart .range-band")).to_be_visible(timeout=30000)
+    # The live calls above also say "Predicted high"; only the lookup card has a range chart.
+    lookup = app.locator("section.deck-card", has=app.locator(".range-chart"))
+    expect(lookup.get_by_text("Predicted high", exact=True)).to_be_visible(timeout=30000)
+    expect(lookup.locator(".range-chart .range-band")).to_be_visible(timeout=30000)
     expect(app.get_by_test_id("stException")).to_have_count(0)
     elapsed = time.monotonic() - start
     page.close()

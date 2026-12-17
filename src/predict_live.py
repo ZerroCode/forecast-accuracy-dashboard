@@ -1,7 +1,10 @@
 """Predict tomorrow's high in every city at both cutoffs, then score earlier predictions.
 
-Run once each evening, before midnight Eastern:
+.github/workflows/update-predictions.yml runs this through the day. By hand:
     python src/predict_live.py
+
+From 5 PM Eastern a run predicts tomorrow. Any run also predicts today if no evening run
+managed to, so a late or skipped scheduled job never leaves a gap.
 
 Each run:
 1. Downloads the forecasts published for the days after data/history/dataset.csv, plus
@@ -11,8 +14,8 @@ Each run:
    before 2026) and predicts tomorrow at the 11 AM and midnight cutoffs.
 3. Saves the prediction and the chance of each Kalshi bracket. Saved predictions are never
    overwritten, so the files show what the model said before each day happened.
-   A day can be predicted late with --date, using only what was published by each cutoff;
-   `made_before_day` is then False and the report marks it.
+   A day predicted late uses only what was published by each cutoff; `made_before_day` is
+   then False and the report marks it. --date predicts one chosen day.
 4. For earlier days that have settled, fills in the winning bracket and Kalshi's prices at
    each cutoff (raw, and sharpened with Model 4's weight), then prints how each side did.
 
@@ -26,7 +29,6 @@ data/live/brackets.csv (one row per Kalshi bracket).
 from __future__ import annotations
 
 import argparse
-import json
 import sys
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -51,7 +53,20 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DATASET = PROJECT_ROOT / "data/history/dataset.csv"
 LIVE = PROJECT_ROOT / "data/live"
 FAMILY, METRIC = "ridge", "high"
+# Tomorrow's inputs (the NWS 12Z run and day-ahead model runs) are all published by late
+# afternoon. Saved predictions are never overwritten, so an earlier run must not make one.
+EVENING_HOUR_ET = 17
+# Model 4's recalibrated market weight per cutoff, from src/evaluate_models.py. Fit once on
+# Jan-May 2026, so it is fixed here; outputs/ is not in the repository.
+MARKET_WEIGHTS = {"open": 1.341, "midnight": 1.211}
 MONTH_CODES = {number: name for name, number in MONTHS.items()}
+
+
+def days_to_predict(now: datetime) -> list[date]:
+    """Today, in case it was missed, and tomorrow once its forecasts are published."""
+    eastern = now.astimezone(ZoneInfo("America/New_York"))
+    today = eastern.date()
+    return [today, today + timedelta(days=1)] if eastern.hour >= EVENING_HOUR_ET else [today]
 
 
 def event_ticker(series: str, day: date) -> str:
@@ -126,15 +141,6 @@ def predict(df: pd.DataFrame, target: date) -> dict[str, pd.DataFrame]:
     return result
 
 
-def market_weights() -> dict[str, float]:
-    """Model 4's recalibrated market weight per cutoff (fit on Jan-May 2026 only)."""
-    weights = {}
-    for name in CUTOFFS:
-        metrics = json.loads((PROJECT_ROOT / f"outputs/{name}/metrics.json").read_text())
-        weights[name] = metrics["kalshi_high"]["market_model"]["weights"]["market_recalibrated"]["market_p"]
-    return weights
-
-
 def read(path: Path) -> pd.DataFrame:
     frame = pd.read_csv(path) if path.exists() else pd.DataFrame()
     if path.name == "predictions.csv" and not frame.empty and "made_before_day" not in frame:
@@ -182,7 +188,6 @@ def score_settled(client: KalshiClient, zones: dict[str, str]) -> None:
     predictions, brackets = read(LIVE / "predictions.csv"), read(LIVE / "brackets.csv")
     if brackets.empty:
         return
-    weights = market_weights()
     for (ticker, name), rows in brackets[brackets.won.isna()].groupby(["event_ticker", "cutoff"]):
         markets = {m["ticker"]: m for m in event_markets(client, ticker)}
         value = settled_high(list(markets.values()))
@@ -194,7 +199,7 @@ def score_settled(client: KalshiClient, zones: dict[str, str]) -> None:
         mid = np.array([(float(p["yes_bid"]) + float(p["yes_ask"])) / 2
                         if p["yes_bid"] != "" and p["yes_ask"] != "" else np.nan for p in prices])
         kalshi = mid / np.nansum(mid)  # normalized, as in load_priced_markets
-        sharpened = kalshi ** weights[name] / np.nansum(kalshi ** weights[name])
+        sharpened = kalshi ** MARKET_WEIGHTS[name] / np.nansum(kalshi ** MARKET_WEIGHTS[name])
         brackets.loc[rows.index, "kalshi_p"] = kalshi
         brackets.loc[rows.index, "sharpened_p"] = sharpened
         brackets.loc[rows.index, "won"] = [int(markets[t].get("result") == "yes") for t in rows.market_ticker]
@@ -240,17 +245,19 @@ def report() -> None:
 
 
 def main() -> int:
-    tomorrow = datetime.now(ZoneInfo("America/New_York")).date() + timedelta(days=1)
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--date", type=date.fromisoformat, default=tomorrow, help="Day to predict (default: tomorrow)")
+    parser.add_argument("--date", type=date.fromisoformat,
+                        help="Predict only this day (default: today if missed, and tomorrow from 5 PM Eastern)")
     parser.add_argument("--stations", type=Path, default=PROJECT_ROOT / "config/stations.csv")
     parser.add_argument("--mappings", type=Path, default=PROJECT_ROOT / "config/kalshi_markets.json")
     args = parser.parse_args()
     stations = [s for s in load_stations(args.stations) if s.active]
     mappings = [m for m in load_mappings(args.mappings, stations) if m.metric == METRIC]
     client = KalshiClient()
+    # Predict first: it is the step with a deadline, and scoring can be retried any time.
+    for day in [args.date] if args.date else days_to_predict(datetime.now(timezone.utc)):
+        save_prediction(stations, mappings, client, day)
     score_settled(client, {s.station_id: s.timezone for s in stations})
-    save_prediction(stations, mappings, client, args.date)
     report()
     return 0
 
