@@ -1,26 +1,25 @@
 # Live forecast collection
 
-As of 2026-12-22T08:46:43Z — complete analysis.
+As of 2026-12-22T16:41:17Z — complete analysis.
 
-Expected captures: 3755. Ranking: available.
+Expected captures: 3875. Ranking: available.
 
 | Measure | Status | Count |
 | --- | --- | ---: |
 | Collection | missed_before_measurement_start | 50 |
-| Collection | missing | 330 |
+| Collection | missing | 370 |
 | Collection | request_failed | 1 |
-| Collection | saved | 3374 |
+| Collection | saved | 3454 |
 | Timing | daily_before_schedule | 400 |
 | Timing | daily_late | 704 |
-| Timing | market_late | 2270 |
-| Outcome | awaiting_outcome | 160 |
-| Outcome | measurement_pending | 160 |
-| Outcome | ready | 4158 |
+| Timing | market_late | 2350 |
+| Outcome | measurement_pending | 240 |
+| Outcome | ready | 4318 |
 
 ## Market openings
 
-- High: 0 of 232 discovered station-days qualified.
-- Low: 0 of 232 discovered station-days qualified.
+- High: 0 of 240 discovered station-days qualified.
+- Low: 0 of 240 discovered station-days qualified.
 
 Dates with a verified high and low at the same station: 0 (milestone: 5).
 
@@ -54,51 +53,51 @@ Verified against Kalshi settlement from The Weather Company over 80 shared stati
 
 ### Late daily forecasts · high temperatures
 
-Verified against Kalshi settlement from The Weather Company over 124 shared station-days and 16 distinct target dates.
+Verified against Kalshi settlement from The Weather Company over 132 shared station-days and 17 distinct target dates.
 
 | Provider | Mean absolute error (°F) | Signed bias (°F) |
 | --- | ---: | ---: |
-| NWS | 1.81 | -0.68 |
-| Pirate Weather | 2.09 | -1.33 |
-| Visual Crossing | 2.15 | -1.93 |
-| OpenWeather | 2.18 | +0.00 |
-| Open-Meteo | 2.70 | -1.98 |
+| NWS | 1.82 | -0.76 |
+| Pirate Weather | 2.08 | -1.37 |
+| Visual Crossing | 2.18 | -1.97 |
+| OpenWeather | 2.21 | -0.13 |
+| Open-Meteo | 2.76 | -2.08 |
 
 ### Late daily forecasts · low temperatures
 
-Verified against Kalshi settlement from The Weather Company over 124 shared station-days and 16 distinct target dates.
+Verified against Kalshi settlement from The Weather Company over 132 shared station-days and 17 distinct target dates.
 
 | Provider | Mean absolute error (°F) | Signed bias (°F) |
 | --- | ---: | ---: |
-| NWS | 1.40 | +0.59 |
-| Pirate Weather | 1.53 | +0.79 |
-| Visual Crossing | 1.83 | +1.12 |
-| OpenWeather | 2.07 | +0.48 |
-| Open-Meteo | 2.59 | -1.55 |
+| NWS | 1.40 | +0.49 |
+| Pirate Weather | 1.53 | +0.72 |
+| Visual Crossing | 1.83 | +1.01 |
+| OpenWeather | 2.17 | +0.28 |
+| Open-Meteo | 2.74 | -1.75 |
 
 ### Late market forecasts · high temperatures
 
-Verified against Kalshi settlement from The Weather Company over 209 shared station-days and 27 distinct target dates.
+Verified against Kalshi settlement from The Weather Company over 217 shared station-days and 28 distinct target dates.
 
 | Provider | Mean absolute error (°F) | Signed bias (°F) |
 | --- | ---: | ---: |
-| NWS | 1.76 | -0.72 |
-| Pirate Weather | 2.02 | -1.33 |
-| Visual Crossing | 2.19 | -1.91 |
-| OpenWeather | 2.22 | -0.11 |
-| Open-Meteo | 2.80 | -2.10 |
+| NWS | 1.76 | -0.77 |
+| Pirate Weather | 2.02 | -1.35 |
+| Visual Crossing | 2.20 | -1.93 |
+| OpenWeather | 2.24 | -0.19 |
+| Open-Meteo | 2.83 | -2.16 |
 
 ### Late market forecasts · low temperatures
 
-Verified against Kalshi settlement from The Weather Company over 209 shared station-days and 27 distinct target dates.
+Verified against Kalshi settlement from The Weather Company over 217 shared station-days and 28 distinct target dates.
 
 | Provider | Mean absolute error (°F) | Signed bias (°F) |
 | --- | ---: | ---: |
-| Pirate Weather | 1.51 | +0.57 |
-| NWS | 1.53 | +0.47 |
-| Visual Crossing | 1.94 | +0.97 |
-| OpenWeather | 2.28 | +0.55 |
-| Open-Meteo | 2.70 | -1.69 |
+| Pirate Weather | 1.51 | +0.53 |
+| NWS | 1.53 | +0.41 |
+| Visual Crossing | 1.93 | +0.90 |
+| OpenWeather | 2.33 | +0.42 |
+| Open-Meteo | 2.77 | -1.79 |
 
 Comparisons require identical station-days, outcome sources, capture cohort and arrivals within 10 minutes.
 Scores remain unpublished until 5 common target dates are available.
