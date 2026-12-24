@@ -18,7 +18,7 @@
   },
   "comparison_tolerance_seconds": 600,
   "excluded_providers": [],
-  "generated_at_utc": "2026-12-24T11:24:13Z",
+  "generated_at_utc": "2026-12-24T18:41:38Z",
   "groups": [
     {
       "candidate_cases": 80,
@@ -1137,611 +1137,53 @@
       "status": "scored"
     },
     {
-      "candidate_cases": 125,
+      "candidate_cases": 133,
       "capture_time_mismatch_cases": 0,
       "cohort": "daily_late",
-      "common_cases": 124,
-      "distinct_dates": 16,
+      "common_cases": 132,
+      "distinct_dates": 17,
       "duplicate_cases": 0,
       "metric": "high",
       "metrics": [
         {
-          "bias_f": -0.8871,
-          "mae_f": 1.7581,
-          "n": 124,
+          "bias_f": -0.9167,
+          "mae_f": 1.75,
+          "n": 132,
           "provider": "nws",
-          "within_1f": 0.4919,
-          "within_2f": 0.7339
-        },
-        {
-          "bias_f": -2.1274,
-          "mae_f": 2.7806,
-          "n": 124,
-          "provider": "open_meteo",
-          "within_1f": 0.1855,
-          "within_2f": 0.3952
-        },
-        {
-          "bias_f": -0.2738,
-          "mae_f": 2.2848,
-          "n": 124,
-          "provider": "openweathermap",
-          "within_1f": 0.2661,
-          "within_2f": 0.6048
-        },
-        {
-          "bias_f": -1.4302,
-          "mae_f": 2.049,
-          "n": 124,
-          "provider": "pirate_weather",
-          "within_1f": 0.2984,
-          "within_2f": 0.5403
-        },
-        {
-          "bias_f": -2.0169,
-          "mae_f": 2.1976,
-          "n": 124,
-          "provider": "visual_crossing",
-          "within_1f": 0.2339,
-          "within_2f": 0.5161
-        }
-      ],
-      "missing_provider_cases": 1,
-      "outcome_source": "kalshi_settlement:The Weather Company",
-      "providers": [
-        "nws",
-        "open_meteo",
-        "openweathermap",
-        "pirate_weather",
-        "visual_crossing"
-      ],
-      "station_id": "all",
-      "status": "scored"
-    },
-    {
-      "candidate_cases": 15,
-      "capture_time_mismatch_cases": 0,
-      "cohort": "daily_late",
-      "common_cases": 15,
-      "distinct_dates": 15,
-      "duplicate_cases": 0,
-      "metric": "high",
-      "metrics": [
-        {
-          "bias_f": -1.2,
-          "mae_f": 2.1333,
-          "n": 15,
-          "provider": "nws",
-          "within_1f": 0.4,
-          "within_2f": 0.6
-        },
-        {
-          "bias_f": -3.28,
-          "mae_f": 3.28,
-          "n": 15,
-          "provider": "open_meteo",
-          "within_1f": 0.1333,
-          "within_2f": 0.2667
-        },
-        {
-          "bias_f": -1.1047,
-          "mae_f": 1.8327,
-          "n": 15,
-          "provider": "openweathermap",
-          "within_1f": 0.4667,
-          "within_2f": 0.7333
-        },
-        {
-          "bias_f": -1.4473,
-          "mae_f": 2.046,
-          "n": 15,
-          "provider": "pirate_weather",
-          "within_1f": 0.4,
-          "within_2f": 0.5333
-        },
-        {
-          "bias_f": -2.7067,
-          "mae_f": 2.7067,
-          "n": 15,
-          "provider": "visual_crossing",
-          "within_1f": 0.2667,
-          "within_2f": 0.4
-        }
-      ],
-      "missing_provider_cases": 0,
-      "outcome_source": "kalshi_settlement:The Weather Company",
-      "providers": [
-        "nws",
-        "open_meteo",
-        "openweathermap",
-        "pirate_weather",
-        "visual_crossing"
-      ],
-      "station_id": "boston_logan",
-      "status": "scored"
-    },
-    {
-      "candidate_cases": 16,
-      "capture_time_mismatch_cases": 0,
-      "cohort": "daily_late",
-      "common_cases": 16,
-      "distinct_dates": 16,
-      "duplicate_cases": 0,
-      "metric": "high",
-      "metrics": [
-        {
-          "bias_f": -1.3125,
-          "mae_f": 1.8125,
-          "n": 16,
-          "provider": "nws",
-          "within_1f": 0.4375,
-          "within_2f": 0.6875
-        },
-        {
-          "bias_f": -2.0938,
-          "mae_f": 2.2188,
-          "n": 16,
-          "provider": "open_meteo",
-          "within_1f": 0.25,
-          "within_2f": 0.625
-        },
-        {
-          "bias_f": -0.0969,
-          "mae_f": 2.0981,
-          "n": 16,
-          "provider": "openweathermap",
-          "within_1f": 0.25,
-          "within_2f": 0.5625
-        },
-        {
-          "bias_f": -1.1906,
-          "mae_f": 1.8806,
-          "n": 16,
-          "provider": "pirate_weather",
-          "within_1f": 0.3125,
-          "within_2f": 0.4375
-        },
-        {
-          "bias_f": -2.1187,
-          "mae_f": 2.2312,
-          "n": 16,
-          "provider": "visual_crossing",
-          "within_1f": 0.25,
-          "within_2f": 0.4375
-        }
-      ],
-      "missing_provider_cases": 0,
-      "outcome_source": "kalshi_settlement:The Weather Company",
-      "providers": [
-        "nws",
-        "open_meteo",
-        "openweathermap",
-        "pirate_weather",
-        "visual_crossing"
-      ],
-      "station_id": "chicago_midway",
-      "status": "scored"
-    },
-    {
-      "candidate_cases": 16,
-      "capture_time_mismatch_cases": 0,
-      "cohort": "daily_late",
-      "common_cases": 16,
-      "distinct_dates": 16,
-      "duplicate_cases": 0,
-      "metric": "high",
-      "metrics": [
-        {
-          "bias_f": -2.375,
-          "mae_f": 2.5,
-          "n": 16,
-          "provider": "nws",
-          "within_1f": 0.375,
-          "within_2f": 0.5625
-        },
-        {
-          "bias_f": -3.45,
-          "mae_f": 3.45,
-          "n": 16,
-          "provider": "open_meteo",
-          "within_1f": 0,
-          "within_2f": 0.1875
-        },
-        {
-          "bias_f": -1.4863,
-          "mae_f": 2.5575,
-          "n": 16,
-          "provider": "openweathermap",
-          "within_1f": 0.1875,
-          "within_2f": 0.5625
-        },
-        {
-          "bias_f": -3.2494,
-          "mae_f": 3.3219,
-          "n": 16,
-          "provider": "pirate_weather",
-          "within_1f": 0.125,
-          "within_2f": 0.25
-        },
-        {
-          "bias_f": -3.35,
-          "mae_f": 3.35,
-          "n": 16,
-          "provider": "visual_crossing",
-          "within_1f": 0,
-          "within_2f": 0.1875
-        }
-      ],
-      "missing_provider_cases": 0,
-      "outcome_source": "kalshi_settlement:The Weather Company",
-      "providers": [
-        "nws",
-        "open_meteo",
-        "openweathermap",
-        "pirate_weather",
-        "visual_crossing"
-      ],
-      "station_id": "dallas_fort_worth",
-      "status": "scored"
-    },
-    {
-      "candidate_cases": 16,
-      "capture_time_mismatch_cases": 0,
-      "cohort": "daily_late",
-      "common_cases": 16,
-      "distinct_dates": 16,
-      "duplicate_cases": 0,
-      "metric": "high",
-      "metrics": [
-        {
-          "bias_f": 0.375,
-          "mae_f": 1.0,
-          "n": 16,
-          "provider": "nws",
-          "within_1f": 0.625,
-          "within_2f": 0.9375
-        },
-        {
-          "bias_f": -0.0125,
-          "mae_f": 2.6875,
-          "n": 16,
-          "provider": "open_meteo",
-          "within_1f": 0.25,
-          "within_2f": 0.4375
-        },
-        {
-          "bias_f": 0.7275,
-          "mae_f": 1.5137,
-          "n": 16,
-          "provider": "openweathermap",
           "within_1f": 0.5,
-          "within_2f": 0.625
+          "within_2f": 0.7348
         },
         {
-          "bias_f": -0.7113,
-          "mae_f": 1.2575,
-          "n": 16,
-          "provider": "pirate_weather",
-          "within_1f": 0.375,
-          "within_2f": 0.875
-        },
-        {
-          "bias_f": -1.5625,
-          "mae_f": 1.5625,
-          "n": 16,
-          "provider": "visual_crossing",
-          "within_1f": 0.25,
-          "within_2f": 0.6875
-        }
-      ],
-      "missing_provider_cases": 0,
-      "outcome_source": "kalshi_settlement:The Weather Company",
-      "providers": [
-        "nws",
-        "open_meteo",
-        "openweathermap",
-        "pirate_weather",
-        "visual_crossing"
-      ],
-      "station_id": "los_angeles_lax",
-      "status": "scored"
-    },
-    {
-      "candidate_cases": 15,
-      "capture_time_mismatch_cases": 0,
-      "cohort": "daily_late",
-      "common_cases": 15,
-      "distinct_dates": 15,
-      "duplicate_cases": 0,
-      "metric": "high",
-      "metrics": [
-        {
-          "bias_f": -0.1333,
-          "mae_f": 1.3333,
-          "n": 15,
-          "provider": "nws",
-          "within_1f": 0.6667,
-          "within_2f": 0.8
-        },
-        {
-          "bias_f": -2.86,
-          "mae_f": 3.0733,
-          "n": 15,
+          "bias_f": -2.1379,
+          "mae_f": 2.7652,
+          "n": 132,
           "provider": "open_meteo",
-          "within_1f": 0.1333,
-          "within_2f": 0.2667
+          "within_1f": 0.2045,
+          "within_2f": 0.4015
         },
         {
-          "bias_f": -0.83,
-          "mae_f": 1.5353,
-          "n": 15,
+          "bias_f": -0.1805,
+          "mae_f": 2.2358,
+          "n": 132,
           "provider": "openweathermap",
-          "within_1f": 0.4,
-          "within_2f": 0.8
+          "within_1f": 0.2727,
+          "within_2f": 0.6136
         },
         {
-          "bias_f": -0.9127,
-          "mae_f": 1.426,
-          "n": 15,
+          "bias_f": -1.3974,
+          "mae_f": 2.0083,
+          "n": 132,
           "provider": "pirate_weather",
-          "within_1f": 0.3333,
-          "within_2f": 0.7333
-        },
-        {
-          "bias_f": -1.6733,
-          "mae_f": 1.9133,
-          "n": 15,
-          "provider": "visual_crossing",
-          "within_1f": 0.2,
-          "within_2f": 0.6
-        }
-      ],
-      "missing_provider_cases": 0,
-      "outcome_source": "kalshi_settlement:The Weather Company",
-      "providers": [
-        "nws",
-        "open_meteo",
-        "openweathermap",
-        "pirate_weather",
-        "visual_crossing"
-      ],
-      "station_id": "miami_international",
-      "status": "scored"
-    },
-    {
-      "candidate_cases": 15,
-      "capture_time_mismatch_cases": 0,
-      "cohort": "daily_late",
-      "common_cases": 14,
-      "distinct_dates": 14,
-      "duplicate_cases": 0,
-      "metric": "high",
-      "metrics": [
-        {
-          "bias_f": -0.6429,
-          "mae_f": 1.7857,
-          "n": 14,
-          "provider": "nws",
-          "within_1f": 0.4286,
-          "within_2f": 0.7857
-        },
-        {
-          "bias_f": -2.4143,
-          "mae_f": 2.9286,
-          "n": 14,
-          "provider": "open_meteo",
-          "within_1f": 0.1429,
-          "within_2f": 0.3571
-        },
-        {
-          "bias_f": -1.2743,
-          "mae_f": 2.1157,
-          "n": 14,
-          "provider": "openweathermap",
-          "within_1f": 0.0714,
-          "within_2f": 0.5714
-        },
-        {
-          "bias_f": -0.6421,
-          "mae_f": 1.9521,
-          "n": 14,
-          "provider": "pirate_weather",
-          "within_1f": 0.3571,
-          "within_2f": 0.4286
-        },
-        {
-          "bias_f": -1.6714,
-          "mae_f": 2.0,
-          "n": 14,
-          "provider": "visual_crossing",
-          "within_1f": 0.2143,
-          "within_2f": 0.5714
-        }
-      ],
-      "missing_provider_cases": 1,
-      "outcome_source": "kalshi_settlement:The Weather Company",
-      "providers": [
-        "nws",
-        "open_meteo",
-        "openweathermap",
-        "pirate_weather",
-        "visual_crossing"
-      ],
-      "station_id": "nyc_central_park",
-      "status": "scored"
-    },
-    {
-      "candidate_cases": 16,
-      "capture_time_mismatch_cases": 0,
-      "cohort": "daily_late",
-      "common_cases": 16,
-      "distinct_dates": 16,
-      "duplicate_cases": 0,
-      "metric": "high",
-      "metrics": [
-        {
-          "bias_f": -0.875,
-          "mae_f": 2.125,
-          "n": 16,
-          "provider": "nws",
-          "within_1f": 0.3125,
-          "within_2f": 0.625
-        },
-        {
-          "bias_f": -1.1125,
-          "mae_f": 2.375,
-          "n": 16,
-          "provider": "open_meteo",
-          "within_1f": 0.375,
-          "within_2f": 0.5
-        },
-        {
-          "bias_f": 0.8981,
-          "mae_f": 3.2319,
-          "n": 16,
-          "provider": "openweathermap",
-          "within_1f": 0.0625,
-          "within_2f": 0.5
-        },
-        {
-          "bias_f": -1.4994,
-          "mae_f": 2.7481,
-          "n": 16,
-          "provider": "pirate_weather",
-          "within_1f": 0.0625,
-          "within_2f": 0.3125
-        },
-        {
-          "bias_f": -1.7313,
-          "mae_f": 2.2812,
-          "n": 16,
-          "provider": "visual_crossing",
-          "within_1f": 0.1875,
-          "within_2f": 0.4375
-        }
-      ],
-      "missing_provider_cases": 0,
-      "outcome_source": "kalshi_settlement:The Weather Company",
-      "providers": [
-        "nws",
-        "open_meteo",
-        "openweathermap",
-        "pirate_weather",
-        "visual_crossing"
-      ],
-      "station_id": "san_francisco_sfo",
-      "status": "scored"
-    },
-    {
-      "candidate_cases": 16,
-      "capture_time_mismatch_cases": 0,
-      "cohort": "daily_late",
-      "common_cases": 16,
-      "distinct_dates": 16,
-      "duplicate_cases": 0,
-      "metric": "high",
-      "metrics": [
-        {
-          "bias_f": -0.875,
-          "mae_f": 1.375,
-          "n": 16,
-          "provider": "nws",
-          "within_1f": 0.6875,
-          "within_2f": 0.875
-        },
-        {
-          "bias_f": -1.95,
-          "mae_f": 2.3,
-          "n": 16,
-          "provider": "open_meteo",
-          "within_1f": 0.1875,
-          "within_2f": 0.5
-        },
-        {
-          "bias_f": 0.7644,
-          "mae_f": 3.2969,
-          "n": 16,
-          "provider": "openweathermap",
-          "within_1f": 0.1875,
-          "within_2f": 0.5
-        },
-        {
-          "bias_f": -1.6594,
-          "mae_f": 1.7081,
-          "n": 16,
-          "provider": "pirate_weather",
-          "within_1f": 0.4375,
-          "within_2f": 0.75
-        },
-        {
-          "bias_f": -1.3,
-          "mae_f": 1.525,
-          "n": 16,
-          "provider": "visual_crossing",
-          "within_1f": 0.5,
-          "within_2f": 0.8125
-        }
-      ],
-      "missing_provider_cases": 0,
-      "outcome_source": "kalshi_settlement:The Weather Company",
-      "providers": [
-        "nws",
-        "open_meteo",
-        "openweathermap",
-        "pirate_weather",
-        "visual_crossing"
-      ],
-      "station_id": "seattle_tacoma",
-      "status": "scored"
-    },
-    {
-      "candidate_cases": 125,
-      "capture_time_mismatch_cases": 0,
-      "cohort": "daily_late",
-      "common_cases": 124,
-      "distinct_dates": 16,
-      "duplicate_cases": 0,
-      "metric": "low",
-      "metrics": [
-        {
-          "bias_f": 0.2984,
-          "mae_f": 1.4919,
-          "n": 124,
-          "provider": "nws",
-          "within_1f": 0.5968,
-          "within_2f": 0.7823
+          "within_1f": 0.2955,
+          "within_2f": 0.5606
         },
         {
           "bias_f": -2.0,
-          "mae_f": 2.9548,
-          "n": 124,
-          "provider": "open_meteo",
-          "within_1f": 0.2097,
-          "within_2f": 0.4032
-        },
-        {
-          "bias_f": 0.0138,
-          "mae_f": 2.3246,
-          "n": 124,
-          "provider": "openweathermap",
-          "within_1f": 0.3065,
-          "within_2f": 0.5806
-        },
-        {
-          "bias_f": 0.5498,
-          "mae_f": 1.5869,
-          "n": 124,
-          "provider": "pirate_weather",
-          "within_1f": 0.4032,
-          "within_2f": 0.7097
-        },
-        {
-          "bias_f": 0.8653,
-          "mae_f": 1.9202,
-          "n": 124,
+          "mae_f": 2.1697,
+          "n": 132,
           "provider": "visual_crossing",
-          "within_1f": 0.3548,
-          "within_2f": 0.6452
+          "within_1f": 0.2424,
+          "within_2f": 0.5227
         }
       ],
       "missing_provider_cases": 1,
@@ -1757,53 +1199,53 @@
       "status": "scored"
     },
     {
-      "candidate_cases": 15,
+      "candidate_cases": 16,
       "capture_time_mismatch_cases": 0,
       "cohort": "daily_late",
-      "common_cases": 15,
-      "distinct_dates": 15,
+      "common_cases": 16,
+      "distinct_dates": 16,
       "duplicate_cases": 0,
-      "metric": "low",
+      "metric": "high",
       "metrics": [
         {
-          "bias_f": 1.1333,
-          "mae_f": 1.8,
-          "n": 15,
+          "bias_f": -1.125,
+          "mae_f": 2.0,
+          "n": 16,
           "provider": "nws",
-          "within_1f": 0.6,
-          "within_2f": 0.7333
+          "within_1f": 0.4375,
+          "within_2f": 0.625
         },
         {
-          "bias_f": -2.8667,
-          "mae_f": 3.5867,
-          "n": 15,
+          "bias_f": -3.125,
+          "mae_f": 3.125,
+          "n": 16,
           "provider": "open_meteo",
-          "within_1f": 0.0667,
-          "within_2f": 0.2667
+          "within_1f": 0.1875,
+          "within_2f": 0.3125
         },
         {
-          "bias_f": -0.962,
-          "mae_f": 1.834,
-          "n": 15,
+          "bias_f": -0.9413,
+          "mae_f": 1.8125,
+          "n": 16,
           "provider": "openweathermap",
-          "within_1f": 0.2667,
-          "within_2f": 0.5333
+          "within_1f": 0.4375,
+          "within_2f": 0.75
         },
         {
-          "bias_f": 0.9133,
-          "mae_f": 2.1053,
-          "n": 15,
+          "bias_f": -1.3706,
+          "mae_f": 1.9319,
+          "n": 16,
           "provider": "pirate_weather",
-          "within_1f": 0.2667,
-          "within_2f": 0.6
+          "within_1f": 0.4375,
+          "within_2f": 0.5625
         },
         {
-          "bias_f": 0.1333,
-          "mae_f": 1.7333,
-          "n": 15,
+          "bias_f": -2.6375,
+          "mae_f": 2.6375,
+          "n": 16,
           "provider": "visual_crossing",
-          "within_1f": 0.3333,
-          "within_2f": 0.7333
+          "within_1f": 0.25,
+          "within_2f": 0.4375
         }
       ],
       "missing_provider_cases": 0,
@@ -1819,53 +1261,53 @@
       "status": "scored"
     },
     {
-      "candidate_cases": 16,
+      "candidate_cases": 17,
       "capture_time_mismatch_cases": 0,
       "cohort": "daily_late",
-      "common_cases": 16,
-      "distinct_dates": 16,
+      "common_cases": 17,
+      "distinct_dates": 17,
       "duplicate_cases": 0,
-      "metric": "low",
+      "metric": "high",
       "metrics": [
         {
-          "bias_f": 0.0,
-          "mae_f": 1.0,
-          "n": 16,
+          "bias_f": -1.2353,
+          "mae_f": 1.7059,
+          "n": 17,
           "provider": "nws",
-          "within_1f": 0.8125,
-          "within_2f": 0.875
+          "within_1f": 0.4706,
+          "within_2f": 0.7059
         },
         {
-          "bias_f": -0.5375,
-          "mae_f": 2.475,
-          "n": 16,
+          "bias_f": -1.9176,
+          "mae_f": 2.1412,
+          "n": 17,
           "provider": "open_meteo",
-          "within_1f": 0.3125,
-          "within_2f": 0.375
+          "within_1f": 0.2941,
+          "within_2f": 0.6471
         },
         {
-          "bias_f": 0.9919,
-          "mae_f": 1.7794,
-          "n": 16,
+          "bias_f": -0.0082,
+          "mae_f": 2.0576,
+          "n": 17,
           "provider": "openweathermap",
-          "within_1f": 0.4375,
-          "within_2f": 0.6875
+          "within_1f": 0.2353,
+          "within_2f": 0.5882
         },
         {
-          "bias_f": 0.1988,
-          "mae_f": 1.3563,
-          "n": 16,
+          "bias_f": -1.0776,
+          "mae_f": 1.8129,
+          "n": 17,
           "provider": "pirate_weather",
-          "within_1f": 0.5,
-          "within_2f": 0.875
+          "within_1f": 0.3529,
+          "within_2f": 0.4706
         },
         {
-          "bias_f": 0.1687,
-          "mae_f": 1.2562,
-          "n": 16,
+          "bias_f": -2.0235,
+          "mae_f": 2.1294,
+          "n": 17,
           "provider": "visual_crossing",
-          "within_1f": 0.5,
-          "within_2f": 0.8125
+          "within_1f": 0.2941,
+          "within_2f": 0.4706
         }
       ],
       "missing_provider_cases": 0,
@@ -1881,53 +1323,53 @@
       "status": "scored"
     },
     {
-      "candidate_cases": 16,
+      "candidate_cases": 17,
       "capture_time_mismatch_cases": 0,
       "cohort": "daily_late",
-      "common_cases": 16,
-      "distinct_dates": 16,
+      "common_cases": 17,
+      "distinct_dates": 17,
       "duplicate_cases": 0,
-      "metric": "low",
+      "metric": "high",
       "metrics": [
         {
-          "bias_f": 0.5625,
-          "mae_f": 1.5625,
-          "n": 16,
+          "bias_f": -2.4706,
+          "mae_f": 2.5882,
+          "n": 17,
           "provider": "nws",
-          "within_1f": 0.5,
-          "within_2f": 0.8125
+          "within_1f": 0.3529,
+          "within_2f": 0.5294
         },
         {
-          "bias_f": -0.775,
-          "mae_f": 2.1875,
-          "n": 16,
+          "bias_f": -3.6706,
+          "mae_f": 3.6706,
+          "n": 17,
           "provider": "open_meteo",
-          "within_1f": 0.375,
-          "within_2f": 0.5625
+          "within_1f": 0,
+          "within_2f": 0.1765
         },
         {
-          "bias_f": 1.4981,
-          "mae_f": 2.4206,
-          "n": 16,
+          "bias_f": -1.2047,
+          "mae_f": 2.6012,
+          "n": 17,
           "provider": "openweathermap",
-          "within_1f": 0.3125,
-          "within_2f": 0.5
+          "within_1f": 0.1765,
+          "within_2f": 0.5294
         },
         {
-          "bias_f": 1.5,
-          "mae_f": 1.945,
-          "n": 16,
+          "bias_f": -3.1712,
+          "mae_f": 3.2394,
+          "n": 17,
           "provider": "pirate_weather",
-          "within_1f": 0.3125,
-          "within_2f": 0.5625
+          "within_1f": 0.1176,
+          "within_2f": 0.2941
         },
         {
-          "bias_f": 1.6313,
-          "mae_f": 2.0437,
-          "n": 16,
+          "bias_f": -3.3176,
+          "mae_f": 3.3176,
+          "n": 17,
           "provider": "visual_crossing",
-          "within_1f": 0.3125,
-          "within_2f": 0.625
+          "within_1f": 0,
+          "within_2f": 0.1765
         }
       ],
       "missing_provider_cases": 0,
@@ -1943,53 +1385,53 @@
       "status": "scored"
     },
     {
-      "candidate_cases": 16,
+      "candidate_cases": 17,
       "capture_time_mismatch_cases": 0,
       "cohort": "daily_late",
-      "common_cases": 16,
-      "distinct_dates": 16,
+      "common_cases": 17,
+      "distinct_dates": 17,
       "duplicate_cases": 0,
-      "metric": "low",
+      "metric": "high",
       "metrics": [
         {
-          "bias_f": -0.0625,
-          "mae_f": 2.1875,
-          "n": 16,
+          "bias_f": 0.4118,
+          "mae_f": 1.0,
+          "n": 17,
           "provider": "nws",
-          "within_1f": 0.375,
-          "within_2f": 0.5
+          "within_1f": 0.6471,
+          "within_2f": 0.9412
         },
         {
-          "bias_f": -2.4,
-          "mae_f": 3.4875,
-          "n": 16,
+          "bias_f": -0.0471,
+          "mae_f": 2.5647,
+          "n": 17,
           "provider": "open_meteo",
-          "within_1f": 0.1875,
-          "within_2f": 0.25
+          "within_1f": 0.2941,
+          "within_2f": 0.4706
         },
         {
-          "bias_f": 0.6919,
-          "mae_f": 2.9119,
-          "n": 16,
+          "bias_f": 0.7124,
+          "mae_f": 1.4524,
+          "n": 17,
           "provider": "openweathermap",
-          "within_1f": 0.25,
-          "within_2f": 0.375
+          "within_1f": 0.5294,
+          "within_2f": 0.6471
         },
         {
-          "bias_f": -0.1375,
-          "mae_f": 1.8962,
-          "n": 16,
+          "bias_f": -0.5971,
+          "mae_f": 1.2559,
+          "n": 17,
           "provider": "pirate_weather",
-          "within_1f": 0.25,
-          "within_2f": 0.5625
+          "within_1f": 0.3529,
+          "within_2f": 0.8824
         },
         {
-          "bias_f": 1.275,
-          "mae_f": 2.6625,
-          "n": 16,
+          "bias_f": -1.4765,
+          "mae_f": 1.4765,
+          "n": 17,
           "provider": "visual_crossing",
-          "within_1f": 0.125,
-          "within_2f": 0.375
+          "within_1f": 0.2941,
+          "within_2f": 0.7059
         }
       ],
       "missing_provider_cases": 0,
@@ -2005,53 +1447,53 @@
       "status": "scored"
     },
     {
-      "candidate_cases": 15,
+      "candidate_cases": 16,
       "capture_time_mismatch_cases": 0,
       "cohort": "daily_late",
-      "common_cases": 15,
-      "distinct_dates": 15,
+      "common_cases": 16,
+      "distinct_dates": 16,
       "duplicate_cases": 0,
-      "metric": "low",
+      "metric": "high",
       "metrics": [
         {
-          "bias_f": -0.1333,
-          "mae_f": 1.2,
-          "n": 15,
+          "bias_f": -0.1875,
+          "mae_f": 1.3125,
+          "n": 16,
           "provider": "nws",
-          "within_1f": 0.6667,
-          "within_2f": 0.8667
+          "within_1f": 0.6875,
+          "within_2f": 0.8125
         },
         {
-          "bias_f": -2.9133,
-          "mae_f": 3.0733,
-          "n": 15,
+          "bias_f": -2.925,
+          "mae_f": 3.125,
+          "n": 16,
           "provider": "open_meteo",
-          "within_1f": 0.1333,
-          "within_2f": 0.2667
+          "within_1f": 0.125,
+          "within_2f": 0.25
         },
         {
-          "bias_f": -1.748,
-          "mae_f": 2.3573,
-          "n": 15,
+          "bias_f": -0.6538,
+          "mae_f": 1.5637,
+          "n": 16,
           "provider": "openweathermap",
-          "within_1f": 0.4667,
-          "within_2f": 0.6667
+          "within_1f": 0.375,
+          "within_2f": 0.8125
         },
         {
-          "bias_f": 0.4913,
-          "mae_f": 1.3033,
-          "n": 15,
+          "bias_f": -0.9381,
+          "mae_f": 1.4194,
+          "n": 16,
           "provider": "pirate_weather",
-          "within_1f": 0.3333,
-          "within_2f": 0.8
+          "within_1f": 0.3125,
+          "within_2f": 0.75
         },
         {
-          "bias_f": -0.14,
-          "mae_f": 1.1533,
-          "n": 15,
+          "bias_f": -1.6937,
+          "mae_f": 1.9187,
+          "n": 16,
           "provider": "visual_crossing",
-          "within_1f": 0.5333,
-          "within_2f": 0.9333
+          "within_1f": 0.1875,
+          "within_2f": 0.625
         }
       ],
       "missing_provider_cases": 0,
@@ -2067,53 +1509,53 @@
       "status": "scored"
     },
     {
-      "candidate_cases": 15,
+      "candidate_cases": 16,
       "capture_time_mismatch_cases": 0,
       "cohort": "daily_late",
-      "common_cases": 14,
-      "distinct_dates": 14,
+      "common_cases": 15,
+      "distinct_dates": 15,
       "duplicate_cases": 0,
-      "metric": "low",
+      "metric": "high",
       "metrics": [
         {
-          "bias_f": 0.5714,
-          "mae_f": 1.5714,
-          "n": 14,
+          "bias_f": -0.7333,
+          "mae_f": 1.8,
+          "n": 15,
           "provider": "nws",
-          "within_1f": 0.4286,
-          "within_2f": 0.7143
+          "within_1f": 0.4,
+          "within_2f": 0.8
         },
         {
-          "bias_f": -4.6714,
-          "mae_f": 4.6714,
-          "n": 14,
+          "bias_f": -2.5067,
+          "mae_f": 2.9867,
+          "n": 15,
           "provider": "open_meteo",
-          "within_1f": 0,
-          "within_2f": 0.1429
+          "within_1f": 0.1333,
+          "within_2f": 0.3333
         },
         {
-          "bias_f": 0.2493,
-          "mae_f": 2.505,
-          "n": 14,
+          "bias_f": -1.0367,
+          "mae_f": 2.1273,
+          "n": 15,
           "provider": "openweathermap",
-          "within_1f": 0.2857,
-          "within_2f": 0.5714
+          "within_1f": 0.0667,
+          "within_2f": 0.5333
         },
         {
-          "bias_f": 0.7957,
-          "mae_f": 1.8629,
-          "n": 14,
+          "bias_f": -0.6973,
+          "mae_f": 1.92,
+          "n": 15,
           "provider": "pirate_weather",
-          "within_1f": 0.3571,
-          "within_2f": 0.5714
+          "within_1f": 0.3333,
+          "within_2f": 0.4667
         },
         {
-          "bias_f": -0.75,
-          "mae_f": 1.4786,
-          "n": 14,
+          "bias_f": -1.7533,
+          "mae_f": 2.06,
+          "n": 15,
           "provider": "visual_crossing",
-          "within_1f": 0.3571,
-          "within_2f": 0.7143
+          "within_1f": 0.2,
+          "within_2f": 0.5333
         }
       ],
       "missing_provider_cases": 1,
@@ -2129,53 +1571,53 @@
       "status": "scored"
     },
     {
-      "candidate_cases": 16,
+      "candidate_cases": 17,
       "capture_time_mismatch_cases": 0,
       "cohort": "daily_late",
-      "common_cases": 16,
-      "distinct_dates": 16,
+      "common_cases": 17,
+      "distinct_dates": 17,
       "duplicate_cases": 0,
-      "metric": "low",
+      "metric": "high",
       "metrics": [
         {
-          "bias_f": 0.4375,
-          "mae_f": 1.0625,
-          "n": 16,
+          "bias_f": -0.8824,
+          "mae_f": 2.0588,
+          "n": 17,
           "provider": "nws",
-          "within_1f": 0.8125,
-          "within_2f": 1
+          "within_1f": 0.3529,
+          "within_2f": 0.6471
         },
         {
-          "bias_f": -0.4938,
-          "mae_f": 1.8188,
-          "n": 16,
+          "bias_f": -1.0706,
+          "mae_f": 2.2588,
+          "n": 17,
           "provider": "open_meteo",
-          "within_1f": 0.1875,
-          "within_2f": 0.75
+          "within_1f": 0.4118,
+          "within_2f": 0.5294
         },
         {
-          "bias_f": -1.8538,
-          "mae_f": 2.265,
-          "n": 16,
+          "bias_f": 0.8188,
+          "mae_f": 3.0682,
+          "n": 17,
           "provider": "openweathermap",
-          "within_1f": 0.1875,
-          "within_2f": 0.6875
+          "within_1f": 0.1176,
+          "within_2f": 0.5294
         },
         {
-          "bias_f": 0.1756,
-          "mae_f": 0.9406,
-          "n": 16,
+          "bias_f": -1.4771,
+          "mae_f": 2.6524,
+          "n": 17,
           "provider": "pirate_weather",
-          "within_1f": 0.5625,
-          "within_2f": 0.9375
+          "within_1f": 0.0588,
+          "within_2f": 0.3529
         },
         {
-          "bias_f": 3.5562,
-          "mae_f": 3.5813,
-          "n": 16,
+          "bias_f": -1.6471,
+          "mae_f": 2.1647,
+          "n": 17,
           "provider": "visual_crossing",
-          "within_1f": 0.125,
-          "within_2f": 0.1875
+          "within_1f": 0.2353,
+          "within_2f": 0.4706
         }
       ],
       "missing_provider_cases": 0,
@@ -2191,53 +1633,53 @@
       "status": "scored"
     },
     {
-      "candidate_cases": 16,
+      "candidate_cases": 17,
       "capture_time_mismatch_cases": 0,
       "cohort": "daily_late",
-      "common_cases": 16,
-      "distinct_dates": 16,
+      "common_cases": 17,
+      "distinct_dates": 17,
       "duplicate_cases": 0,
-      "metric": "low",
+      "metric": "high",
       "metrics": [
         {
-          "bias_f": -0.0625,
-          "mae_f": 1.5625,
-          "n": 16,
+          "bias_f": -1.0588,
+          "mae_f": 1.5294,
+          "n": 17,
           "provider": "nws",
-          "within_1f": 0.5625,
-          "within_2f": 0.75
+          "within_1f": 0.6471,
+          "within_2f": 0.8235
         },
         {
-          "bias_f": -1.7875,
-          "mae_f": 2.6,
-          "n": 16,
+          "bias_f": -1.9882,
+          "mae_f": 2.3176,
+          "n": 17,
           "provider": "open_meteo",
-          "within_1f": 0.375,
-          "within_2f": 0.5625
+          "within_1f": 0.1765,
+          "within_2f": 0.4706
         },
         {
-          "bias_f": 1.1013,
-          "mae_f": 2.5175,
-          "n": 16,
+          "bias_f": 0.6965,
+          "mae_f": 3.1259,
+          "n": 17,
           "provider": "openweathermap",
-          "within_1f": 0.25,
-          "within_2f": 0.625
+          "within_1f": 0.2353,
+          "within_2f": 0.5294
         },
         {
-          "bias_f": 0.5106,
-          "mae_f": 1.3344,
-          "n": 16,
+          "bias_f": -1.7394,
+          "mae_f": 1.7853,
+          "n": 17,
           "provider": "pirate_weather",
-          "within_1f": 0.625,
-          "within_2f": 0.75
+          "within_1f": 0.4118,
+          "within_2f": 0.7059
         },
         {
-          "bias_f": 0.7375,
-          "mae_f": 1.3375,
-          "n": 16,
+          "bias_f": -1.4412,
+          "mae_f": 1.6529,
+          "n": 17,
           "provider": "visual_crossing",
-          "within_1f": 0.5625,
-          "within_2f": 0.8125
+          "within_1f": 0.4706,
+          "within_2f": 0.7647
         }
       ],
       "missing_provider_cases": 0,
@@ -2253,56 +1695,56 @@
       "status": "scored"
     },
     {
-      "candidate_cases": 211,
-      "capture_time_mismatch_cases": 2,
-      "cohort": "market_late",
-      "common_cases": 209,
-      "distinct_dates": 27,
+      "candidate_cases": 133,
+      "capture_time_mismatch_cases": 0,
+      "cohort": "daily_late",
+      "common_cases": 132,
+      "distinct_dates": 17,
       "duplicate_cases": 0,
-      "metric": "high",
+      "metric": "low",
       "metrics": [
         {
-          "bias_f": -0.866,
-          "mae_f": 1.7464,
-          "n": 209,
+          "bias_f": 0.3182,
+          "mae_f": 1.5303,
+          "n": 132,
           "provider": "nws",
-          "within_1f": 0.4976,
-          "within_2f": 0.7464
+          "within_1f": 0.5909,
+          "within_2f": 0.7879
         },
         {
-          "bias_f": -2.2134,
-          "mae_f": 2.8641,
-          "n": 209,
+          "bias_f": -2.0023,
+          "mae_f": 2.9659,
+          "n": 132,
           "provider": "open_meteo",
-          "within_1f": 0.1818,
-          "within_2f": 0.3541
+          "within_1f": 0.2045,
+          "within_2f": 0.4015
         },
         {
-          "bias_f": -0.2446,
-          "mae_f": 2.2651,
-          "n": 209,
+          "bias_f": 0.2136,
+          "mae_f": 2.4577,
+          "n": 132,
           "provider": "openweathermap",
-          "within_1f": 0.2871,
-          "within_2f": 0.5502
+          "within_1f": 0.303,
+          "within_2f": 0.5758
         },
         {
-          "bias_f": -1.3976,
-          "mae_f": 1.9957,
-          "n": 209,
+          "bias_f": 0.5857,
+          "mae_f": 1.6437,
+          "n": 132,
           "provider": "pirate_weather",
-          "within_1f": 0.2919,
-          "within_2f": 0.5359
+          "within_1f": 0.4015,
+          "within_2f": 0.7045
         },
         {
-          "bias_f": -1.9617,
-          "mae_f": 2.2172,
-          "n": 209,
+          "bias_f": 0.8871,
+          "mae_f": 1.9841,
+          "n": 132,
           "provider": "visual_crossing",
-          "within_1f": 0.2105,
-          "within_2f": 0.5024
+          "within_1f": 0.3485,
+          "within_2f": 0.6364
         }
       ],
-      "missing_provider_cases": 0,
+      "missing_provider_cases": 1,
       "outcome_source": "kalshi_settlement:The Weather Company",
       "providers": [
         "nws",
@@ -2315,53 +1757,53 @@
       "status": "scored"
     },
     {
-      "candidate_cases": 26,
+      "candidate_cases": 16,
       "capture_time_mismatch_cases": 0,
-      "cohort": "market_late",
-      "common_cases": 26,
-      "distinct_dates": 26,
+      "cohort": "daily_late",
+      "common_cases": 16,
+      "distinct_dates": 16,
       "duplicate_cases": 0,
-      "metric": "high",
+      "metric": "low",
       "metrics": [
         {
-          "bias_f": -1.1154,
-          "mae_f": 1.8846,
-          "n": 26,
+          "bias_f": 1.125,
+          "mae_f": 1.75,
+          "n": 16,
           "provider": "nws",
-          "within_1f": 0.4231,
-          "within_2f": 0.6538
+          "within_1f": 0.625,
+          "within_2f": 0.75
         },
         {
-          "bias_f": -3.0577,
-          "mae_f": 3.0962,
-          "n": 26,
+          "bias_f": -2.75,
+          "mae_f": 3.425,
+          "n": 16,
           "provider": "open_meteo",
-          "within_1f": 0.1538,
-          "within_2f": 0.2692
+          "within_1f": 0.125,
+          "within_2f": 0.3125
         },
         {
-          "bias_f": -1.2046,
-          "mae_f": 2.1315,
-          "n": 26,
+          "bias_f": -0.9737,
+          "mae_f": 1.7912,
+          "n": 16,
           "provider": "openweathermap",
-          "within_1f": 0.3462,
-          "within_2f": 0.6154
+          "within_1f": 0.25,
+          "within_2f": 0.5625
         },
         {
-          "bias_f": -1.4985,
-          "mae_f": 2.0746,
-          "n": 26,
+          "bias_f": 0.8769,
+          "mae_f": 1.9944,
+          "n": 16,
           "provider": "pirate_weather",
-          "within_1f": 0.3077,
-          "within_2f": 0.4615
+          "within_1f": 0.3125,
+          "within_2f": 0.625
         },
         {
-          "bias_f": -2.5115,
-          "mae_f": 2.5731,
-          "n": 26,
+          "bias_f": 0.1437,
+          "mae_f": 1.6437,
+          "n": 16,
           "provider": "visual_crossing",
-          "within_1f": 0.1923,
-          "within_2f": 0.3846
+          "within_1f": 0.375,
+          "within_2f": 0.75
         }
       ],
       "missing_provider_cases": 0,
@@ -2377,53 +1819,53 @@
       "status": "scored"
     },
     {
-      "candidate_cases": 26,
-      "capture_time_mismatch_cases": 1,
-      "cohort": "market_late",
-      "common_cases": 25,
-      "distinct_dates": 25,
+      "candidate_cases": 17,
+      "capture_time_mismatch_cases": 0,
+      "cohort": "daily_late",
+      "common_cases": 17,
+      "distinct_dates": 17,
       "duplicate_cases": 0,
-      "metric": "high",
+      "metric": "low",
       "metrics": [
         {
-          "bias_f": -0.56,
-          "mae_f": 1.92,
-          "n": 25,
+          "bias_f": 0.5294,
+          "mae_f": 1.4706,
+          "n": 17,
           "provider": "nws",
-          "within_1f": 0.36,
-          "within_2f": 0.72
+          "within_1f": 0.7647,
+          "within_2f": 0.8235
         },
         {
-          "bias_f": -2.36,
-          "mae_f": 2.72,
-          "n": 25,
+          "bias_f": -0.3412,
+          "mae_f": 2.4941,
+          "n": 17,
           "provider": "open_meteo",
-          "within_1f": 0.32,
-          "within_2f": 0.48
+          "within_1f": 0.2941,
+          "within_2f": 0.3529
         },
         {
-          "bias_f": -0.5684,
-          "mae_f": 2.3788,
-          "n": 25,
+          "bias_f": 2.2947,
+          "mae_f": 3.0359,
+          "n": 17,
           "provider": "openweathermap",
-          "within_1f": 0.16,
-          "within_2f": 0.44
+          "within_1f": 0.4118,
+          "within_2f": 0.6471
         },
         {
-          "bias_f": -0.9012,
-          "mae_f": 1.9908,
-          "n": 25,
+          "bias_f": 0.8359,
+          "mae_f": 1.9253,
+          "n": 17,
           "provider": "pirate_weather",
-          "within_1f": 0.32,
-          "within_2f": 0.52
+          "within_1f": 0.4706,
+          "within_2f": 0.8235
         },
         {
-          "bias_f": -2.012,
-          "mae_f": 2.396,
-          "n": 25,
+          "bias_f": 0.5941,
+          "mae_f": 1.6176,
+          "n": 17,
           "provider": "visual_crossing",
-          "within_1f": 0.2,
-          "within_2f": 0.44
+          "within_1f": 0.4706,
+          "within_2f": 0.7647
         }
       ],
       "missing_provider_cases": 0,
@@ -2439,53 +1881,53 @@
       "status": "scored"
     },
     {
-      "candidate_cases": 26,
+      "candidate_cases": 17,
       "capture_time_mismatch_cases": 0,
-      "cohort": "market_late",
-      "common_cases": 26,
-      "distinct_dates": 26,
+      "cohort": "daily_late",
+      "common_cases": 17,
+      "distinct_dates": 17,
       "duplicate_cases": 0,
-      "metric": "high",
+      "metric": "low",
       "metrics": [
         {
-          "bias_f": -1.9231,
-          "mae_f": 2.8462,
-          "n": 26,
+          "bias_f": 0.5882,
+          "mae_f": 1.5294,
+          "n": 17,
           "provider": "nws",
-          "within_1f": 0.2692,
-          "within_2f": 0.4615
+          "within_1f": 0.5294,
+          "within_2f": 0.8235
         },
         {
-          "bias_f": -3.2692,
-          "mae_f": 3.2692,
-          "n": 26,
+          "bias_f": -0.8529,
+          "mae_f": 2.1824,
+          "n": 17,
           "provider": "open_meteo",
-          "within_1f": 0.0385,
-          "within_2f": 0.2692
+          "within_1f": 0.3529,
+          "within_2f": 0.5294
         },
         {
-          "bias_f": -1.25,
-          "mae_f": 3.0985,
-          "n": 26,
+          "bias_f": 1.73,
+          "mae_f": 2.5982,
+          "n": 17,
           "provider": "openweathermap",
-          "within_1f": 0.1923,
-          "within_2f": 0.3846
+          "within_1f": 0.2941,
+          "within_2f": 0.4706
         },
         {
-          "bias_f": -2.4254,
-          "mae_f": 3.0446,
-          "n": 26,
+          "bias_f": 1.5753,
+          "mae_f": 1.9941,
+          "n": 17,
           "provider": "pirate_weather",
-          "within_1f": 0.0769,
-          "within_2f": 0.1923
+          "within_1f": 0.2941,
+          "within_2f": 0.5294
         },
         {
-          "bias_f": -2.9692,
-          "mae_f": 3.2077,
-          "n": 26,
+          "bias_f": 1.6294,
+          "mae_f": 2.0176,
+          "n": 17,
           "provider": "visual_crossing",
-          "within_1f": 0.0385,
-          "within_2f": 0.1923
+          "within_1f": 0.2941,
+          "within_2f": 0.6471
         }
       ],
       "missing_provider_cases": 0,
@@ -2498,6 +1940,378 @@
         "visual_crossing"
       ],
       "station_id": "dallas_fort_worth",
+      "status": "scored"
+    },
+    {
+      "candidate_cases": 17,
+      "capture_time_mismatch_cases": 0,
+      "cohort": "daily_late",
+      "common_cases": 17,
+      "distinct_dates": 17,
+      "duplicate_cases": 0,
+      "metric": "low",
+      "metrics": [
+        {
+          "bias_f": -0.0588,
+          "mae_f": 2.0588,
+          "n": 17,
+          "provider": "nws",
+          "within_1f": 0.4118,
+          "within_2f": 0.5294
+        },
+        {
+          "bias_f": -2.3353,
+          "mae_f": 3.3588,
+          "n": 17,
+          "provider": "open_meteo",
+          "within_1f": 0.1765,
+          "within_2f": 0.2941
+        },
+        {
+          "bias_f": 0.6906,
+          "mae_f": 2.78,
+          "n": 17,
+          "provider": "openweathermap",
+          "within_1f": 0.2941,
+          "within_2f": 0.4118
+        },
+        {
+          "bias_f": -0.0982,
+          "mae_f": 1.8159,
+          "n": 17,
+          "provider": "pirate_weather",
+          "within_1f": 0.2941,
+          "within_2f": 0.5882
+        },
+        {
+          "bias_f": 1.3529,
+          "mae_f": 2.6588,
+          "n": 17,
+          "provider": "visual_crossing",
+          "within_1f": 0.1176,
+          "within_2f": 0.3529
+        }
+      ],
+      "missing_provider_cases": 0,
+      "outcome_source": "kalshi_settlement:The Weather Company",
+      "providers": [
+        "nws",
+        "open_meteo",
+        "openweathermap",
+        "pirate_weather",
+        "visual_crossing"
+      ],
+      "station_id": "los_angeles_lax",
+      "status": "scored"
+    },
+    {
+      "candidate_cases": 16,
+      "capture_time_mismatch_cases": 0,
+      "cohort": "daily_late",
+      "common_cases": 16,
+      "distinct_dates": 16,
+      "duplicate_cases": 0,
+      "metric": "low",
+      "metrics": [
+        {
+          "bias_f": -0.25,
+          "mae_f": 1.25,
+          "n": 16,
+          "provider": "nws",
+          "within_1f": 0.625,
+          "within_2f": 0.875
+        },
+        {
+          "bias_f": -3.0063,
+          "mae_f": 3.1563,
+          "n": 16,
+          "provider": "open_meteo",
+          "within_1f": 0.125,
+          "within_2f": 0.25
+        },
+        {
+          "bias_f": -1.7225,
+          "mae_f": 2.2938,
+          "n": 16,
+          "provider": "openweathermap",
+          "within_1f": 0.4375,
+          "within_2f": 0.6875
+        },
+        {
+          "bias_f": 0.3938,
+          "mae_f": 1.2888,
+          "n": 16,
+          "provider": "pirate_weather",
+          "within_1f": 0.3125,
+          "within_2f": 0.8125
+        },
+        {
+          "bias_f": -0.2438,
+          "mae_f": 1.1938,
+          "n": 16,
+          "provider": "visual_crossing",
+          "within_1f": 0.5,
+          "within_2f": 0.9375
+        }
+      ],
+      "missing_provider_cases": 0,
+      "outcome_source": "kalshi_settlement:The Weather Company",
+      "providers": [
+        "nws",
+        "open_meteo",
+        "openweathermap",
+        "pirate_weather",
+        "visual_crossing"
+      ],
+      "station_id": "miami_international",
+      "status": "scored"
+    },
+    {
+      "candidate_cases": 16,
+      "capture_time_mismatch_cases": 0,
+      "cohort": "daily_late",
+      "common_cases": 15,
+      "distinct_dates": 15,
+      "duplicate_cases": 0,
+      "metric": "low",
+      "metrics": [
+        {
+          "bias_f": 0.4,
+          "mae_f": 1.6,
+          "n": 15,
+          "provider": "nws",
+          "within_1f": 0.4,
+          "within_2f": 0.7333
+        },
+        {
+          "bias_f": -5.0,
+          "mae_f": 5.0,
+          "n": 15,
+          "provider": "open_meteo",
+          "within_1f": 0,
+          "within_2f": 0.1333
+        },
+        {
+          "bias_f": 0.218,
+          "mae_f": 2.3527,
+          "n": 15,
+          "provider": "openweathermap",
+          "within_1f": 0.3333,
+          "within_2f": 0.6
+        },
+        {
+          "bias_f": 0.5613,
+          "mae_f": 1.92,
+          "n": 15,
+          "provider": "pirate_weather",
+          "within_1f": 0.3333,
+          "within_2f": 0.5333
+        },
+        {
+          "bias_f": -0.9867,
+          "mae_f": 1.6667,
+          "n": 15,
+          "provider": "visual_crossing",
+          "within_1f": 0.3333,
+          "within_2f": 0.6667
+        }
+      ],
+      "missing_provider_cases": 1,
+      "outcome_source": "kalshi_settlement:The Weather Company",
+      "providers": [
+        "nws",
+        "open_meteo",
+        "openweathermap",
+        "pirate_weather",
+        "visual_crossing"
+      ],
+      "station_id": "nyc_central_park",
+      "status": "scored"
+    },
+    {
+      "candidate_cases": 17,
+      "capture_time_mismatch_cases": 0,
+      "cohort": "daily_late",
+      "common_cases": 17,
+      "distinct_dates": 17,
+      "duplicate_cases": 0,
+      "metric": "low",
+      "metrics": [
+        {
+          "bias_f": 0.4118,
+          "mae_f": 1.0,
+          "n": 17,
+          "provider": "nws",
+          "within_1f": 0.8235,
+          "within_2f": 1
+        },
+        {
+          "bias_f": -0.3706,
+          "mae_f": 1.8059,
+          "n": 17,
+          "provider": "open_meteo",
+          "within_1f": 0.1765,
+          "within_2f": 0.7647
+        },
+        {
+          "bias_f": -1.87,
+          "mae_f": 2.2571,
+          "n": 17,
+          "provider": "openweathermap",
+          "within_1f": 0.1765,
+          "within_2f": 0.6471
+        },
+        {
+          "bias_f": 0.1553,
+          "mae_f": 0.8953,
+          "n": 17,
+          "provider": "pirate_weather",
+          "within_1f": 0.5882,
+          "within_2f": 0.9412
+        },
+        {
+          "bias_f": 3.6353,
+          "mae_f": 3.6588,
+          "n": 17,
+          "provider": "visual_crossing",
+          "within_1f": 0.1176,
+          "within_2f": 0.1765
+        }
+      ],
+      "missing_provider_cases": 0,
+      "outcome_source": "kalshi_settlement:The Weather Company",
+      "providers": [
+        "nws",
+        "open_meteo",
+        "openweathermap",
+        "pirate_weather",
+        "visual_crossing"
+      ],
+      "station_id": "san_francisco_sfo",
+      "status": "scored"
+    },
+    {
+      "candidate_cases": 17,
+      "capture_time_mismatch_cases": 0,
+      "cohort": "daily_late",
+      "common_cases": 17,
+      "distinct_dates": 17,
+      "duplicate_cases": 0,
+      "metric": "low",
+      "metrics": [
+        {
+          "bias_f": -0.1765,
+          "mae_f": 1.5882,
+          "n": 17,
+          "provider": "nws",
+          "within_1f": 0.5294,
+          "within_2f": 0.7647
+        },
+        {
+          "bias_f": -1.8176,
+          "mae_f": 2.5824,
+          "n": 17,
+          "provider": "open_meteo",
+          "within_1f": 0.3529,
+          "within_2f": 0.5294
+        },
+        {
+          "bias_f": 1.1588,
+          "mae_f": 2.4918,
+          "n": 17,
+          "provider": "openweathermap",
+          "within_1f": 0.2353,
+          "within_2f": 0.5882
+        },
+        {
+          "bias_f": 0.3882,
+          "mae_f": 1.3482,
+          "n": 17,
+          "provider": "pirate_weather",
+          "within_1f": 0.5882,
+          "within_2f": 0.7647
+        },
+        {
+          "bias_f": 0.6412,
+          "mae_f": 1.3118,
+          "n": 17,
+          "provider": "visual_crossing",
+          "within_1f": 0.5882,
+          "within_2f": 0.8235
+        }
+      ],
+      "missing_provider_cases": 0,
+      "outcome_source": "kalshi_settlement:The Weather Company",
+      "providers": [
+        "nws",
+        "open_meteo",
+        "openweathermap",
+        "pirate_weather",
+        "visual_crossing"
+      ],
+      "station_id": "seattle_tacoma",
+      "status": "scored"
+    },
+    {
+      "candidate_cases": 219,
+      "capture_time_mismatch_cases": 2,
+      "cohort": "market_late",
+      "common_cases": 217,
+      "distinct_dates": 28,
+      "duplicate_cases": 0,
+      "metric": "high",
+      "metrics": [
+        {
+          "bias_f": -0.8848,
+          "mae_f": 1.7419,
+          "n": 217,
+          "provider": "nws",
+          "within_1f": 0.4977,
+          "within_2f": 0.7512
+        },
+        {
+          "bias_f": -2.2194,
+          "mae_f": 2.8544,
+          "n": 217,
+          "provider": "open_meteo",
+          "within_1f": 0.1889,
+          "within_2f": 0.3594
+        },
+        {
+          "bias_f": -0.1891,
+          "mae_f": 2.2359,
+          "n": 217,
+          "provider": "openweathermap",
+          "within_1f": 0.2903,
+          "within_2f": 0.5576
+        },
+        {
+          "bias_f": -1.3788,
+          "mae_f": 1.973,
+          "n": 217,
+          "provider": "pirate_weather",
+          "within_1f": 0.2903,
+          "within_2f": 0.5484
+        },
+        {
+          "bias_f": -1.9544,
+          "mae_f": 2.2005,
+          "n": 217,
+          "provider": "visual_crossing",
+          "within_1f": 0.2166,
+          "within_2f": 0.5023
+        }
+      ],
+      "missing_provider_cases": 0,
+      "outcome_source": "kalshi_settlement:The Weather Company",
+      "providers": [
+        "nws",
+        "open_meteo",
+        "openweathermap",
+        "pirate_weather",
+        "visual_crossing"
+      ],
+      "station_id": "all",
       "status": "scored"
     },
     {
@@ -2510,44 +2324,230 @@
       "metric": "high",
       "metrics": [
         {
-          "bias_f": -0.1852,
-          "mae_f": 1.2222,
+          "bias_f": -1.1111,
+          "mae_f": 1.8519,
           "n": 27,
           "provider": "nws",
-          "within_1f": 0.7037,
-          "within_2f": 0.8519
+          "within_1f": 0.4444,
+          "within_2f": 0.6667
         },
         {
-          "bias_f": -0.3333,
-          "mae_f": 2.8815,
+          "bias_f": -2.9963,
+          "mae_f": 3.0333,
           "n": 27,
           "provider": "open_meteo",
+          "within_1f": 0.1481,
+          "within_2f": 0.2963
+        },
+        {
+          "bias_f": -1.1041,
+          "mae_f": 2.1085,
+          "n": 27,
+          "provider": "openweathermap",
+          "within_1f": 0.3333,
+          "within_2f": 0.6296
+        },
+        {
+          "bias_f": -1.4511,
+          "mae_f": 2.0059,
+          "n": 27,
+          "provider": "pirate_weather",
+          "within_1f": 0.3333,
+          "within_2f": 0.4815
+        },
+        {
+          "bias_f": -2.4778,
+          "mae_f": 2.537,
+          "n": 27,
+          "provider": "visual_crossing",
+          "within_1f": 0.1852,
+          "within_2f": 0.4074
+        }
+      ],
+      "missing_provider_cases": 0,
+      "outcome_source": "kalshi_settlement:The Weather Company",
+      "providers": [
+        "nws",
+        "open_meteo",
+        "openweathermap",
+        "pirate_weather",
+        "visual_crossing"
+      ],
+      "station_id": "boston_logan",
+      "status": "scored"
+    },
+    {
+      "candidate_cases": 27,
+      "capture_time_mismatch_cases": 1,
+      "cohort": "market_late",
+      "common_cases": 26,
+      "distinct_dates": 26,
+      "duplicate_cases": 0,
+      "metric": "high",
+      "metrics": [
+        {
+          "bias_f": -0.5385,
+          "mae_f": 1.8462,
+          "n": 26,
+          "provider": "nws",
+          "within_1f": 0.3846,
+          "within_2f": 0.7308
+        },
+        {
+          "bias_f": -2.2346,
+          "mae_f": 2.65,
+          "n": 26,
+          "provider": "open_meteo",
+          "within_1f": 0.3462,
+          "within_2f": 0.5
+        },
+        {
+          "bias_f": -0.4923,
+          "mae_f": 2.3415,
+          "n": 26,
+          "provider": "openweathermap",
+          "within_1f": 0.1538,
+          "within_2f": 0.4615
+        },
+        {
+          "bias_f": -0.8385,
+          "mae_f": 1.9423,
+          "n": 26,
+          "provider": "pirate_weather",
+          "within_1f": 0.3462,
+          "within_2f": 0.5385
+        },
+        {
+          "bias_f": -1.95,
+          "mae_f": 2.3192,
+          "n": 26,
+          "provider": "visual_crossing",
+          "within_1f": 0.2308,
+          "within_2f": 0.4615
+        }
+      ],
+      "missing_provider_cases": 0,
+      "outcome_source": "kalshi_settlement:The Weather Company",
+      "providers": [
+        "nws",
+        "open_meteo",
+        "openweathermap",
+        "pirate_weather",
+        "visual_crossing"
+      ],
+      "station_id": "chicago_midway",
+      "status": "scored"
+    },
+    {
+      "candidate_cases": 27,
+      "capture_time_mismatch_cases": 0,
+      "cohort": "market_late",
+      "common_cases": 27,
+      "distinct_dates": 27,
+      "duplicate_cases": 0,
+      "metric": "high",
+      "metrics": [
+        {
+          "bias_f": -1.9259,
+          "mae_f": 2.8148,
+          "n": 27,
+          "provider": "nws",
+          "within_1f": 0.2593,
+          "within_2f": 0.4815
+        },
+        {
+          "bias_f": -3.3963,
+          "mae_f": 3.3963,
+          "n": 27,
+          "provider": "open_meteo",
+          "within_1f": 0.037,
+          "within_2f": 0.2593
+        },
+        {
+          "bias_f": -1.0815,
+          "mae_f": 3.1059,
+          "n": 27,
+          "provider": "openweathermap",
           "within_1f": 0.1852,
           "within_2f": 0.3704
         },
         {
-          "bias_f": 0.4874,
-          "mae_f": 1.8081,
-          "n": 27,
-          "provider": "openweathermap",
-          "within_1f": 0.4444,
-          "within_2f": 0.5556
-        },
-        {
-          "bias_f": -1.0693,
-          "mae_f": 1.5041,
+          "bias_f": -2.4067,
+          "mae_f": 3.003,
           "n": 27,
           "provider": "pirate_weather",
-          "within_1f": 0.4074,
-          "within_2f": 0.8148
+          "within_1f": 0.0741,
+          "within_2f": 0.2222
         },
         {
-          "bias_f": -1.8259,
-          "mae_f": 1.937,
+          "bias_f": -2.9556,
+          "mae_f": 3.1852,
           "n": 27,
           "provider": "visual_crossing",
-          "within_1f": 0.2222,
-          "within_2f": 0.5926
+          "within_1f": 0.037,
+          "within_2f": 0.1852
+        }
+      ],
+      "missing_provider_cases": 0,
+      "outcome_source": "kalshi_settlement:The Weather Company",
+      "providers": [
+        "nws",
+        "open_meteo",
+        "openweathermap",
+        "pirate_weather",
+        "visual_crossing"
+      ],
+      "station_id": "dallas_fort_worth",
+      "status": "scored"
+    },
+    {
+      "candidate_cases": 28,
+      "capture_time_mismatch_cases": 0,
+      "cohort": "market_late",
+      "common_cases": 28,
+      "distinct_dates": 28,
+      "duplicate_cases": 0,
+      "metric": "high",
+      "metrics": [
+        {
+          "bias_f": -0.1429,
+          "mae_f": 1.2143,
+          "n": 28,
+          "provider": "nws",
+          "within_1f": 0.7143,
+          "within_2f": 0.8571
+        },
+        {
+          "bias_f": -0.3464,
+          "mae_f": 2.8036,
+          "n": 28,
+          "provider": "open_meteo",
+          "within_1f": 0.2143,
+          "within_2f": 0.3929
+        },
+        {
+          "bias_f": 0.4857,
+          "mae_f": 1.7593,
+          "n": 28,
+          "provider": "openweathermap",
+          "within_1f": 0.4643,
+          "within_2f": 0.5714
+        },
+        {
+          "bias_f": -0.9871,
+          "mae_f": 1.4943,
+          "n": 28,
+          "provider": "pirate_weather",
+          "within_1f": 0.3929,
+          "within_2f": 0.8214
+        },
+        {
+          "bias_f": -1.775,
+          "mae_f": 1.8821,
+          "n": 28,
+          "provider": "visual_crossing",
+          "within_1f": 0.25,
+          "within_2f": 0.6071
         }
       ],
       "missing_provider_cases": 0,
@@ -2563,8 +2563,70 @@
       "status": "scored"
     },
     {
-      "candidate_cases": 26,
+      "candidate_cases": 27,
       "capture_time_mismatch_cases": 0,
+      "cohort": "market_late",
+      "common_cases": 27,
+      "distinct_dates": 27,
+      "duplicate_cases": 0,
+      "metric": "high",
+      "metrics": [
+        {
+          "bias_f": -0.4815,
+          "mae_f": 1.3704,
+          "n": 27,
+          "provider": "nws",
+          "within_1f": 0.6296,
+          "within_2f": 0.7778
+        },
+        {
+          "bias_f": -3.1444,
+          "mae_f": 3.2778,
+          "n": 27,
+          "provider": "open_meteo",
+          "within_1f": 0.1481,
+          "within_2f": 0.2593
+        },
+        {
+          "bias_f": -0.6826,
+          "mae_f": 1.4819,
+          "n": 27,
+          "provider": "openweathermap",
+          "within_1f": 0.4815,
+          "within_2f": 0.8148
+        },
+        {
+          "bias_f": -1.0896,
+          "mae_f": 1.4163,
+          "n": 27,
+          "provider": "pirate_weather",
+          "within_1f": 0.3704,
+          "within_2f": 0.7037
+        },
+        {
+          "bias_f": -1.8963,
+          "mae_f": 2.0148,
+          "n": 27,
+          "provider": "visual_crossing",
+          "within_1f": 0.1852,
+          "within_2f": 0.5185
+        }
+      ],
+      "missing_provider_cases": 0,
+      "outcome_source": "kalshi_settlement:The Weather Company",
+      "providers": [
+        "nws",
+        "open_meteo",
+        "openweathermap",
+        "pirate_weather",
+        "visual_crossing"
+      ],
+      "station_id": "miami_international",
+      "status": "scored"
+    },
+    {
+      "candidate_cases": 27,
+      "capture_time_mismatch_cases": 1,
       "cohort": "market_late",
       "common_cases": 26,
       "distinct_dates": 26,
@@ -2572,416 +2634,354 @@
       "metric": "high",
       "metrics": [
         {
-          "bias_f": -0.4615,
-          "mae_f": 1.3846,
+          "bias_f": -1.0769,
+          "mae_f": 1.4615,
+          "n": 26,
+          "provider": "nws",
+          "within_1f": 0.4615,
+          "within_2f": 0.9231
+        },
+        {
+          "bias_f": -2.9231,
+          "mae_f": 3.0538,
+          "n": 26,
+          "provider": "open_meteo",
+          "within_1f": 0.0769,
+          "within_2f": 0.3077
+        },
+        {
+          "bias_f": -0.5885,
+          "mae_f": 1.88,
+          "n": 26,
+          "provider": "openweathermap",
+          "within_1f": 0.3077,
+          "within_2f": 0.5769
+        },
+        {
+          "bias_f": -1.21,
+          "mae_f": 1.6538,
+          "n": 26,
+          "provider": "pirate_weather",
+          "within_1f": 0.3077,
+          "within_2f": 0.5769
+        },
+        {
+          "bias_f": -1.9577,
+          "mae_f": 2.15,
+          "n": 26,
+          "provider": "visual_crossing",
+          "within_1f": 0.1154,
+          "within_2f": 0.5
+        }
+      ],
+      "missing_provider_cases": 0,
+      "outcome_source": "kalshi_settlement:The Weather Company",
+      "providers": [
+        "nws",
+        "open_meteo",
+        "openweathermap",
+        "pirate_weather",
+        "visual_crossing"
+      ],
+      "station_id": "nyc_central_park",
+      "status": "scored"
+    },
+    {
+      "candidate_cases": 28,
+      "capture_time_mismatch_cases": 0,
+      "cohort": "market_late",
+      "common_cases": 28,
+      "distinct_dates": 28,
+      "duplicate_cases": 0,
+      "metric": "high",
+      "metrics": [
+        {
+          "bias_f": -0.8214,
+          "mae_f": 1.9643,
+          "n": 28,
+          "provider": "nws",
+          "within_1f": 0.3929,
+          "within_2f": 0.7143
+        },
+        {
+          "bias_f": -0.8964,
+          "mae_f": 2.175,
+          "n": 28,
+          "provider": "open_meteo",
+          "within_1f": 0.3214,
+          "within_2f": 0.4643
+        },
+        {
+          "bias_f": 1.0357,
+          "mae_f": 2.9379,
+          "n": 28,
+          "provider": "openweathermap",
+          "within_1f": 0.1429,
+          "within_2f": 0.4643
+        },
+        {
+          "bias_f": -1.4468,
+          "mae_f": 2.4468,
+          "n": 28,
+          "provider": "pirate_weather",
+          "within_1f": 0.1071,
+          "within_2f": 0.3571
+        },
+        {
+          "bias_f": -1.3357,
+          "mae_f": 1.9214,
+          "n": 28,
+          "provider": "visual_crossing",
+          "within_1f": 0.3214,
+          "within_2f": 0.5357
+        }
+      ],
+      "missing_provider_cases": 0,
+      "outcome_source": "kalshi_settlement:The Weather Company",
+      "providers": [
+        "nws",
+        "open_meteo",
+        "openweathermap",
+        "pirate_weather",
+        "visual_crossing"
+      ],
+      "station_id": "san_francisco_sfo",
+      "status": "scored"
+    },
+    {
+      "candidate_cases": 28,
+      "capture_time_mismatch_cases": 0,
+      "cohort": "market_late",
+      "common_cases": 28,
+      "distinct_dates": 28,
+      "duplicate_cases": 0,
+      "metric": "high",
+      "metrics": [
+        {
+          "bias_f": -1.0,
+          "mae_f": 1.4286,
+          "n": 28,
+          "provider": "nws",
+          "within_1f": 0.6786,
+          "within_2f": 0.8571
+        },
+        {
+          "bias_f": -1.9714,
+          "mae_f": 2.4857,
+          "n": 28,
+          "provider": "open_meteo",
+          "within_1f": 0.2143,
+          "within_2f": 0.3929
+        },
+        {
+          "bias_f": 0.7825,
+          "mae_f": 2.2539,
+          "n": 28,
+          "provider": "openweathermap",
+          "within_1f": 0.25,
+          "within_2f": 0.5714
+        },
+        {
+          "bias_f": -1.5789,
+          "mae_f": 1.8146,
+          "n": 28,
+          "provider": "pirate_weather",
+          "within_1f": 0.3929,
+          "within_2f": 0.6786
+        },
+        {
+          "bias_f": -1.3393,
+          "mae_f": 1.6393,
+          "n": 28,
+          "provider": "visual_crossing",
+          "within_1f": 0.3929,
+          "within_2f": 0.7857
+        }
+      ],
+      "missing_provider_cases": 0,
+      "outcome_source": "kalshi_settlement:The Weather Company",
+      "providers": [
+        "nws",
+        "open_meteo",
+        "openweathermap",
+        "pirate_weather",
+        "visual_crossing"
+      ],
+      "station_id": "seattle_tacoma",
+      "status": "scored"
+    },
+    {
+      "candidate_cases": 219,
+      "capture_time_mismatch_cases": 2,
+      "cohort": "market_late",
+      "common_cases": 217,
+      "distinct_dates": 28,
+      "duplicate_cases": 0,
+      "metric": "low",
+      "metrics": [
+        {
+          "bias_f": 0.318,
+          "mae_f": 1.6267,
+          "n": 217,
+          "provider": "nws",
+          "within_1f": 0.5668,
+          "within_2f": 0.7696
+        },
+        {
+          "bias_f": -1.9539,
+          "mae_f": 2.9189,
+          "n": 217,
+          "provider": "open_meteo",
+          "within_1f": 0.2304,
+          "within_2f": 0.4286
+        },
+        {
+          "bias_f": 0.3908,
+          "mae_f": 2.5076,
+          "n": 217,
+          "provider": "openweathermap",
+          "within_1f": 0.2765,
+          "within_2f": 0.5023
+        },
+        {
+          "bias_f": 0.4536,
+          "mae_f": 1.5841,
+          "n": 217,
+          "provider": "pirate_weather",
+          "within_1f": 0.4055,
+          "within_2f": 0.7051
+        },
+        {
+          "bias_f": 0.8221,
+          "mae_f": 2.0378,
+          "n": 217,
+          "provider": "visual_crossing",
+          "within_1f": 0.3226,
+          "within_2f": 0.6037
+        }
+      ],
+      "missing_provider_cases": 0,
+      "outcome_source": "kalshi_settlement:The Weather Company",
+      "providers": [
+        "nws",
+        "open_meteo",
+        "openweathermap",
+        "pirate_weather",
+        "visual_crossing"
+      ],
+      "station_id": "all",
+      "status": "scored"
+    },
+    {
+      "candidate_cases": 27,
+      "capture_time_mismatch_cases": 0,
+      "cohort": "market_late",
+      "common_cases": 27,
+      "distinct_dates": 27,
+      "duplicate_cases": 0,
+      "metric": "low",
+      "metrics": [
+        {
+          "bias_f": 1.4074,
+          "mae_f": 1.9259,
+          "n": 27,
+          "provider": "nws",
+          "within_1f": 0.4444,
+          "within_2f": 0.6667
+        },
+        {
+          "bias_f": -2.2222,
+          "mae_f": 2.8296,
+          "n": 27,
+          "provider": "open_meteo",
+          "within_1f": 0.1481,
+          "within_2f": 0.4444
+        },
+        {
+          "bias_f": -1.0374,
+          "mae_f": 1.8344,
+          "n": 27,
+          "provider": "openweathermap",
+          "within_1f": 0.3704,
+          "within_2f": 0.5556
+        },
+        {
+          "bias_f": 0.7678,
+          "mae_f": 1.6107,
+          "n": 27,
+          "provider": "pirate_weather",
+          "within_1f": 0.3704,
+          "within_2f": 0.6667
+        },
+        {
+          "bias_f": 0.3185,
+          "mae_f": 1.4815,
+          "n": 27,
+          "provider": "visual_crossing",
+          "within_1f": 0.3704,
+          "within_2f": 0.7778
+        }
+      ],
+      "missing_provider_cases": 0,
+      "outcome_source": "kalshi_settlement:The Weather Company",
+      "providers": [
+        "nws",
+        "open_meteo",
+        "openweathermap",
+        "pirate_weather",
+        "visual_crossing"
+      ],
+      "station_id": "boston_logan",
+      "status": "scored"
+    },
+    {
+      "candidate_cases": 27,
+      "capture_time_mismatch_cases": 1,
+      "cohort": "market_late",
+      "common_cases": 26,
+      "distinct_dates": 26,
+      "duplicate_cases": 0,
+      "metric": "low",
+      "metrics": [
+        {
+          "bias_f": 0.7692,
+          "mae_f": 1.7692,
           "n": 26,
           "provider": "nws",
           "within_1f": 0.6154,
           "within_2f": 0.7692
         },
         {
-          "bias_f": -3.1115,
-          "mae_f": 3.25,
+          "bias_f": 0.1385,
+          "mae_f": 2.6154,
           "n": 26,
           "provider": "open_meteo",
-          "within_1f": 0.1538,
-          "within_2f": 0.2692
-        },
-        {
-          "bias_f": -0.7854,
-          "mae_f": 1.4623,
-          "n": 26,
-          "provider": "openweathermap",
-          "within_1f": 0.5,
-          "within_2f": 0.8077
-        },
-        {
-          "bias_f": -1.0808,
-          "mae_f": 1.42,
-          "n": 26,
-          "provider": "pirate_weather",
-          "within_1f": 0.3846,
-          "within_2f": 0.6923
-        },
-        {
-          "bias_f": -1.8885,
-          "mae_f": 2.0115,
-          "n": 26,
-          "provider": "visual_crossing",
-          "within_1f": 0.1923,
-          "within_2f": 0.5385
-        }
-      ],
-      "missing_provider_cases": 0,
-      "outcome_source": "kalshi_settlement:The Weather Company",
-      "providers": [
-        "nws",
-        "open_meteo",
-        "openweathermap",
-        "pirate_weather",
-        "visual_crossing"
-      ],
-      "station_id": "miami_international",
-      "status": "scored"
-    },
-    {
-      "candidate_cases": 26,
-      "capture_time_mismatch_cases": 1,
-      "cohort": "market_late",
-      "common_cases": 25,
-      "distinct_dates": 25,
-      "duplicate_cases": 0,
-      "metric": "high",
-      "metrics": [
-        {
-          "bias_f": -1.04,
-          "mae_f": 1.44,
-          "n": 25,
-          "provider": "nws",
-          "within_1f": 0.48,
-          "within_2f": 0.92
-        },
-        {
-          "bias_f": -2.884,
-          "mae_f": 3.02,
-          "n": 25,
-          "provider": "open_meteo",
-          "within_1f": 0.08,
-          "within_2f": 0.32
-        },
-        {
-          "bias_f": -0.7036,
-          "mae_f": 1.8636,
-          "n": 25,
-          "provider": "openweathermap",
-          "within_1f": 0.32,
-          "within_2f": 0.6
-        },
-        {
-          "bias_f": -1.1996,
-          "mae_f": 1.6612,
-          "n": 25,
-          "provider": "pirate_weather",
-          "within_1f": 0.32,
-          "within_2f": 0.56
-        },
-        {
-          "bias_f": -1.924,
-          "mae_f": 2.124,
-          "n": 25,
-          "provider": "visual_crossing",
-          "within_1f": 0.12,
-          "within_2f": 0.52
-        }
-      ],
-      "missing_provider_cases": 0,
-      "outcome_source": "kalshi_settlement:The Weather Company",
-      "providers": [
-        "nws",
-        "open_meteo",
-        "openweathermap",
-        "pirate_weather",
-        "visual_crossing"
-      ],
-      "station_id": "nyc_central_park",
-      "status": "scored"
-    },
-    {
-      "candidate_cases": 27,
-      "capture_time_mismatch_cases": 0,
-      "cohort": "market_late",
-      "common_cases": 27,
-      "distinct_dates": 27,
-      "duplicate_cases": 0,
-      "metric": "high",
-      "metrics": [
-        {
-          "bias_f": -0.7778,
-          "mae_f": 1.963,
-          "n": 27,
-          "provider": "nws",
-          "within_1f": 0.4074,
-          "within_2f": 0.7037
-        },
-        {
-          "bias_f": -0.9111,
-          "mae_f": 2.237,
-          "n": 27,
-          "provider": "open_meteo",
-          "within_1f": 0.2963,
-          "within_2f": 0.4444
-        },
-        {
-          "bias_f": 1.0907,
-          "mae_f": 3.03,
-          "n": 27,
-          "provider": "openweathermap",
-          "within_1f": 0.1111,
-          "within_2f": 0.4444
-        },
-        {
-          "bias_f": -1.4589,
-          "mae_f": 2.4959,
-          "n": 27,
-          "provider": "pirate_weather",
-          "within_1f": 0.1111,
-          "within_2f": 0.3333
-        },
-        {
-          "bias_f": -1.3667,
-          "mae_f": 1.9741,
-          "n": 27,
-          "provider": "visual_crossing",
-          "within_1f": 0.2963,
-          "within_2f": 0.5185
-        }
-      ],
-      "missing_provider_cases": 0,
-      "outcome_source": "kalshi_settlement:The Weather Company",
-      "providers": [
-        "nws",
-        "open_meteo",
-        "openweathermap",
-        "pirate_weather",
-        "visual_crossing"
-      ],
-      "station_id": "san_francisco_sfo",
-      "status": "scored"
-    },
-    {
-      "candidate_cases": 27,
-      "capture_time_mismatch_cases": 0,
-      "cohort": "market_late",
-      "common_cases": 27,
-      "distinct_dates": 27,
-      "duplicate_cases": 0,
-      "metric": "high",
-      "metrics": [
-        {
-          "bias_f": -0.8889,
-          "mae_f": 1.3333,
-          "n": 27,
-          "provider": "nws",
-          "within_1f": 0.7037,
-          "within_2f": 0.8889
-        },
-        {
-          "bias_f": -1.9444,
-          "mae_f": 2.4778,
-          "n": 27,
-          "provider": "open_meteo",
-          "within_1f": 0.2222,
-          "within_2f": 0.4074
-        },
-        {
-          "bias_f": 0.8259,
-          "mae_f": 2.323,
-          "n": 27,
-          "provider": "openweathermap",
-          "within_1f": 0.2222,
-          "within_2f": 0.5556
-        },
-        {
-          "bias_f": -1.5256,
-          "mae_f": 1.77,
-          "n": 27,
-          "provider": "pirate_weather",
-          "within_1f": 0.4074,
-          "within_2f": 0.7037
-        },
-        {
-          "bias_f": -1.2519,
-          "mae_f": 1.563,
-          "n": 27,
-          "provider": "visual_crossing",
-          "within_1f": 0.4074,
-          "within_2f": 0.8148
-        }
-      ],
-      "missing_provider_cases": 0,
-      "outcome_source": "kalshi_settlement:The Weather Company",
-      "providers": [
-        "nws",
-        "open_meteo",
-        "openweathermap",
-        "pirate_weather",
-        "visual_crossing"
-      ],
-      "station_id": "seattle_tacoma",
-      "status": "scored"
-    },
-    {
-      "candidate_cases": 211,
-      "capture_time_mismatch_cases": 2,
-      "cohort": "market_late",
-      "common_cases": 209,
-      "distinct_dates": 27,
-      "duplicate_cases": 0,
-      "metric": "low",
-      "metrics": [
-        {
-          "bias_f": 0.2919,
-          "mae_f": 1.5933,
-          "n": 209,
-          "provider": "nws",
-          "within_1f": 0.5789,
-          "within_2f": 0.7656
-        },
-        {
-          "bias_f": -1.9603,
-          "mae_f": 2.9163,
-          "n": 209,
-          "provider": "open_meteo",
-          "within_1f": 0.2297,
-          "within_2f": 0.4258
-        },
-        {
-          "bias_f": 0.2789,
-          "mae_f": 2.4304,
-          "n": 209,
-          "provider": "openweathermap",
-          "within_1f": 0.2775,
-          "within_2f": 0.5024
-        },
-        {
-          "bias_f": 0.4272,
-          "mae_f": 1.5481,
-          "n": 209,
-          "provider": "pirate_weather",
-          "within_1f": 0.4067,
-          "within_2f": 0.7081
-        },
-        {
-          "bias_f": 0.8048,
-          "mae_f": 1.9981,
-          "n": 209,
-          "provider": "visual_crossing",
-          "within_1f": 0.3254,
-          "within_2f": 0.6077
-        }
-      ],
-      "missing_provider_cases": 0,
-      "outcome_source": "kalshi_settlement:The Weather Company",
-      "providers": [
-        "nws",
-        "open_meteo",
-        "openweathermap",
-        "pirate_weather",
-        "visual_crossing"
-      ],
-      "station_id": "all",
-      "status": "scored"
-    },
-    {
-      "candidate_cases": 26,
-      "capture_time_mismatch_cases": 0,
-      "cohort": "market_late",
-      "common_cases": 26,
-      "distinct_dates": 26,
-      "duplicate_cases": 0,
-      "metric": "low",
-      "metrics": [
-        {
-          "bias_f": 1.4231,
-          "mae_f": 1.9615,
-          "n": 26,
-          "provider": "nws",
-          "within_1f": 0.4231,
-          "within_2f": 0.6538
-        },
-        {
-          "bias_f": -2.3038,
-          "mae_f": 2.9346,
-          "n": 26,
-          "provider": "open_meteo",
-          "within_1f": 0.1154,
+          "within_1f": 0.3077,
           "within_2f": 0.4231
         },
         {
-          "bias_f": -1.0331,
-          "mae_f": 1.8608,
+          "bias_f": 1.9788,
+          "mae_f": 2.4781,
           "n": 26,
           "provider": "openweathermap",
+          "within_1f": 0.4231,
+          "within_2f": 0.6923
+        },
+        {
+          "bias_f": 1.0604,
+          "mae_f": 1.8358,
+          "n": 26,
+          "provider": "pirate_weather",
+          "within_1f": 0.4231,
+          "within_2f": 0.7308
+        },
+        {
+          "bias_f": 0.8192,
+          "mae_f": 1.8192,
+          "n": 26,
+          "provider": "visual_crossing",
           "within_1f": 0.3846,
-          "within_2f": 0.5385
-        },
-        {
-          "bias_f": 0.7846,
-          "mae_f": 1.66,
-          "n": 26,
-          "provider": "pirate_weather",
-          "within_1f": 0.3462,
-          "within_2f": 0.6538
-        },
-        {
-          "bias_f": 0.3077,
-          "mae_f": 1.5154,
-          "n": 26,
-          "provider": "visual_crossing",
-          "within_1f": 0.3462,
-          "within_2f": 0.7692
-        }
-      ],
-      "missing_provider_cases": 0,
-      "outcome_source": "kalshi_settlement:The Weather Company",
-      "providers": [
-        "nws",
-        "open_meteo",
-        "openweathermap",
-        "pirate_weather",
-        "visual_crossing"
-      ],
-      "station_id": "boston_logan",
-      "status": "scored"
-    },
-    {
-      "candidate_cases": 26,
-      "capture_time_mismatch_cases": 1,
-      "cohort": "market_late",
-      "common_cases": 25,
-      "distinct_dates": 25,
-      "duplicate_cases": 0,
-      "metric": "low",
-      "metrics": [
-        {
-          "bias_f": 0.44,
-          "mae_f": 1.48,
-          "n": 25,
-          "provider": "nws",
-          "within_1f": 0.64,
-          "within_2f": 0.8
-        },
-        {
-          "bias_f": 0.02,
-          "mae_f": 2.596,
-          "n": 25,
-          "provider": "open_meteo",
-          "within_1f": 0.32,
-          "within_2f": 0.44
-        },
-        {
-          "bias_f": 1.1324,
-          "mae_f": 1.6516,
-          "n": 25,
-          "provider": "openweathermap",
-          "within_1f": 0.44,
-          "within_2f": 0.72
-        },
-        {
-          "bias_f": 0.6616,
-          "mae_f": 1.468,
-          "n": 25,
-          "provider": "pirate_weather",
-          "within_1f": 0.44,
-          "within_2f": 0.76
-        },
-        {
-          "bias_f": 0.56,
-          "mae_f": 1.6,
-          "n": 25,
-          "provider": "visual_crossing",
-          "within_1f": 0.4,
-          "within_2f": 0.76
+          "within_2f": 0.7308
         }
       ],
       "missing_provider_cases": 0,
@@ -2997,53 +2997,53 @@
       "status": "scored"
     },
     {
-      "candidate_cases": 26,
+      "candidate_cases": 27,
       "capture_time_mismatch_cases": 0,
       "cohort": "market_late",
-      "common_cases": 26,
-      "distinct_dates": 26,
+      "common_cases": 27,
+      "distinct_dates": 27,
       "duplicate_cases": 0,
       "metric": "low",
       "metrics": [
         {
-          "bias_f": 0.8846,
-          "mae_f": 1.8077,
-          "n": 26,
+          "bias_f": 0.9259,
+          "mae_f": 1.8148,
+          "n": 27,
           "provider": "nws",
-          "within_1f": 0.5,
-          "within_2f": 0.7308
+          "within_1f": 0.4815,
+          "within_2f": 0.7407
         },
         {
-          "bias_f": -0.4885,
-          "mae_f": 1.6731,
-          "n": 26,
+          "bias_f": -0.5148,
+          "mae_f": 1.6556,
+          "n": 27,
           "provider": "open_meteo",
-          "within_1f": 0.4615,
-          "within_2f": 0.6923
+          "within_1f": 0.4444,
+          "within_2f": 0.7037
         },
         {
-          "bias_f": 1.4769,
-          "mae_f": 3.3085,
-          "n": 26,
+          "bias_f": 1.6237,
+          "mae_f": 3.3874,
+          "n": 27,
           "provider": "openweathermap",
-          "within_1f": 0.3077,
-          "within_2f": 0.3462
+          "within_1f": 0.2963,
+          "within_2f": 0.3333
         },
         {
-          "bias_f": 1.5385,
-          "mae_f": 2.1577,
-          "n": 26,
+          "bias_f": 1.5844,
+          "mae_f": 2.1807,
+          "n": 27,
           "provider": "pirate_weather",
-          "within_1f": 0.2308,
-          "within_2f": 0.4231
+          "within_1f": 0.2222,
+          "within_2f": 0.4074
         },
         {
-          "bias_f": 1.5308,
-          "mae_f": 2.1,
-          "n": 26,
+          "bias_f": 1.5444,
+          "mae_f": 2.0926,
+          "n": 27,
           "provider": "visual_crossing",
-          "within_1f": 0.1923,
-          "within_2f": 0.5
+          "within_1f": 0.1852,
+          "within_2f": 0.5185
         }
       ],
       "missing_provider_cases": 0,
@@ -3059,53 +3059,53 @@
       "status": "scored"
     },
     {
-      "candidate_cases": 27,
+      "candidate_cases": 28,
       "capture_time_mismatch_cases": 0,
       "cohort": "market_late",
-      "common_cases": 27,
-      "distinct_dates": 27,
+      "common_cases": 28,
+      "distinct_dates": 28,
       "duplicate_cases": 0,
       "metric": "low",
       "metrics": [
         {
-          "bias_f": 0.1852,
-          "mae_f": 1.963,
-          "n": 27,
+          "bias_f": 0.1786,
+          "mae_f": 1.8929,
+          "n": 28,
           "provider": "nws",
-          "within_1f": 0.4074,
-          "within_2f": 0.5926
+          "within_1f": 0.4286,
+          "within_2f": 0.6071
         },
         {
-          "bias_f": -1.9889,
-          "mae_f": 2.7222,
-          "n": 27,
+          "bias_f": -1.95,
+          "mae_f": 2.6571,
+          "n": 28,
           "provider": "open_meteo",
-          "within_1f": 0.3333,
-          "within_2f": 0.4074
+          "within_1f": 0.3571,
+          "within_2f": 0.4286
         },
         {
-          "bias_f": 1.3859,
-          "mae_f": 2.8296,
-          "n": 27,
+          "bias_f": 1.3611,
+          "mae_f": 2.7532,
+          "n": 28,
           "provider": "openweathermap",
-          "within_1f": 0.1111,
-          "within_2f": 0.3704
+          "within_1f": 0.1429,
+          "within_2f": 0.3929
         },
         {
-          "bias_f": 0.0067,
-          "mae_f": 1.7778,
-          "n": 27,
+          "bias_f": 0.0254,
+          "mae_f": 1.7332,
+          "n": 28,
           "provider": "pirate_weather",
-          "within_1f": 0.2963,
-          "within_2f": 0.6296
+          "within_1f": 0.3214,
+          "within_2f": 0.6429
         },
         {
-          "bias_f": 1.5481,
-          "mae_f": 2.4444,
-          "n": 27,
+          "bias_f": 1.5821,
+          "mae_f": 2.4464,
+          "n": 28,
           "provider": "visual_crossing",
-          "within_1f": 0.2222,
-          "within_2f": 0.4444
+          "within_1f": 0.2143,
+          "within_2f": 0.4286
         }
       ],
       "missing_provider_cases": 0,
@@ -3121,53 +3121,53 @@
       "status": "scored"
     },
     {
-      "candidate_cases": 26,
+      "candidate_cases": 27,
       "capture_time_mismatch_cases": 0,
       "cohort": "market_late",
-      "common_cases": 26,
-      "distinct_dates": 26,
+      "common_cases": 27,
+      "distinct_dates": 27,
       "duplicate_cases": 0,
       "metric": "low",
       "metrics": [
         {
-          "bias_f": -0.0385,
-          "mae_f": 1.1923,
-          "n": 26,
+          "bias_f": -0.1111,
+          "mae_f": 1.2222,
+          "n": 27,
           "provider": "nws",
-          "within_1f": 0.6923,
-          "within_2f": 0.8462
+          "within_1f": 0.6667,
+          "within_2f": 0.8519
         },
         {
-          "bias_f": -3.1269,
-          "mae_f": 3.25,
-          "n": 26,
+          "bias_f": -3.1741,
+          "mae_f": 3.2926,
+          "n": 27,
           "provider": "open_meteo",
-          "within_1f": 0.1538,
-          "within_2f": 0.2692
+          "within_1f": 0.1481,
+          "within_2f": 0.2593
         },
         {
-          "bias_f": -0.8815,
-          "mae_f": 2.3177,
-          "n": 26,
+          "bias_f": -0.8985,
+          "mae_f": 2.2815,
+          "n": 27,
           "provider": "openweathermap",
-          "within_1f": 0.3077,
-          "within_2f": 0.6154
+          "within_1f": 0.2963,
+          "within_2f": 0.6296
         },
         {
-          "bias_f": 0.3146,
-          "mae_f": 1.1846,
-          "n": 26,
+          "bias_f": 0.2633,
+          "mae_f": 1.1804,
+          "n": 27,
           "provider": "pirate_weather",
-          "within_1f": 0.4231,
-          "within_2f": 0.8846
+          "within_1f": 0.4074,
+          "within_2f": 0.8889
         },
         {
-          "bias_f": -0.2923,
-          "mae_f": 1.1692,
-          "n": 26,
+          "bias_f": -0.3519,
+          "mae_f": 1.1963,
+          "n": 27,
           "provider": "visual_crossing",
-          "within_1f": 0.5,
-          "within_2f": 0.9231
+          "within_1f": 0.4815,
+          "within_2f": 0.9259
         }
       ],
       "missing_provider_cases": 0,
@@ -3183,53 +3183,53 @@
       "status": "scored"
     },
     {
-      "candidate_cases": 26,
+      "candidate_cases": 27,
       "capture_time_mismatch_cases": 1,
       "cohort": "market_late",
-      "common_cases": 25,
-      "distinct_dates": 25,
+      "common_cases": 26,
+      "distinct_dates": 26,
       "duplicate_cases": 0,
       "metric": "low",
       "metrics": [
         {
-          "bias_f": -0.32,
-          "mae_f": 1.68,
-          "n": 25,
+          "bias_f": -0.3846,
+          "mae_f": 1.6923,
+          "n": 26,
           "provider": "nws",
-          "within_1f": 0.56,
-          "within_2f": 0.72
+          "within_1f": 0.5385,
+          "within_2f": 0.7308
         },
         {
-          "bias_f": -5.392,
-          "mae_f": 5.432,
-          "n": 25,
+          "bias_f": -5.5615,
+          "mae_f": 5.6,
+          "n": 26,
           "provider": "open_meteo",
-          "within_1f": 0.04,
-          "within_2f": 0.12
+          "within_1f": 0.0385,
+          "within_2f": 0.1154
         },
         {
-          "bias_f": 0.3156,
-          "mae_f": 2.5388,
-          "n": 25,
+          "bias_f": 0.295,
+          "mae_f": 2.4496,
+          "n": 26,
           "provider": "openweathermap",
-          "within_1f": 0.2,
-          "within_2f": 0.44
+          "within_1f": 0.2308,
+          "within_2f": 0.4615
         },
         {
-          "bias_f": -0.1212,
-          "mae_f": 1.9244,
-          "n": 25,
+          "bias_f": -0.2212,
+          "mae_f": 1.955,
+          "n": 26,
           "provider": "pirate_weather",
-          "within_1f": 0.36,
-          "within_2f": 0.56
+          "within_1f": 0.3462,
+          "within_2f": 0.5385
         },
         {
-          "bias_f": -1.652,
-          "mae_f": 2.22,
-          "n": 25,
+          "bias_f": -1.7654,
+          "mae_f": 2.3115,
+          "n": 26,
           "provider": "visual_crossing",
-          "within_1f": 0.24,
-          "within_2f": 0.52
+          "within_1f": 0.2308,
+          "within_2f": 0.5
         }
       ],
       "missing_provider_cases": 0,
@@ -3245,53 +3245,53 @@
       "status": "scored"
     },
     {
-      "candidate_cases": 27,
+      "candidate_cases": 28,
       "capture_time_mismatch_cases": 0,
       "cohort": "market_late",
-      "common_cases": 27,
-      "distinct_dates": 27,
+      "common_cases": 28,
+      "distinct_dates": 28,
       "duplicate_cases": 0,
       "metric": "low",
       "metrics": [
         {
-          "bias_f": 0.0741,
-          "mae_f": 1.1111,
-          "n": 27,
+          "bias_f": 0.1429,
+          "mae_f": 1.1429,
+          "n": 28,
           "provider": "nws",
-          "within_1f": 0.8148,
-          "within_2f": 0.963
+          "within_1f": 0.7857,
+          "within_2f": 0.9643
         },
         {
-          "bias_f": -0.5778,
-          "mae_f": 2.2741,
-          "n": 27,
+          "bias_f": -0.4964,
+          "mae_f": 2.2536,
+          "n": 28,
           "provider": "open_meteo",
-          "within_1f": 0.1481,
-          "within_2f": 0.5185
+          "within_1f": 0.1429,
+          "within_2f": 0.5357
         },
         {
-          "bias_f": -1.7381,
-          "mae_f": 2.4219,
-          "n": 27,
+          "bias_f": -1.7521,
+          "mae_f": 2.4114,
+          "n": 28,
           "provider": "openweathermap",
-          "within_1f": 0.2963,
-          "within_2f": 0.5185
+          "within_1f": 0.2857,
+          "within_2f": 0.5
         },
         {
-          "bias_f": -0.1641,
-          "mae_f": 0.9493,
-          "n": 27,
+          "bias_f": -0.1643,
+          "mae_f": 0.9214,
+          "n": 28,
           "provider": "pirate_weather",
-          "within_1f": 0.5556,
-          "within_2f": 0.9259
+          "within_1f": 0.5714,
+          "within_2f": 0.9286
         },
         {
-          "bias_f": 3.5741,
-          "mae_f": 3.6704,
-          "n": 27,
+          "bias_f": 3.6286,
+          "mae_f": 3.7214,
+          "n": 28,
           "provider": "visual_crossing",
-          "within_1f": 0.1111,
-          "within_2f": 0.1481
+          "within_1f": 0.1071,
+          "within_2f": 0.1429
         }
       ],
       "missing_provider_cases": 0,
@@ -3307,53 +3307,53 @@
       "status": "scored"
     },
     {
-      "candidate_cases": 27,
+      "candidate_cases": 28,
       "capture_time_mismatch_cases": 0,
       "cohort": "market_late",
-      "common_cases": 27,
-      "distinct_dates": 27,
+      "common_cases": 28,
+      "distinct_dates": 28,
       "duplicate_cases": 0,
       "metric": "low",
       "metrics": [
         {
-          "bias_f": -0.2963,
-          "mae_f": 1.5556,
-          "n": 27,
+          "bias_f": -0.3571,
+          "mae_f": 1.5714,
+          "n": 28,
           "provider": "nws",
-          "within_1f": 0.5926,
-          "within_2f": 0.8148
+          "within_1f": 0.5714,
+          "within_2f": 0.8214
         },
         {
-          "bias_f": -1.9333,
-          "mae_f": 2.5778,
-          "n": 27,
+          "bias_f": -1.9607,
+          "mae_f": 2.5821,
+          "n": 28,
           "provider": "open_meteo",
-          "within_1f": 0.2593,
-          "within_2f": 0.5185
+          "within_1f": 0.25,
+          "within_2f": 0.5
         },
         {
-          "bias_f": 1.5919,
-          "mae_f": 2.4719,
-          "n": 27,
+          "bias_f": 1.6093,
+          "mae_f": 2.4579,
+          "n": 28,
           "provider": "openweathermap",
-          "within_1f": 0.1852,
-          "within_2f": 0.4815
+          "within_1f": 0.1786,
+          "within_2f": 0.4643
         },
         {
-          "bias_f": 0.4241,
-          "mae_f": 1.2981,
-          "n": 27,
+          "bias_f": 0.3529,
+          "mae_f": 1.3079,
+          "n": 28,
           "provider": "pirate_weather",
-          "within_1f": 0.5926,
-          "within_2f": 0.8148
+          "within_1f": 0.5714,
+          "within_2f": 0.8214
         },
         {
-          "bias_f": 0.6296,
-          "mae_f": 1.2074,
-          "n": 27,
+          "bias_f": 0.5821,
+          "mae_f": 1.1893,
+          "n": 28,
           "provider": "visual_crossing",
-          "within_1f": 0.5926,
-          "within_2f": 0.8148
+          "within_1f": 0.6071,
+          "within_2f": 0.8214
         }
       ],
       "missing_provider_cases": 0,
@@ -3374,11 +3374,11 @@
   "near_open_coverage": {
     "metrics": {
       "high": {
-        "expected_station_days": 232,
+        "expected_station_days": 240,
         "qualified_station_days": 0
       },
       "low": {
-        "expected_station_days": 232,
+        "expected_station_days": 240,
         "qualified_station_days": 0
       }
     },
