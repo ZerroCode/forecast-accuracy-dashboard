@@ -17,57 +17,9 @@
     ]
   },
   "excluded_providers": [],
-  "generated_at_utc": "2026-12-29T21:04:38Z",
+  "generated_at_utc": "2026-12-30T00:29:37Z",
   "lookback_days": 30,
   "runs": [
-    {
-      "collector_finished_at_utc": "2026-11-30T01:54:35.921818Z",
-      "collector_seconds": 11.401,
-      "collector_started_at_utc": "2026-11-30T01:54:24.520850Z",
-      "creation_to_job_seconds": 3.0,
-      "discovery_seconds": 11.29,
-      "failure_count": 0,
-      "github_run_attempt": "1",
-      "github_run_id": "46337603582",
-      "job_started_at_utc": "2026-11-30T01:54:18Z",
-      "job_to_collector_seconds": 6.521,
-      "kind": "market",
-      "opening_pilot_wait_seconds": 0,
-      "requests": [],
-      "runner_ready_at_utc": "2026-11-30T01:54:19Z",
-      "setup_seconds": 5.521,
-      "status": "completed",
-      "timing_status": "available",
-      "trigger": "schedule",
-      "trigger_schedule": "7 * * * *",
-      "workflow_created_at_utc": "2026-11-30T01:54:15Z",
-      "workflow_started_at_utc": "2026-11-30T01:54:15Z",
-      "workflow_url": "https://github.com/ZerroCode/Forecast-Accuracy-Dashboard/actions/runs/46337603582"
-    },
-    {
-      "collector_finished_at_utc": "2026-11-30T11:29:22.941425Z",
-      "collector_seconds": 15.751,
-      "collector_started_at_utc": "2026-11-30T11:29:07.190438Z",
-      "creation_to_job_seconds": 9.0,
-      "discovery_seconds": 15.665,
-      "failure_count": 0,
-      "github_run_attempt": "1",
-      "github_run_id": "46409703883",
-      "job_started_at_utc": "2026-11-30T11:28:57Z",
-      "job_to_collector_seconds": 10.19,
-      "kind": "market",
-      "opening_pilot_wait_seconds": 0,
-      "requests": [],
-      "runner_ready_at_utc": "2026-11-30T11:28:59Z",
-      "setup_seconds": 8.19,
-      "status": "completed",
-      "timing_status": "available",
-      "trigger": "schedule",
-      "trigger_schedule": "7 * * * *",
-      "workflow_created_at_utc": "2026-11-30T11:28:48Z",
-      "workflow_started_at_utc": "2026-11-30T11:28:48Z",
-      "workflow_url": "https://github.com/ZerroCode/forecast-accuracy-dashboard/actions/runs/46409703883"
-    },
     {
       "collector_finished_at_utc": "2026-12-01T01:51:49.106727Z",
       "collector_seconds": 23.601,
@@ -31332,18 +31284,34 @@
       "workflow_created_at_utc": "2026-12-29T20:59:13Z",
       "workflow_started_at_utc": "2026-12-29T20:59:13Z",
       "workflow_url": "https://github.com/ZerroCode/forecast-accuracy-dashboard/actions/runs/52612536930"
+    },
+    {
+      "collector_finished_at_utc": "2026-12-30T00:29:36.767476Z",
+      "collector_seconds": 14.722,
+      "collector_started_at_utc": "2026-12-30T00:29:22.045099Z",
+      "creation_to_job_seconds": 7.0,
+      "discovery_seconds": 14.605,
+      "failure_count": 0,
+      "github_run_attempt": "1",
+      "github_run_id": "52646109552",
+      "job_started_at_utc": "2026-12-30T00:29:11Z",
+      "job_to_collector_seconds": 11.045,
+      "kind": "market",
+      "opening_pilot_wait_seconds": 0,
+      "requests": [],
+      "runner_ready_at_utc": "2026-12-30T00:29:13Z",
+      "setup_seconds": 9.045,
+      "status": "completed",
+      "timing_status": "available",
+      "trigger": "schedule",
+      "trigger_schedule": "7 * * * *",
+      "workflow_created_at_utc": "2026-12-30T00:29:04Z",
+      "workflow_started_at_utc": "2026-12-30T00:29:04Z",
+      "workflow_url": "https://github.com/ZerroCode/forecast-accuracy-dashboard/actions/runs/52646109552"
     }
   ],
   "schema_version": 1,
   "snapshots": [
-    {
-      "collection_status": "missing",
-      "kind": "daily",
-      "provider": "nws",
-      "snapshot_date_utc": "2026-11-30",
-      "station_id": "boston_logan",
-      "target_date_local": "2026-12-01"
-    },
     {
       "captured_at_utc": "2026-12-01T02:27:36.907049Z",
       "cohort": "daily_before_schedule",
@@ -31839,14 +31807,6 @@
       "snapshot_date_utc": "2026-12-29",
       "station_id": "boston_logan",
       "target_date_local": "2026-12-30"
-    },
-    {
-      "collection_status": "missing",
-      "kind": "daily",
-      "provider": "nws",
-      "snapshot_date_utc": "2026-11-30",
-      "station_id": "chicago_midway",
-      "target_date_local": "2026-12-01"
     },
     {
       "captured_at_utc": "2026-12-01T02:27:34.932458Z",
@@ -32377,14 +32337,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "collection_status": "missing",
-      "kind": "daily",
-      "provider": "nws",
-      "snapshot_date_utc": "2026-11-30",
-      "station_id": "dallas_fort_worth",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T02:27:35.884096Z",
       "cohort": "daily_before_schedule",
       "collection_status": "saved",
@@ -32911,14 +32863,6 @@
       "snapshot_date_utc": "2026-12-29",
       "station_id": "dallas_fort_worth",
       "target_date_local": "2026-12-30"
-    },
-    {
-      "collection_status": "missing",
-      "kind": "daily",
-      "provider": "nws",
-      "snapshot_date_utc": "2026-11-30",
-      "station_id": "los_angeles_lax",
-      "target_date_local": "2026-12-01"
     },
     {
       "captured_at_utc": "2026-12-01T02:27:34.514079Z",
@@ -33449,14 +33393,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "collection_status": "missing",
-      "kind": "daily",
-      "provider": "nws",
-      "snapshot_date_utc": "2026-11-30",
-      "station_id": "miami_international",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T02:27:35.426462Z",
       "cohort": "daily_before_schedule",
       "collection_status": "saved",
@@ -33953,14 +33889,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "collection_status": "missing",
-      "kind": "daily",
-      "provider": "nws",
-      "snapshot_date_utc": "2026-11-30",
-      "station_id": "nyc_central_park",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T02:27:34.085669Z",
       "cohort": "daily_before_schedule",
       "collection_status": "saved",
@@ -34455,14 +34383,6 @@
       "snapshot_date_utc": "2026-12-29",
       "station_id": "nyc_central_park",
       "target_date_local": "2026-12-30"
-    },
-    {
-      "collection_status": "missing",
-      "kind": "daily",
-      "provider": "nws",
-      "snapshot_date_utc": "2026-11-30",
-      "station_id": "san_francisco_sfo",
-      "target_date_local": "2026-12-01"
     },
     {
       "captured_at_utc": "2026-12-01T02:27:37.315391Z",
@@ -34993,14 +34913,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "collection_status": "missing",
-      "kind": "daily",
-      "provider": "nws",
-      "snapshot_date_utc": "2026-11-30",
-      "station_id": "seattle_tacoma",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T02:27:36.447051Z",
       "cohort": "daily_before_schedule",
       "collection_status": "saved",
@@ -35529,14 +35441,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "collection_status": "missing",
-      "kind": "daily",
-      "provider": "open_meteo",
-      "snapshot_date_utc": "2026-11-30",
-      "station_id": "boston_logan",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T02:27:33.362238Z",
       "cohort": "daily_before_schedule",
       "collection_status": "saved",
@@ -36031,14 +35935,6 @@
       "snapshot_date_utc": "2026-12-29",
       "station_id": "boston_logan",
       "target_date_local": "2026-12-30"
-    },
-    {
-      "collection_status": "missing",
-      "kind": "daily",
-      "provider": "open_meteo",
-      "snapshot_date_utc": "2026-11-30",
-      "station_id": "chicago_midway",
-      "target_date_local": "2026-12-01"
     },
     {
       "captured_at_utc": "2026-12-01T02:27:32.991977Z",
@@ -36569,14 +36465,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "collection_status": "missing",
-      "kind": "daily",
-      "provider": "open_meteo",
-      "snapshot_date_utc": "2026-11-30",
-      "station_id": "dallas_fort_worth",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T02:27:33.193853Z",
       "cohort": "daily_before_schedule",
       "collection_status": "saved",
@@ -37103,14 +36991,6 @@
       "snapshot_date_utc": "2026-12-29",
       "station_id": "dallas_fort_worth",
       "target_date_local": "2026-12-30"
-    },
-    {
-      "collection_status": "missing",
-      "kind": "daily",
-      "provider": "open_meteo",
-      "snapshot_date_utc": "2026-11-30",
-      "station_id": "los_angeles_lax",
-      "target_date_local": "2026-12-01"
     },
     {
       "captured_at_utc": "2026-12-01T02:27:32.913061Z",
@@ -37641,14 +37521,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "collection_status": "missing",
-      "kind": "daily",
-      "provider": "open_meteo",
-      "snapshot_date_utc": "2026-11-30",
-      "station_id": "miami_international",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T02:27:33.065353Z",
       "cohort": "daily_before_schedule",
       "collection_status": "saved",
@@ -38145,14 +38017,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "collection_status": "missing",
-      "kind": "daily",
-      "provider": "open_meteo",
-      "snapshot_date_utc": "2026-11-30",
-      "station_id": "nyc_central_park",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T02:27:32.841961Z",
       "cohort": "daily_before_schedule",
       "collection_status": "saved",
@@ -38640,14 +38504,6 @@
       "snapshot_date_utc": "2026-12-29",
       "station_id": "nyc_central_park",
       "target_date_local": "2026-12-30"
-    },
-    {
-      "collection_status": "missing",
-      "kind": "daily",
-      "provider": "open_meteo",
-      "snapshot_date_utc": "2026-11-30",
-      "station_id": "san_francisco_sfo",
-      "target_date_local": "2026-12-01"
     },
     {
       "captured_at_utc": "2026-12-01T02:27:33.468680Z",
@@ -39178,14 +39034,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "collection_status": "missing",
-      "kind": "daily",
-      "provider": "open_meteo",
-      "snapshot_date_utc": "2026-11-30",
-      "station_id": "seattle_tacoma",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T02:27:33.274368Z",
       "cohort": "daily_before_schedule",
       "collection_status": "saved",
@@ -39714,14 +39562,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "collection_status": "missing",
-      "kind": "daily",
-      "provider": "openweathermap",
-      "snapshot_date_utc": "2026-11-30",
-      "station_id": "boston_logan",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T02:27:37.752758Z",
       "cohort": "daily_before_schedule",
       "collection_status": "saved",
@@ -40216,14 +40056,6 @@
       "snapshot_date_utc": "2026-12-29",
       "station_id": "boston_logan",
       "target_date_local": "2026-12-30"
-    },
-    {
-      "collection_status": "missing",
-      "kind": "daily",
-      "provider": "openweathermap",
-      "snapshot_date_utc": "2026-11-30",
-      "station_id": "chicago_midway",
-      "target_date_local": "2026-12-01"
     },
     {
       "captured_at_utc": "2026-12-01T02:27:37.508281Z",
@@ -40754,14 +40586,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "collection_status": "missing",
-      "kind": "daily",
-      "provider": "openweathermap",
-      "snapshot_date_utc": "2026-11-30",
-      "station_id": "dallas_fort_worth",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T02:27:37.634166Z",
       "cohort": "daily_before_schedule",
       "collection_status": "saved",
@@ -41288,14 +41112,6 @@
       "snapshot_date_utc": "2026-12-29",
       "station_id": "dallas_fort_worth",
       "target_date_local": "2026-12-30"
-    },
-    {
-      "collection_status": "missing",
-      "kind": "daily",
-      "provider": "openweathermap",
-      "snapshot_date_utc": "2026-11-30",
-      "station_id": "los_angeles_lax",
-      "target_date_local": "2026-12-01"
     },
     {
       "captured_at_utc": "2026-12-01T02:27:37.454057Z",
@@ -41826,14 +41642,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "collection_status": "missing",
-      "kind": "daily",
-      "provider": "openweathermap",
-      "snapshot_date_utc": "2026-11-30",
-      "station_id": "miami_international",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T02:27:37.568723Z",
       "cohort": "daily_before_schedule",
       "collection_status": "saved",
@@ -42330,14 +42138,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "collection_status": "missing",
-      "kind": "daily",
-      "provider": "openweathermap",
-      "snapshot_date_utc": "2026-11-30",
-      "station_id": "nyc_central_park",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T02:27:37.392313Z",
       "cohort": "daily_before_schedule",
       "collection_status": "saved",
@@ -42832,14 +42632,6 @@
       "snapshot_date_utc": "2026-12-29",
       "station_id": "nyc_central_park",
       "target_date_local": "2026-12-30"
-    },
-    {
-      "collection_status": "missing",
-      "kind": "daily",
-      "provider": "openweathermap",
-      "snapshot_date_utc": "2026-11-30",
-      "station_id": "san_francisco_sfo",
-      "target_date_local": "2026-12-01"
     },
     {
       "captured_at_utc": "2026-12-01T02:27:37.805297Z",
@@ -43370,14 +43162,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "collection_status": "missing",
-      "kind": "daily",
-      "provider": "openweathermap",
-      "snapshot_date_utc": "2026-11-30",
-      "station_id": "seattle_tacoma",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T02:27:37.692781Z",
       "cohort": "daily_before_schedule",
       "collection_status": "saved",
@@ -43906,14 +43690,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "collection_status": "missing",
-      "kind": "daily",
-      "provider": "pirate_weather",
-      "snapshot_date_utc": "2026-11-30",
-      "station_id": "boston_logan",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T02:27:39.053196Z",
       "cohort": "daily_before_schedule",
       "collection_status": "saved",
@@ -44408,14 +44184,6 @@
       "snapshot_date_utc": "2026-12-29",
       "station_id": "boston_logan",
       "target_date_local": "2026-12-30"
-    },
-    {
-      "collection_status": "missing",
-      "kind": "daily",
-      "provider": "pirate_weather",
-      "snapshot_date_utc": "2026-11-30",
-      "station_id": "chicago_midway",
-      "target_date_local": "2026-12-01"
     },
     {
       "captured_at_utc": "2026-12-01T02:27:38.445553Z",
@@ -44946,14 +44714,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "collection_status": "missing",
-      "kind": "daily",
-      "provider": "pirate_weather",
-      "snapshot_date_utc": "2026-11-30",
-      "station_id": "dallas_fort_worth",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T02:27:38.759352Z",
       "cohort": "daily_before_schedule",
       "collection_status": "saved",
@@ -45480,14 +45240,6 @@
       "snapshot_date_utc": "2026-12-29",
       "station_id": "dallas_fort_worth",
       "target_date_local": "2026-12-30"
-    },
-    {
-      "collection_status": "missing",
-      "kind": "daily",
-      "provider": "pirate_weather",
-      "snapshot_date_utc": "2026-11-30",
-      "station_id": "los_angeles_lax",
-      "target_date_local": "2026-12-01"
     },
     {
       "captured_at_utc": "2026-12-01T02:27:38.186777Z",
@@ -46018,14 +45770,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "collection_status": "missing",
-      "kind": "daily",
-      "provider": "pirate_weather",
-      "snapshot_date_utc": "2026-11-30",
-      "station_id": "miami_international",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T02:27:38.610158Z",
       "cohort": "daily_before_schedule",
       "collection_status": "saved",
@@ -46522,14 +46266,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "collection_status": "missing",
-      "kind": "daily",
-      "provider": "pirate_weather",
-      "snapshot_date_utc": "2026-11-30",
-      "station_id": "nyc_central_park",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T02:27:37.981009Z",
       "cohort": "daily_before_schedule",
       "collection_status": "saved",
@@ -47024,14 +46760,6 @@
       "snapshot_date_utc": "2026-12-29",
       "station_id": "nyc_central_park",
       "target_date_local": "2026-12-30"
-    },
-    {
-      "collection_status": "missing",
-      "kind": "daily",
-      "provider": "pirate_weather",
-      "snapshot_date_utc": "2026-11-30",
-      "station_id": "san_francisco_sfo",
-      "target_date_local": "2026-12-01"
     },
     {
       "captured_at_utc": "2026-12-01T02:27:39.156048Z",
@@ -47562,14 +47290,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "collection_status": "missing",
-      "kind": "daily",
-      "provider": "pirate_weather",
-      "snapshot_date_utc": "2026-11-30",
-      "station_id": "seattle_tacoma",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T02:27:38.886273Z",
       "cohort": "daily_before_schedule",
       "collection_status": "saved",
@@ -48098,14 +47818,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "collection_status": "missing",
-      "kind": "daily",
-      "provider": "visual_crossing",
-      "snapshot_date_utc": "2026-11-30",
-      "station_id": "boston_logan",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T02:27:40.461823Z",
       "cohort": "daily_before_schedule",
       "collection_status": "saved",
@@ -48600,14 +48312,6 @@
       "snapshot_date_utc": "2026-12-29",
       "station_id": "boston_logan",
       "target_date_local": "2026-12-30"
-    },
-    {
-      "collection_status": "missing",
-      "kind": "daily",
-      "provider": "visual_crossing",
-      "snapshot_date_utc": "2026-11-30",
-      "station_id": "chicago_midway",
-      "target_date_local": "2026-12-01"
     },
     {
       "captured_at_utc": "2026-12-01T02:27:39.987864Z",
@@ -49138,14 +48842,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "collection_status": "missing",
-      "kind": "daily",
-      "provider": "visual_crossing",
-      "snapshot_date_utc": "2026-11-30",
-      "station_id": "dallas_fort_worth",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T02:27:40.254750Z",
       "cohort": "daily_before_schedule",
       "collection_status": "saved",
@@ -49672,14 +49368,6 @@
       "snapshot_date_utc": "2026-12-29",
       "station_id": "dallas_fort_worth",
       "target_date_local": "2026-12-30"
-    },
-    {
-      "collection_status": "missing",
-      "kind": "daily",
-      "provider": "visual_crossing",
-      "snapshot_date_utc": "2026-11-30",
-      "station_id": "los_angeles_lax",
-      "target_date_local": "2026-12-01"
     },
     {
       "captured_at_utc": "2026-12-01T02:27:39.864520Z",
@@ -50210,14 +49898,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "collection_status": "missing",
-      "kind": "daily",
-      "provider": "visual_crossing",
-      "snapshot_date_utc": "2026-11-30",
-      "station_id": "miami_international",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T02:27:40.083138Z",
       "cohort": "daily_before_schedule",
       "collection_status": "saved",
@@ -50714,14 +50394,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "collection_status": "missing",
-      "kind": "daily",
-      "provider": "visual_crossing",
-      "snapshot_date_utc": "2026-11-30",
-      "station_id": "nyc_central_park",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T02:27:39.750408Z",
       "cohort": "daily_before_schedule",
       "collection_status": "saved",
@@ -51216,14 +50888,6 @@
       "snapshot_date_utc": "2026-12-29",
       "station_id": "nyc_central_park",
       "target_date_local": "2026-12-30"
-    },
-    {
-      "collection_status": "missing",
-      "kind": "daily",
-      "provider": "visual_crossing",
-      "snapshot_date_utc": "2026-11-30",
-      "station_id": "san_francisco_sfo",
-      "target_date_local": "2026-12-01"
     },
     {
       "captured_at_utc": "2026-12-01T02:27:40.548016Z",
@@ -51754,14 +51418,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "collection_status": "missing",
-      "kind": "daily",
-      "provider": "visual_crossing",
-      "snapshot_date_utc": "2026-11-30",
-      "station_id": "seattle_tacoma",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T02:27:40.363422Z",
       "cohort": "daily_before_schedule",
       "collection_status": "saved",
@@ -52290,38 +51946,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "captured_at_utc": "2026-12-01T01:51:39.417098Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39099.417098,
-      "event_ticker": "KXHIGHTBOS-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "high": "ready"
-      },
-      "provider": "nws",
-      "quality": "complete",
-      "station_id": "boston_logan",
-      "target_date_local": "2026-12-01"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:39.417098Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39099.417098,
-      "event_ticker": "KXLOWTBOS-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "low": "ready"
-      },
-      "provider": "nws",
-      "quality": "complete",
-      "station_id": "boston_logan",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T19:07:57.732311Z",
       "cohort": "market_late",
       "collection_status": "saved",
@@ -53234,38 +52858,6 @@
       "quality": "complete",
       "station_id": "boston_logan",
       "target_date_local": "2026-12-30"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:40.793302Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39100.793302,
-      "event_ticker": "KXHIGHCHI-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "high": "ready"
-      },
-      "provider": "nws",
-      "quality": "complete",
-      "station_id": "chicago_midway",
-      "target_date_local": "2026-12-01"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:40.793302Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39100.793302,
-      "event_ticker": "KXLOWTCHI-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "low": "ready"
-      },
-      "provider": "nws",
-      "quality": "complete",
-      "station_id": "chicago_midway",
-      "target_date_local": "2026-12-01"
     },
     {
       "captured_at_utc": "2026-12-01T19:07:58.553959Z",
@@ -54182,38 +53774,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "captured_at_utc": "2026-12-01T01:51:42.090533Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39102.090533,
-      "event_ticker": "KXHIGHTDAL-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "high": "ready"
-      },
-      "provider": "nws",
-      "quality": "complete",
-      "station_id": "dallas_fort_worth",
-      "target_date_local": "2026-12-01"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:42.090533Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39102.090533,
-      "event_ticker": "KXLOWTDAL-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "low": "ready"
-      },
-      "provider": "nws",
-      "quality": "complete",
-      "station_id": "dallas_fort_worth",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T19:07:59.205261Z",
       "cohort": "market_late",
       "collection_status": "saved",
@@ -55126,38 +54686,6 @@
       "quality": "complete",
       "station_id": "dallas_fort_worth",
       "target_date_local": "2026-12-30"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:43.307877Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39103.307877,
-      "event_ticker": "KXHIGHLAX-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "high": "ready"
-      },
-      "provider": "nws",
-      "quality": "complete",
-      "station_id": "los_angeles_lax",
-      "target_date_local": "2026-12-01"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:43.307877Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39103.307877,
-      "event_ticker": "KXLOWTLAX-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "low": "ready"
-      },
-      "provider": "nws",
-      "quality": "complete",
-      "station_id": "los_angeles_lax",
-      "target_date_local": "2026-12-01"
     },
     {
       "captured_at_utc": "2026-12-01T19:07:59.694548Z",
@@ -56088,38 +55616,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "captured_at_utc": "2026-12-01T01:51:44.469387Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39104.469387,
-      "event_ticker": "KXHIGHMIA-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "high": "ready"
-      },
-      "provider": "nws",
-      "quality": "complete",
-      "station_id": "miami_international",
-      "target_date_local": "2026-12-01"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:44.469387Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39104.469387,
-      "event_ticker": "KXLOWTMIA-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "low": "ready"
-      },
-      "provider": "nws",
-      "quality": "complete",
-      "station_id": "miami_international",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T19:08:00.455550Z",
       "cohort": "market_late",
       "collection_status": "saved",
@@ -57034,38 +56530,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "captured_at_utc": "2026-12-01T01:51:45.834759Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39105.834759,
-      "event_ticker": "KXHIGHNY-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "high": "ready"
-      },
-      "provider": "nws",
-      "quality": "complete",
-      "station_id": "nyc_central_park",
-      "target_date_local": "2026-12-01"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:45.834759Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39105.834759,
-      "event_ticker": "KXLOWTNYC-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "low": "ready"
-      },
-      "provider": "nws",
-      "quality": "complete",
-      "station_id": "nyc_central_park",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T19:08:01.497635Z",
       "cohort": "market_late",
       "collection_status": "saved",
@@ -57978,38 +57442,6 @@
       "quality": "complete",
       "station_id": "nyc_central_park",
       "target_date_local": "2026-12-30"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:47.077306Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39107.077306,
-      "event_ticker": "KXHIGHTSFO-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "high": "ready"
-      },
-      "provider": "nws",
-      "quality": "complete",
-      "station_id": "san_francisco_sfo",
-      "target_date_local": "2026-12-01"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:47.077306Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39107.077306,
-      "event_ticker": "KXLOWTSFO-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "low": "ready"
-      },
-      "provider": "nws",
-      "quality": "complete",
-      "station_id": "san_francisco_sfo",
-      "target_date_local": "2026-12-01"
     },
     {
       "captured_at_utc": "2026-12-01T19:08:02.515707Z",
@@ -58940,38 +58372,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "captured_at_utc": "2026-12-01T01:51:48.520472Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39108.520472,
-      "event_ticker": "KXHIGHTSEA-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "high": "ready"
-      },
-      "provider": "nws",
-      "quality": "complete",
-      "station_id": "seattle_tacoma",
-      "target_date_local": "2026-12-01"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:48.520472Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39108.520472,
-      "event_ticker": "KXLOWTSEA-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "low": "ready"
-      },
-      "provider": "nws",
-      "quality": "complete",
-      "station_id": "seattle_tacoma",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T19:08:03.184033Z",
       "cohort": "market_late",
       "collection_status": "saved",
@@ -59900,38 +59300,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "captured_at_utc": "2026-12-01T01:51:38.889417Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39098.889417,
-      "event_ticker": "KXHIGHTBOS-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "high": "ready"
-      },
-      "provider": "open_meteo",
-      "quality": "complete",
-      "station_id": "boston_logan",
-      "target_date_local": "2026-12-01"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:38.889417Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39098.889417,
-      "event_ticker": "KXLOWTBOS-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "low": "ready"
-      },
-      "provider": "open_meteo",
-      "quality": "complete",
-      "station_id": "boston_logan",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T19:07:57.447819Z",
       "cohort": "market_late",
       "collection_status": "saved",
@@ -60844,38 +60212,6 @@
       "quality": "complete",
       "station_id": "boston_logan",
       "target_date_local": "2026-12-30"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:40.368678Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39100.368678,
-      "event_ticker": "KXHIGHCHI-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "high": "ready"
-      },
-      "provider": "open_meteo",
-      "quality": "complete",
-      "station_id": "chicago_midway",
-      "target_date_local": "2026-12-01"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:40.368678Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39100.368678,
-      "event_ticker": "KXLOWTCHI-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "low": "ready"
-      },
-      "provider": "open_meteo",
-      "quality": "complete",
-      "station_id": "chicago_midway",
-      "target_date_local": "2026-12-01"
     },
     {
       "captured_at_utc": "2026-12-01T19:07:58.310030Z",
@@ -61792,38 +61128,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "captured_at_utc": "2026-12-01T01:51:41.565921Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39101.565921,
-      "event_ticker": "KXHIGHTDAL-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "high": "ready"
-      },
-      "provider": "open_meteo",
-      "quality": "complete",
-      "station_id": "dallas_fort_worth",
-      "target_date_local": "2026-12-01"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:41.565921Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39101.565921,
-      "event_ticker": "KXLOWTDAL-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "low": "ready"
-      },
-      "provider": "open_meteo",
-      "quality": "complete",
-      "station_id": "dallas_fort_worth",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T19:07:58.897268Z",
       "cohort": "market_late",
       "collection_status": "saved",
@@ -62736,38 +62040,6 @@
       "quality": "complete",
       "station_id": "dallas_fort_worth",
       "target_date_local": "2026-12-30"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:42.960444Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39102.960444,
-      "event_ticker": "KXHIGHLAX-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "high": "ready"
-      },
-      "provider": "open_meteo",
-      "quality": "complete",
-      "station_id": "los_angeles_lax",
-      "target_date_local": "2026-12-01"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:42.960444Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39102.960444,
-      "event_ticker": "KXLOWTLAX-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "low": "ready"
-      },
-      "provider": "open_meteo",
-      "quality": "complete",
-      "station_id": "los_angeles_lax",
-      "target_date_local": "2026-12-01"
     },
     {
       "captured_at_utc": "2026-12-01T19:07:59.458271Z",
@@ -63698,38 +62970,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "captured_at_utc": "2026-12-01T01:51:44.088725Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39104.088725,
-      "event_ticker": "KXHIGHMIA-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "high": "ready"
-      },
-      "provider": "open_meteo",
-      "quality": "complete",
-      "station_id": "miami_international",
-      "target_date_local": "2026-12-01"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:44.088725Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39104.088725,
-      "event_ticker": "KXLOWTMIA-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "low": "ready"
-      },
-      "provider": "open_meteo",
-      "quality": "complete",
-      "station_id": "miami_international",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T19:08:00.127051Z",
       "cohort": "market_late",
       "collection_status": "saved",
@@ -64644,38 +63884,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "captured_at_utc": "2026-12-01T01:51:45.172307Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39105.172307,
-      "event_ticker": "KXHIGHNY-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "high": "ready"
-      },
-      "provider": "open_meteo",
-      "quality": "complete",
-      "station_id": "nyc_central_park",
-      "target_date_local": "2026-12-01"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:45.172307Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39105.172307,
-      "event_ticker": "KXLOWTNYC-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "low": "ready"
-      },
-      "provider": "open_meteo",
-      "quality": "complete",
-      "station_id": "nyc_central_park",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T19:08:00.828352Z",
       "cohort": "market_late",
       "collection_status": "saved",
@@ -65588,38 +64796,6 @@
       "quality": "complete",
       "station_id": "nyc_central_park",
       "target_date_local": "2026-12-30"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:46.547888Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39106.547888,
-      "event_ticker": "KXHIGHTSFO-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "high": "ready"
-      },
-      "provider": "open_meteo",
-      "quality": "complete",
-      "station_id": "san_francisco_sfo",
-      "target_date_local": "2026-12-01"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:46.547888Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39106.547888,
-      "event_ticker": "KXLOWTSFO-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "low": "ready"
-      },
-      "provider": "open_meteo",
-      "quality": "complete",
-      "station_id": "san_francisco_sfo",
-      "target_date_local": "2026-12-01"
     },
     {
       "captured_at_utc": "2026-12-01T19:08:01.819498Z",
@@ -66550,38 +65726,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "captured_at_utc": "2026-12-01T01:51:47.807557Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39107.807557,
-      "event_ticker": "KXHIGHTSEA-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "high": "ready"
-      },
-      "provider": "open_meteo",
-      "quality": "complete",
-      "station_id": "seattle_tacoma",
-      "target_date_local": "2026-12-01"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:47.807557Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39107.807557,
-      "event_ticker": "KXLOWTSEA-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "low": "ready"
-      },
-      "provider": "open_meteo",
-      "quality": "complete",
-      "station_id": "seattle_tacoma",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T19:08:02.867516Z",
       "cohort": "market_late",
       "collection_status": "saved",
@@ -67510,38 +66654,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "captured_at_utc": "2026-12-01T01:51:39.599598Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39099.599598,
-      "event_ticker": "KXHIGHTBOS-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "high": "ready"
-      },
-      "provider": "openweathermap",
-      "quality": "complete",
-      "station_id": "boston_logan",
-      "target_date_local": "2026-12-01"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:39.599598Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39099.599598,
-      "event_ticker": "KXLOWTBOS-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "low": "ready"
-      },
-      "provider": "openweathermap",
-      "quality": "complete",
-      "station_id": "boston_logan",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T19:07:57.957261Z",
       "cohort": "market_late",
       "collection_status": "saved",
@@ -68454,38 +67566,6 @@
       "quality": "complete",
       "station_id": "boston_logan",
       "target_date_local": "2026-12-30"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:40.944308Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39100.944308,
-      "event_ticker": "KXHIGHCHI-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "high": "ready"
-      },
-      "provider": "openweathermap",
-      "quality": "complete",
-      "station_id": "chicago_midway",
-      "target_date_local": "2026-12-01"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:40.944308Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39100.944308,
-      "event_ticker": "KXLOWTCHI-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "low": "ready"
-      },
-      "provider": "openweathermap",
-      "quality": "complete",
-      "station_id": "chicago_midway",
-      "target_date_local": "2026-12-01"
     },
     {
       "captured_at_utc": "2026-12-01T19:07:58.591387Z",
@@ -69402,38 +68482,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "captured_at_utc": "2026-12-01T01:51:42.244993Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39102.244993,
-      "event_ticker": "KXHIGHTDAL-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "high": "ready"
-      },
-      "provider": "openweathermap",
-      "quality": "complete",
-      "station_id": "dallas_fort_worth",
-      "target_date_local": "2026-12-01"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:42.244993Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39102.244993,
-      "event_ticker": "KXLOWTDAL-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "low": "ready"
-      },
-      "provider": "openweathermap",
-      "quality": "complete",
-      "station_id": "dallas_fort_worth",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T19:07:59.250874Z",
       "cohort": "market_late",
       "collection_status": "saved",
@@ -70346,38 +69394,6 @@
       "quality": "complete",
       "station_id": "dallas_fort_worth",
       "target_date_local": "2026-12-30"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:43.464412Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39103.464412,
-      "event_ticker": "KXHIGHLAX-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "high": "ready"
-      },
-      "provider": "openweathermap",
-      "quality": "complete",
-      "station_id": "los_angeles_lax",
-      "target_date_local": "2026-12-01"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:43.464412Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39103.464412,
-      "event_ticker": "KXLOWTLAX-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "low": "ready"
-      },
-      "provider": "openweathermap",
-      "quality": "complete",
-      "station_id": "los_angeles_lax",
-      "target_date_local": "2026-12-01"
     },
     {
       "captured_at_utc": "2026-12-01T19:07:59.733127Z",
@@ -71308,38 +70324,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "captured_at_utc": "2026-12-01T01:51:44.586578Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39104.586578,
-      "event_ticker": "KXHIGHMIA-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "high": "ready"
-      },
-      "provider": "openweathermap",
-      "quality": "complete",
-      "station_id": "miami_international",
-      "target_date_local": "2026-12-01"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:44.586578Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39104.586578,
-      "event_ticker": "KXLOWTMIA-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "low": "ready"
-      },
-      "provider": "openweathermap",
-      "quality": "complete",
-      "station_id": "miami_international",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T19:08:00.496355Z",
       "cohort": "market_late",
       "collection_status": "saved",
@@ -72254,38 +71238,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "captured_at_utc": "2026-12-01T01:51:45.969557Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39105.969557,
-      "event_ticker": "KXHIGHNY-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "high": "ready"
-      },
-      "provider": "openweathermap",
-      "quality": "complete",
-      "station_id": "nyc_central_park",
-      "target_date_local": "2026-12-01"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:45.969557Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39105.969557,
-      "event_ticker": "KXLOWTNYC-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "low": "ready"
-      },
-      "provider": "openweathermap",
-      "quality": "complete",
-      "station_id": "nyc_central_park",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T19:08:01.539804Z",
       "cohort": "market_late",
       "collection_status": "saved",
@@ -73198,38 +72150,6 @@
       "quality": "complete",
       "station_id": "nyc_central_park",
       "target_date_local": "2026-12-30"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:47.242500Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39107.2425,
-      "event_ticker": "KXHIGHTSFO-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "high": "ready"
-      },
-      "provider": "openweathermap",
-      "quality": "complete",
-      "station_id": "san_francisco_sfo",
-      "target_date_local": "2026-12-01"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:47.242500Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39107.2425,
-      "event_ticker": "KXLOWTSFO-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "low": "ready"
-      },
-      "provider": "openweathermap",
-      "quality": "complete",
-      "station_id": "san_francisco_sfo",
-      "target_date_local": "2026-12-01"
     },
     {
       "captured_at_utc": "2026-12-01T19:08:02.554884Z",
@@ -74160,38 +73080,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "captured_at_utc": "2026-12-01T01:51:48.676653Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39108.676653,
-      "event_ticker": "KXHIGHTSEA-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "high": "ready"
-      },
-      "provider": "openweathermap",
-      "quality": "complete",
-      "station_id": "seattle_tacoma",
-      "target_date_local": "2026-12-01"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:48.676653Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39108.676653,
-      "event_ticker": "KXLOWTSEA-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "low": "ready"
-      },
-      "provider": "openweathermap",
-      "quality": "complete",
-      "station_id": "seattle_tacoma",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T19:08:03.256194Z",
       "cohort": "market_late",
       "collection_status": "saved",
@@ -75120,38 +74008,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "captured_at_utc": "2026-12-01T01:51:39.914104Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39099.914104,
-      "event_ticker": "KXHIGHTBOS-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "high": "ready"
-      },
-      "provider": "pirate_weather",
-      "quality": "complete",
-      "station_id": "boston_logan",
-      "target_date_local": "2026-12-01"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:39.914104Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39099.914104,
-      "event_ticker": "KXLOWTBOS-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "low": "ready"
-      },
-      "provider": "pirate_weather",
-      "quality": "complete",
-      "station_id": "boston_logan",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T19:07:58.114429Z",
       "cohort": "market_late",
       "collection_status": "saved",
@@ -76064,38 +74920,6 @@
       "quality": "complete",
       "station_id": "boston_logan",
       "target_date_local": "2026-12-30"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:41.218460Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39101.21846,
-      "event_ticker": "KXHIGHCHI-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "high": "ready"
-      },
-      "provider": "pirate_weather",
-      "quality": "complete",
-      "station_id": "chicago_midway",
-      "target_date_local": "2026-12-01"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:41.218460Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39101.21846,
-      "event_ticker": "KXLOWTCHI-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "low": "ready"
-      },
-      "provider": "pirate_weather",
-      "quality": "complete",
-      "station_id": "chicago_midway",
-      "target_date_local": "2026-12-01"
     },
     {
       "captured_at_utc": "2026-12-01T19:07:58.776515Z",
@@ -77012,38 +75836,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "captured_at_utc": "2026-12-01T01:51:42.633465Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39102.633465,
-      "event_ticker": "KXHIGHTDAL-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "high": "ready"
-      },
-      "provider": "pirate_weather",
-      "quality": "complete",
-      "station_id": "dallas_fort_worth",
-      "target_date_local": "2026-12-01"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:42.633465Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39102.633465,
-      "event_ticker": "KXLOWTDAL-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "low": "ready"
-      },
-      "provider": "pirate_weather",
-      "quality": "complete",
-      "station_id": "dallas_fort_worth",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T19:07:59.349852Z",
       "cohort": "market_late",
       "collection_status": "saved",
@@ -77956,38 +76748,6 @@
       "quality": "complete",
       "station_id": "dallas_fort_worth",
       "target_date_local": "2026-12-30"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:43.778420Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39103.77842,
-      "event_ticker": "KXHIGHLAX-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "high": "ready"
-      },
-      "provider": "pirate_weather",
-      "quality": "complete",
-      "station_id": "los_angeles_lax",
-      "target_date_local": "2026-12-01"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:43.778420Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39103.77842,
-      "event_ticker": "KXLOWTLAX-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "low": "ready"
-      },
-      "provider": "pirate_weather",
-      "quality": "complete",
-      "station_id": "los_angeles_lax",
-      "target_date_local": "2026-12-01"
     },
     {
       "captured_at_utc": "2026-12-01T19:07:59.872849Z",
@@ -78918,38 +77678,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "captured_at_utc": "2026-12-01T01:51:44.803517Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39104.803517,
-      "event_ticker": "KXHIGHMIA-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "high": "ready"
-      },
-      "provider": "pirate_weather",
-      "quality": "complete",
-      "station_id": "miami_international",
-      "target_date_local": "2026-12-01"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:44.803517Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39104.803517,
-      "event_ticker": "KXLOWTMIA-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "low": "ready"
-      },
-      "provider": "pirate_weather",
-      "quality": "complete",
-      "station_id": "miami_international",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T19:08:00.605855Z",
       "cohort": "market_late",
       "collection_status": "saved",
@@ -79864,38 +78592,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "captured_at_utc": "2026-12-01T01:51:46.209899Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39106.209899,
-      "event_ticker": "KXHIGHNY-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "high": "ready"
-      },
-      "provider": "pirate_weather",
-      "quality": "complete",
-      "station_id": "nyc_central_park",
-      "target_date_local": "2026-12-01"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:46.209899Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39106.209899,
-      "event_ticker": "KXLOWTNYC-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "low": "ready"
-      },
-      "provider": "pirate_weather",
-      "quality": "complete",
-      "station_id": "nyc_central_park",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T19:08:01.658129Z",
       "cohort": "market_late",
       "collection_status": "saved",
@@ -80808,38 +79504,6 @@
       "quality": "complete",
       "station_id": "nyc_central_park",
       "target_date_local": "2026-12-30"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:47.486886Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39107.486886,
-      "event_ticker": "KXHIGHTSFO-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "high": "ready"
-      },
-      "provider": "pirate_weather",
-      "quality": "complete",
-      "station_id": "san_francisco_sfo",
-      "target_date_local": "2026-12-01"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:47.486886Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39107.486886,
-      "event_ticker": "KXLOWTSFO-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "low": "ready"
-      },
-      "provider": "pirate_weather",
-      "quality": "complete",
-      "station_id": "san_francisco_sfo",
-      "target_date_local": "2026-12-01"
     },
     {
       "captured_at_utc": "2026-12-01T19:08:02.750106Z",
@@ -81768,38 +80432,6 @@
       "quality": "complete",
       "station_id": "san_francisco_sfo",
       "target_date_local": "2026-12-30"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:48.938983Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39108.938983,
-      "event_ticker": "KXHIGHTSEA-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "high": "ready"
-      },
-      "provider": "pirate_weather",
-      "quality": "complete",
-      "station_id": "seattle_tacoma",
-      "target_date_local": "2026-12-01"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:48.938983Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39108.938983,
-      "event_ticker": "KXLOWTSEA-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "low": "ready"
-      },
-      "provider": "pirate_weather",
-      "quality": "complete",
-      "station_id": "seattle_tacoma",
-      "target_date_local": "2026-12-01"
     },
     {
       "captured_at_utc": "2026-12-01T19:08:03.383468Z",
@@ -82730,38 +81362,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "captured_at_utc": "2026-12-01T01:51:40.184438Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39100.184438,
-      "event_ticker": "KXHIGHTBOS-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "high": "ready"
-      },
-      "provider": "visual_crossing",
-      "quality": "complete",
-      "station_id": "boston_logan",
-      "target_date_local": "2026-12-01"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:40.184438Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39100.184438,
-      "event_ticker": "KXLOWTBOS-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "low": "ready"
-      },
-      "provider": "visual_crossing",
-      "quality": "complete",
-      "station_id": "boston_logan",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T19:07:58.247688Z",
       "cohort": "market_late",
       "collection_status": "saved",
@@ -83674,38 +82274,6 @@
       "quality": "complete",
       "station_id": "boston_logan",
       "target_date_local": "2026-12-30"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:41.413743Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39101.413743,
-      "event_ticker": "KXHIGHCHI-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "high": "ready"
-      },
-      "provider": "visual_crossing",
-      "quality": "complete",
-      "station_id": "chicago_midway",
-      "target_date_local": "2026-12-01"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:41.413743Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39101.413743,
-      "event_ticker": "KXLOWTCHI-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "low": "ready"
-      },
-      "provider": "visual_crossing",
-      "quality": "complete",
-      "station_id": "chicago_midway",
-      "target_date_local": "2026-12-01"
     },
     {
       "captured_at_utc": "2026-12-01T19:07:58.830719Z",
@@ -84622,38 +83190,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "captured_at_utc": "2026-12-01T01:51:42.809742Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39102.809742,
-      "event_ticker": "KXHIGHTDAL-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "high": "ready"
-      },
-      "provider": "visual_crossing",
-      "quality": "complete",
-      "station_id": "dallas_fort_worth",
-      "target_date_local": "2026-12-01"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:42.809742Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39102.809742,
-      "event_ticker": "KXLOWTDAL-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "low": "ready"
-      },
-      "provider": "visual_crossing",
-      "quality": "complete",
-      "station_id": "dallas_fort_worth",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T19:07:59.393322Z",
       "cohort": "market_late",
       "collection_status": "saved",
@@ -85566,38 +84102,6 @@
       "quality": "complete",
       "station_id": "dallas_fort_worth",
       "target_date_local": "2026-12-30"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:43.921267Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39103.921267,
-      "event_ticker": "KXHIGHLAX-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "high": "ready"
-      },
-      "provider": "visual_crossing",
-      "quality": "complete",
-      "station_id": "los_angeles_lax",
-      "target_date_local": "2026-12-01"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:43.921267Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39103.921267,
-      "event_ticker": "KXLOWTLAX-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "low": "ready"
-      },
-      "provider": "visual_crossing",
-      "quality": "complete",
-      "station_id": "los_angeles_lax",
-      "target_date_local": "2026-12-01"
     },
     {
       "captured_at_utc": "2026-12-01T19:07:59.926955Z",
@@ -86528,38 +85032,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "captured_at_utc": "2026-12-01T01:51:44.967948Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39104.967948,
-      "event_ticker": "KXHIGHMIA-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "high": "ready"
-      },
-      "provider": "visual_crossing",
-      "quality": "complete",
-      "station_id": "miami_international",
-      "target_date_local": "2026-12-01"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:44.967948Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39104.967948,
-      "event_ticker": "KXLOWTMIA-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "low": "ready"
-      },
-      "provider": "visual_crossing",
-      "quality": "complete",
-      "station_id": "miami_international",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T19:08:00.715176Z",
       "cohort": "market_late",
       "collection_status": "saved",
@@ -87474,38 +85946,6 @@
       "target_date_local": "2026-12-30"
     },
     {
-      "captured_at_utc": "2026-12-01T01:51:46.357375Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39106.357375,
-      "event_ticker": "KXHIGHNY-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "high": "ready"
-      },
-      "provider": "visual_crossing",
-      "quality": "complete",
-      "station_id": "nyc_central_park",
-      "target_date_local": "2026-12-01"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:46.357375Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39106.357375,
-      "event_ticker": "KXLOWTNYC-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "low": "ready"
-      },
-      "provider": "visual_crossing",
-      "quality": "complete",
-      "station_id": "nyc_central_park",
-      "target_date_local": "2026-12-01"
-    },
-    {
       "captured_at_utc": "2026-12-01T19:08:01.709129Z",
       "cohort": "market_late",
       "collection_status": "saved",
@@ -88418,38 +86858,6 @@
       "quality": "complete",
       "station_id": "nyc_central_park",
       "target_date_local": "2026-12-30"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:47.646206Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39107.646206,
-      "event_ticker": "KXHIGHTSFO-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "high": "ready"
-      },
-      "provider": "visual_crossing",
-      "quality": "complete",
-      "station_id": "san_francisco_sfo",
-      "target_date_local": "2026-12-01"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:47.646206Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39107.646206,
-      "event_ticker": "KXLOWTSFO-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "low": "ready"
-      },
-      "provider": "visual_crossing",
-      "quality": "complete",
-      "station_id": "san_francisco_sfo",
-      "target_date_local": "2026-12-01"
     },
     {
       "captured_at_utc": "2026-12-01T19:08:02.795017Z",
@@ -89378,38 +87786,6 @@
       "quality": "complete",
       "station_id": "san_francisco_sfo",
       "target_date_local": "2026-12-30"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:49.093271Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39109.093271,
-      "event_ticker": "KXHIGHTSEA-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "high": "ready"
-      },
-      "provider": "visual_crossing",
-      "quality": "complete",
-      "station_id": "seattle_tacoma",
-      "target_date_local": "2026-12-01"
-    },
-    {
-      "captured_at_utc": "2026-12-01T01:51:49.093271Z",
-      "cohort": "market_late",
-      "collection_status": "saved",
-      "delay_seconds": 39109.093271,
-      "event_ticker": "KXLOWTSEA-26DEC01",
-      "kind": "market",
-      "market_open_time_utc": "2026-11-30T15:00:00Z",
-      "outcomes": {
-        "low": "ready"
-      },
-      "provider": "visual_crossing",
-      "quality": "complete",
-      "station_id": "seattle_tacoma",
-      "target_date_local": "2026-12-01"
     },
     {
       "captured_at_utc": "2026-12-01T19:08:03.432766Z",
@@ -90348,10 +88724,10 @@
         "daily_late": 18
       },
       "collection_statuses": {
-        "missing": 7,
+        "missing": 6,
         "saved": 28
       },
-      "expected": 35,
+      "expected": 34,
       "kind": "daily",
       "latest_capture_utc": "2026-12-29T20:05:53.740430Z",
       "median_delay_seconds": 19636.380248,
@@ -90371,10 +88747,10 @@
         "daily_late": 19
       },
       "collection_statuses": {
-        "missing": 9,
+        "missing": 8,
         "saved": 29
       },
-      "expected": 38,
+      "expected": 37,
       "kind": "daily",
       "latest_capture_utc": "2026-12-29T20:05:52.540081Z",
       "median_delay_seconds": 19663.352945,
@@ -90394,10 +88770,10 @@
         "daily_late": 19
       },
       "collection_statuses": {
-        "missing": 9,
+        "missing": 8,
         "saved": 29
       },
-      "expected": 38,
+      "expected": 37,
       "kind": "daily",
       "latest_capture_utc": "2026-12-29T20:05:53.114773Z",
       "median_delay_seconds": 19663.991524,
@@ -90417,10 +88793,10 @@
         "daily_late": 19
       },
       "collection_statuses": {
-        "missing": 9,
+        "missing": 8,
         "saved": 29
       },
-      "expected": 38,
+      "expected": 37,
       "kind": "daily",
       "latest_capture_utc": "2026-12-29T20:05:52.247968Z",
       "median_delay_seconds": 19663.071087,
@@ -90440,10 +88816,10 @@
         "daily_late": 18
       },
       "collection_statuses": {
-        "missing": 7,
+        "missing": 6,
         "saved": 28
       },
-      "expected": 35,
+      "expected": 34,
       "kind": "daily",
       "latest_capture_utc": "2026-12-29T20:05:52.824825Z",
       "median_delay_seconds": 19635.842436,
@@ -90463,10 +88839,10 @@
         "daily_late": 18
       },
       "collection_statuses": {
-        "missing": 7,
+        "missing": 6,
         "saved": 28
       },
-      "expected": 35,
+      "expected": 34,
       "kind": "daily",
       "latest_capture_utc": "2026-12-29T20:05:51.916962Z",
       "median_delay_seconds": 19635.2690425,
@@ -90487,10 +88863,10 @@
         "daily_late": 19
       },
       "collection_statuses": {
-        "missing": 9,
+        "missing": 8,
         "saved": 29
       },
-      "expected": 38,
+      "expected": 37,
       "kind": "daily",
       "latest_capture_utc": "2026-12-29T20:05:54.032953Z",
       "median_delay_seconds": 19664.708211,
@@ -90510,10 +88886,10 @@
         "daily_late": 19
       },
       "collection_statuses": {
-        "missing": 9,
+        "missing": 8,
         "saved": 29
       },
-      "expected": 38,
+      "expected": 37,
       "kind": "daily",
       "latest_capture_utc": "2026-12-29T20:05:53.408509Z",
       "median_delay_seconds": 19664.236043,
@@ -90533,10 +88909,10 @@
         "daily_late": 18
       },
       "collection_statuses": {
-        "missing": 7,
+        "missing": 6,
         "saved": 28
       },
-      "expected": 35,
+      "expected": 34,
       "kind": "daily",
       "latest_capture_utc": "2026-12-29T20:05:51.362710Z",
       "median_delay_seconds": 19635.007374,
@@ -90556,10 +88932,10 @@
         "daily_late": 19
       },
       "collection_statuses": {
-        "missing": 9,
+        "missing": 8,
         "saved": 29
       },
-      "expected": 38,
+      "expected": 37,
       "kind": "daily",
       "latest_capture_utc": "2026-12-29T20:05:50.932971Z",
       "median_delay_seconds": 19662.096013,
@@ -90579,10 +88955,10 @@
         "daily_late": 19
       },
       "collection_statuses": {
-        "missing": 9,
+        "missing": 8,
         "saved": 29
       },
-      "expected": 38,
+      "expected": 37,
       "kind": "daily",
       "latest_capture_utc": "2026-12-29T20:05:51.115551Z",
       "median_delay_seconds": 19662.277272,
@@ -90602,10 +88978,10 @@
         "daily_late": 19
       },
       "collection_statuses": {
-        "missing": 9,
+        "missing": 8,
         "saved": 29
       },
-      "expected": 38,
+      "expected": 37,
       "kind": "daily",
       "latest_capture_utc": "2026-12-29T20:05:50.815459Z",
       "median_delay_seconds": 19661.988706,
@@ -90625,10 +89001,10 @@
         "daily_late": 18
       },
       "collection_statuses": {
-        "missing": 7,
+        "missing": 6,
         "saved": 28
       },
-      "expected": 35,
+      "expected": 34,
       "kind": "daily",
       "latest_capture_utc": "2026-12-29T20:05:51.022655Z",
       "median_delay_seconds": 19634.8286525,
@@ -90648,11 +89024,11 @@
         "daily_late": 17
       },
       "collection_statuses": {
-        "missing": 7,
+        "missing": 6,
         "request_failed": 1,
         "saved": 27
       },
-      "expected": 35,
+      "expected": 34,
       "kind": "daily",
       "latest_capture_utc": "2026-12-29T20:05:50.609849Z",
       "median_delay_seconds": 19661.905635,
@@ -90673,10 +89049,10 @@
         "daily_late": 19
       },
       "collection_statuses": {
-        "missing": 9,
+        "missing": 8,
         "saved": 29
       },
-      "expected": 38,
+      "expected": 37,
       "kind": "daily",
       "latest_capture_utc": "2026-12-29T20:05:51.457767Z",
       "median_delay_seconds": 19662.56882,
@@ -90696,10 +89072,10 @@
         "daily_late": 19
       },
       "collection_statuses": {
-        "missing": 9,
+        "missing": 8,
         "saved": 29
       },
-      "expected": 38,
+      "expected": 37,
       "kind": "daily",
       "latest_capture_utc": "2026-12-29T20:05:51.271679Z",
       "median_delay_seconds": 19662.382483,
@@ -90719,10 +89095,10 @@
         "daily_late": 18
       },
       "collection_statuses": {
-        "missing": 7,
+        "missing": 6,
         "saved": 28
       },
-      "expected": 35,
+      "expected": 34,
       "kind": "daily",
       "latest_capture_utc": "2026-12-29T20:05:54.820229Z",
       "median_delay_seconds": 19636.9592945,
@@ -90742,10 +89118,10 @@
         "daily_late": 19
       },
       "collection_statuses": {
-        "missing": 9,
+        "missing": 8,
         "saved": 29
       },
-      "expected": 38,
+      "expected": 37,
       "kind": "daily",
       "latest_capture_utc": "2026-12-29T20:05:54.383141Z",
       "median_delay_seconds": 19665.003062,
@@ -90765,10 +89141,10 @@
         "daily_late": 19
       },
       "collection_statuses": {
-        "missing": 9,
+        "missing": 8,
         "saved": 29
       },
-      "expected": 38,
+      "expected": 37,
       "kind": "daily",
       "latest_capture_utc": "2026-12-29T20:05:54.598534Z",
       "median_delay_seconds": 19665.107735,
@@ -90788,10 +89164,10 @@
         "daily_late": 19
       },
       "collection_statuses": {
-        "missing": 9,
+        "missing": 8,
         "saved": 29
       },
-      "expected": 38,
+      "expected": 37,
       "kind": "daily",
       "latest_capture_utc": "2026-12-29T20:05:54.276103Z",
       "median_delay_seconds": 19664.949131,
@@ -90811,10 +89187,10 @@
         "daily_late": 18
       },
       "collection_statuses": {
-        "missing": 7,
+        "missing": 6,
         "saved": 28
       },
-      "expected": 35,
+      "expected": 34,
       "kind": "daily",
       "latest_capture_utc": "2026-12-29T20:05:54.490889Z",
       "median_delay_seconds": 19636.812915000002,
@@ -90834,10 +89210,10 @@
         "daily_late": 18
       },
       "collection_statuses": {
-        "missing": 7,
+        "missing": 6,
         "saved": 28
       },
-      "expected": 35,
+      "expected": 34,
       "kind": "daily",
       "latest_capture_utc": "2026-12-29T20:05:54.162375Z",
       "median_delay_seconds": 19636.6762495,
@@ -90858,10 +89234,10 @@
         "daily_late": 19
       },
       "collection_statuses": {
-        "missing": 9,
+        "missing": 8,
         "saved": 29
       },
-      "expected": 38,
+      "expected": 37,
       "kind": "daily",
       "latest_capture_utc": "2026-12-29T20:05:54.927769Z",
       "median_delay_seconds": 19665.272335,
@@ -90881,10 +89257,10 @@
         "daily_late": 19
       },
       "collection_statuses": {
-        "missing": 9,
+        "missing": 8,
         "saved": 29
       },
-      "expected": 38,
+      "expected": 37,
       "kind": "daily",
       "latest_capture_utc": "2026-12-29T20:05:54.704041Z",
       "median_delay_seconds": 19665.167426,
@@ -90904,10 +89280,10 @@
         "daily_late": 18
       },
       "collection_statuses": {
-        "missing": 7,
+        "missing": 6,
         "saved": 28
       },
-      "expected": 35,
+      "expected": 34,
       "kind": "daily",
       "latest_capture_utc": "2026-12-29T20:05:56.268688Z",
       "median_delay_seconds": 19639.1531985,
@@ -90927,10 +89303,10 @@
         "daily_late": 19
       },
       "collection_statuses": {
-        "missing": 9,
+        "missing": 8,
         "saved": 29
       },
-      "expected": 38,
+      "expected": 37,
       "kind": "daily",
       "latest_capture_utc": "2026-12-29T20:05:55.613254Z",
       "median_delay_seconds": 19665.797339,
@@ -90950,10 +89326,10 @@
         "daily_late": 19
       },
       "collection_statuses": {
-        "missing": 9,
+        "missing": 8,
         "saved": 29
       },
-      "expected": 38,
+      "expected": 37,
       "kind": "daily",
       "latest_capture_utc": "2026-12-29T20:05:55.905036Z",
       "median_delay_seconds": 19666.04041,
@@ -90973,10 +89349,10 @@
         "daily_late": 19
       },
       "collection_statuses": {
-        "missing": 9,
+        "missing": 8,
         "saved": 29
       },
-      "expected": 38,
+      "expected": 37,
       "kind": "daily",
       "latest_capture_utc": "2026-12-29T20:05:55.404327Z",
       "median_delay_seconds": 19665.660144,
@@ -90996,10 +89372,10 @@
         "daily_late": 18
       },
       "collection_statuses": {
-        "missing": 7,
+        "missing": 6,
         "saved": 28
       },
-      "expected": 35,
+      "expected": 34,
       "kind": "daily",
       "latest_capture_utc": "2026-12-29T20:05:55.759067Z",
       "median_delay_seconds": 19638.273937500002,
@@ -91019,10 +89395,10 @@
         "daily_late": 18
       },
       "collection_statuses": {
-        "missing": 7,
+        "missing": 6,
         "saved": 28
       },
-      "expected": 35,
+      "expected": 34,
       "kind": "daily",
       "latest_capture_utc": "2026-12-29T20:05:55.174438Z",
       "median_delay_seconds": 19637.3566985,
@@ -91043,10 +89419,10 @@
         "daily_late": 19
       },
       "collection_statuses": {
-        "missing": 9,
+        "missing": 8,
         "saved": 29
       },
-      "expected": 38,
+      "expected": 37,
       "kind": "daily",
       "latest_capture_utc": "2026-12-29T20:05:56.433188Z",
       "median_delay_seconds": 19666.364413,
@@ -91066,10 +89442,10 @@
         "daily_late": 19
       },
       "collection_statuses": {
-        "missing": 9,
+        "missing": 8,
         "saved": 29
       },
-      "expected": 38,
+      "expected": 37,
       "kind": "daily",
       "latest_capture_utc": "2026-12-29T20:05:56.118799Z",
       "median_delay_seconds": 19666.151446,
@@ -91089,10 +89465,10 @@
         "daily_late": 18
       },
       "collection_statuses": {
-        "missing": 7,
+        "missing": 6,
         "saved": 28
       },
-      "expected": 35,
+      "expected": 34,
       "kind": "daily",
       "latest_capture_utc": "2026-12-29T20:05:57.307956Z",
       "median_delay_seconds": 19640.8032735,
@@ -91112,10 +89488,10 @@
         "daily_late": 19
       },
       "collection_statuses": {
-        "missing": 9,
+        "missing": 8,
         "saved": 29
       },
-      "expected": 38,
+      "expected": 37,
       "kind": "daily",
       "latest_capture_utc": "2026-12-29T20:05:56.920123Z",
       "median_delay_seconds": 19666.779328,
@@ -91135,10 +89511,10 @@
         "daily_late": 19
       },
       "collection_statuses": {
-        "missing": 9,
+        "missing": 8,
         "saved": 29
       },
-      "expected": 38,
+      "expected": 37,
       "kind": "daily",
       "latest_capture_utc": "2026-12-29T20:05:57.102336Z",
       "median_delay_seconds": 19666.902243,
@@ -91158,10 +89534,10 @@
         "daily_late": 19
       },
       "collection_statuses": {
-        "missing": 9,
+        "missing": 8,
         "saved": 29
       },
-      "expected": 38,
+      "expected": 37,
       "kind": "daily",
       "latest_capture_utc": "2026-12-29T20:05:56.789997Z",
       "median_delay_seconds": 19666.683673,
@@ -91181,10 +89557,10 @@
         "daily_late": 18
       },
       "collection_statuses": {
-        "missing": 7,
+        "missing": 6,
         "saved": 28
       },
-      "expected": 35,
+      "expected": 34,
       "kind": "daily",
       "latest_capture_utc": "2026-12-29T20:05:57.007646Z",
       "median_delay_seconds": 19640.367628,
@@ -91204,10 +89580,10 @@
         "daily_late": 18
       },
       "collection_statuses": {
-        "missing": 7,
+        "missing": 6,
         "saved": 28
       },
-      "expected": 35,
+      "expected": 34,
       "kind": "daily",
       "latest_capture_utc": "2026-12-29T20:05:56.686709Z",
       "median_delay_seconds": 19639.6945055,
@@ -91228,10 +89604,10 @@
         "daily_late": 19
       },
       "collection_statuses": {
-        "missing": 9,
+        "missing": 8,
         "saved": 29
       },
-      "expected": 38,
+      "expected": 37,
       "kind": "daily",
       "latest_capture_utc": "2026-12-29T20:05:57.404565Z",
       "median_delay_seconds": 19667.109772,
@@ -91251,10 +89627,10 @@
         "daily_late": 19
       },
       "collection_statuses": {
-        "missing": 9,
+        "missing": 8,
         "saved": 29
       },
-      "expected": 38,
+      "expected": 37,
       "kind": "daily",
       "latest_capture_utc": "2026-12-29T20:05:57.220857Z",
       "median_delay_seconds": 19666.960536,
@@ -91270,625 +89646,603 @@
     },
     {
       "cohorts": {
-        "market_late": 58
+        "market_late": 56
       },
       "collection_statuses": {
         "missed_before_measurement_start": 2,
-        "saved": 58
+        "saved": 56
       },
-      "expected": 60,
+      "expected": 58,
       "kind": "market",
       "latest_capture_utc": "2026-12-29T18:46:20.153717Z",
-      "median_delay_seconds": 13967.004087,
+      "median_delay_seconds": 13773.578902,
       "outcome_statuses": {
         "measurement_pending": 4,
-        "ready": 54
+        "ready": 52
       },
       "provider": "nws",
       "quality_statuses": {
-        "complete": 58
+        "complete": 56
       },
       "station_id": "boston_logan"
     },
     {
       "cohorts": {
-        "market_late": 58
+        "market_late": 56
       },
       "collection_statuses": {
         "missed_before_measurement_start": 2,
-        "saved": 58
+        "saved": 56
       },
-      "expected": 60,
+      "expected": 58,
       "kind": "market",
       "latest_capture_utc": "2026-12-29T18:46:20.977050Z",
-      "median_delay_seconds": 13969.379288,
+      "median_delay_seconds": 13775.178168999999,
       "outcome_statuses": {
         "measurement_pending": 4,
-        "ready": 54
+        "ready": 52
       },
       "provider": "nws",
       "quality_statuses": {
-        "complete": 58
+        "complete": 56
       },
       "station_id": "chicago_midway"
     },
     {
       "cohorts": {
-        "market_late": 58
+        "market_late": 56
       },
       "collection_statuses": {
         "missed_before_measurement_start": 2,
-        "saved": 58
+        "saved": 56
       },
-      "expected": 60,
+      "expected": 58,
       "kind": "market",
       "latest_capture_utc": "2026-12-29T18:46:21.601826Z",
-      "median_delay_seconds": 13970.642212,
+      "median_delay_seconds": 13776.122019,
       "outcome_statuses": {
         "measurement_pending": 4,
-        "ready": 54
+        "ready": 52
       },
       "provider": "nws",
       "quality_statuses": {
-        "complete": 58
+        "complete": 56
       },
       "station_id": "dallas_fort_worth"
     },
     {
       "cohorts": {
-        "market_late": 60
+        "market_late": 58
       },
       "collection_statuses": {
-        "saved": 60
+        "saved": 58
       },
-      "expected": 60,
+      "expected": 58,
       "kind": "market",
       "latest_capture_utc": "2026-12-29T18:46:22.262460Z",
-      "median_delay_seconds": 14073.617748,
+      "median_delay_seconds": 13972.340439,
       "outcome_statuses": {
         "measurement_pending": 4,
-        "ready": 56
+        "ready": 54
       },
       "provider": "nws",
       "quality_statuses": {
-        "complete": 60
+        "complete": 58
       },
       "station_id": "los_angeles_lax"
     },
     {
       "cohorts": {
-        "market_late": 58
+        "market_late": 56
       },
       "collection_statuses": {
         "missed_before_measurement_start": 2,
-        "saved": 58
+        "saved": 56
       },
-      "expected": 60,
+      "expected": 58,
       "kind": "market",
       "latest_capture_utc": "2026-12-29T18:46:22.872963Z",
-      "median_delay_seconds": 14004.651682,
+      "median_delay_seconds": 13793.762322499999,
       "outcome_statuses": {
         "measurement_pending": 4,
-        "ready": 54
+        "ready": 52
       },
       "provider": "nws",
       "quality_statuses": {
-        "complete": 58
+        "complete": 56
       },
       "station_id": "miami_international"
     },
     {
       "cohorts": {
-        "market_late": 58
+        "market_late": 56
       },
       "collection_statuses": {
         "missed_before_measurement_start": 2,
-        "saved": 58
+        "saved": 56
       },
-      "expected": 60,
+      "expected": 58,
       "kind": "market",
       "latest_capture_utc": "2026-12-29T18:46:23.688773Z",
-      "median_delay_seconds": 14005.732624,
+      "median_delay_seconds": 13794.7106985,
       "outcome_statuses": {
         "awaiting_outcome": 1,
         "measurement_pending": 4,
-        "ready": 53
+        "ready": 51
       },
       "provider": "nws",
       "quality_statuses": {
-        "complete": 58
+        "complete": 56
       },
       "station_id": "nyc_central_park"
     },
     {
       "cohorts": {
-        "market_late": 60
+        "market_late": 58
       },
       "collection_statuses": {
-        "saved": 60
+        "saved": 58
       },
-      "expected": 60,
+      "expected": 58,
       "kind": "market",
       "latest_capture_utc": "2026-12-29T18:46:24.339889Z",
-      "median_delay_seconds": 14091.5272095,
+      "median_delay_seconds": 14007.064847,
       "outcome_statuses": {
         "measurement_pending": 4,
-        "ready": 56
+        "ready": 54
       },
       "provider": "nws",
       "quality_statuses": {
-        "complete": 60
+        "complete": 58
       },
       "station_id": "san_francisco_sfo"
     },
     {
       "cohorts": {
-        "market_late": 60
+        "market_late": 58
       },
       "collection_statuses": {
-        "saved": 60
+        "saved": 58
       },
-      "expected": 60,
+      "expected": 58,
       "kind": "market",
       "latest_capture_utc": "2026-12-29T18:46:25.014155Z",
-      "median_delay_seconds": 14092.4051665,
+      "median_delay_seconds": 14008.504926,
       "outcome_statuses": {
         "measurement_pending": 4,
-        "ready": 56
+        "ready": 54
       },
       "provider": "nws",
       "quality_statuses": {
-        "complete": 60
+        "complete": 58
       },
       "station_id": "seattle_tacoma"
     },
     {
       "cohorts": {
-        "market_late": 58
+        "market_late": 56
       },
       "collection_statuses": {
         "missed_before_measurement_start": 2,
-        "saved": 58
+        "saved": 56
       },
-      "expected": 60,
+      "expected": 58,
       "kind": "market",
       "latest_capture_utc": "2026-12-29T18:46:19.750557Z",
-      "median_delay_seconds": 13966.717198,
+      "median_delay_seconds": 13773.233877499999,
       "outcome_statuses": {
         "measurement_pending": 4,
-        "ready": 54
+        "ready": 52
       },
       "provider": "open_meteo",
       "quality_statuses": {
-        "complete": 58
+        "complete": 56
       },
       "station_id": "boston_logan"
     },
     {
       "cohorts": {
-        "market_late": 58
+        "market_late": 56
       },
       "collection_statuses": {
         "missed_before_measurement_start": 2,
-        "saved": 58
+        "saved": 56
       },
-      "expected": 60,
+      "expected": 58,
       "kind": "market",
       "latest_capture_utc": "2026-12-29T18:46:20.707740Z",
-      "median_delay_seconds": 13969.135223,
+      "median_delay_seconds": 13774.9214815,
       "outcome_statuses": {
         "measurement_pending": 4,
-        "ready": 54
+        "ready": 52
       },
       "provider": "open_meteo",
       "quality_statuses": {
-        "complete": 58
+        "complete": 56
       },
       "station_id": "chicago_midway"
     },
     {
       "cohorts": {
-        "market_late": 58
+        "market_late": 56
       },
       "collection_statuses": {
         "missed_before_measurement_start": 2,
-        "saved": 58
+        "saved": 56
       },
-      "expected": 60,
+      "expected": 58,
       "kind": "market",
       "latest_capture_utc": "2026-12-29T18:46:21.368862Z",
-      "median_delay_seconds": 13970.394891,
+      "median_delay_seconds": 13775.8818765,
       "outcome_statuses": {
         "measurement_pending": 4,
-        "ready": 54
+        "ready": 52
       },
       "provider": "open_meteo",
       "quality_statuses": {
-        "complete": 58
+        "complete": 56
       },
       "station_id": "dallas_fort_worth"
     },
     {
       "cohorts": {
-        "market_late": 60
+        "market_late": 58
       },
       "collection_statuses": {
-        "saved": 60
+        "saved": 58
       },
-      "expected": 60,
+      "expected": 58,
       "kind": "market",
       "latest_capture_utc": "2026-12-29T18:46:22.045515Z",
-      "median_delay_seconds": 14073.442265,
+      "median_delay_seconds": 13972.057636,
       "outcome_statuses": {
         "measurement_pending": 4,
-        "ready": 56
+        "ready": 54
       },
       "provider": "open_meteo",
       "quality_statuses": {
-        "complete": 60
+        "complete": 58
       },
       "station_id": "los_angeles_lax"
     },
     {
       "cohorts": {
-        "market_late": 58
+        "market_late": 56
       },
       "collection_statuses": {
         "missed_before_measurement_start": 2,
-        "saved": 58
+        "saved": 56
       },
-      "expected": 60,
+      "expected": 58,
       "kind": "market",
       "latest_capture_utc": "2026-12-29T18:46:22.658544Z",
-      "median_delay_seconds": 14004.317826,
+      "median_delay_seconds": 13793.488185,
       "outcome_statuses": {
         "measurement_pending": 4,
-        "ready": 54
+        "ready": 52
       },
       "provider": "open_meteo",
       "quality_statuses": {
-        "complete": 58
+        "complete": 56
       },
       "station_id": "miami_international"
     },
     {
       "cohorts": {
-        "market_late": 58
+        "market_late": 56
       },
       "collection_statuses": {
         "missed_before_measurement_start": 2,
-        "saved": 58
+        "saved": 56
       },
-      "expected": 60,
+      "expected": 58,
       "kind": "market",
       "latest_capture_utc": "2026-12-29T18:46:23.308204Z",
-      "median_delay_seconds": 14005.494513,
+      "median_delay_seconds": 13794.4013585,
       "outcome_statuses": {
         "awaiting_outcome": 1,
         "measurement_pending": 4,
-        "ready": 53
+        "ready": 51
       },
       "provider": "open_meteo",
       "quality_statuses": {
-        "complete": 58
+        "complete": 56
       },
       "station_id": "nyc_central_park"
     },
     {
       "cohorts": {
-        "market_late": 60
+        "market_late": 58
       },
       "collection_statuses": {
-        "saved": 60
+        "saved": 58
       },
-      "expected": 60,
+      "expected": 58,
       "kind": "market",
       "latest_capture_utc": "2026-12-29T18:46:24.100525Z",
-      "median_delay_seconds": 14091.3461955,
+      "median_delay_seconds": 14006.805746,
       "outcome_statuses": {
         "measurement_pending": 4,
-        "ready": 56
+        "ready": 54
       },
       "provider": "open_meteo",
       "quality_statuses": {
-        "complete": 60
+        "complete": 58
       },
       "station_id": "san_francisco_sfo"
     },
     {
       "cohorts": {
-        "market_late": 60
+        "market_late": 58
       },
       "collection_statuses": {
-        "saved": 60
+        "saved": 58
       },
-      "expected": 60,
+      "expected": 58,
       "kind": "market",
       "latest_capture_utc": "2026-12-29T18:46:24.778758Z",
-      "median_delay_seconds": 14092.2512875,
+      "median_delay_seconds": 14008.255564,
       "outcome_statuses": {
         "measurement_pending": 4,
-        "ready": 56
+        "ready": 54
       },
       "provider": "open_meteo",
       "quality_statuses": {
-        "complete": 60
+        "complete": 58
       },
       "station_id": "seattle_tacoma"
     },
     {
       "cohorts": {
-        "market_late": 58
+        "market_late": 56
       },
       "collection_statuses": {
         "missed_before_measurement_start": 2,
-        "saved": 58
+        "saved": 56
       },
-      "expected": 60,
+      "expected": 58,
       "kind": "market",
       "latest_capture_utc": "2026-12-29T18:46:20.239050Z",
-      "median_delay_seconds": 13967.251284,
+      "median_delay_seconds": 13773.745167000001,
       "outcome_statuses": {
         "measurement_pending": 4,
-        "ready": 54
+        "ready": 52
       },
       "provider": "openweathermap",
       "quality_statuses": {
-        "complete": 58
+        "complete": 56
       },
       "station_id": "boston_logan"
     },
     {
       "cohorts": {
-        "market_late": 58
+        "market_late": 56
       },
       "collection_statuses": {
         "missed_before_measurement_start": 2,
-        "saved": 58
+        "saved": 56
       },
-      "expected": 60,
+      "expected": 58,
       "kind": "market",
       "latest_capture_utc": "2026-12-29T18:46:21.029981Z",
-      "median_delay_seconds": 13969.666971,
+      "median_delay_seconds": 13775.348476,
       "outcome_statuses": {
         "measurement_pending": 4,
-        "ready": 54
+        "ready": 52
       },
       "provider": "openweathermap",
       "quality_statuses": {
-        "complete": 58
+        "complete": 56
       },
       "station_id": "chicago_midway"
     },
     {
       "cohorts": {
-        "market_late": 58
+        "market_late": 56
       },
       "collection_statuses": {
         "missed_before_measurement_start": 2,
-        "saved": 58
+        "saved": 56
       },
-      "expected": 60,
+      "expected": 58,
       "kind": "market",
       "latest_capture_utc": "2026-12-29T18:46:21.672225Z",
-      "median_delay_seconds": 13970.827338,
+      "median_delay_seconds": 13776.249781499999,
       "outcome_statuses": {
         "measurement_pending": 4,
-        "ready": 54
+        "ready": 52
       },
       "provider": "openweathermap",
       "quality_statuses": {
-        "complete": 58
+        "complete": 56
       },
       "station_id": "dallas_fort_worth"
     },
     {
       "cohorts": {
-        "market_late": 60
+        "market_late": 58
       },
       "collection_statuses": {
-        "saved": 60
+        "saved": 58
       },
-      "expected": 60,
+      "expected": 58,
       "kind": "market",
       "latest_capture_utc": "2026-12-29T18:46:22.317278Z",
-      "median_delay_seconds": 14073.7368555,
+      "median_delay_seconds": 13972.538277,
       "outcome_statuses": {
         "measurement_pending": 4,
-        "ready": 56
+        "ready": 54
       },
       "provider": "openweathermap",
       "quality_statuses": {
-        "complete": 60
+        "complete": 58
       },
       "station_id": "los_angeles_lax"
     },
     {
       "cohorts": {
-        "market_late": 58
+        "market_late": 56
       },
       "collection_statuses": {
         "missed_before_measurement_start": 2,
-        "saved": 58
+        "saved": 56
       },
-      "expected": 60,
+      "expected": 58,
       "kind": "market",
       "latest_capture_utc": "2026-12-29T18:46:22.937418Z",
-      "median_delay_seconds": 14004.838444,
+      "median_delay_seconds": 13793.887931000001,
       "outcome_statuses": {
         "measurement_pending": 4,
-        "ready": 54
+        "ready": 52
       },
       "provider": "openweathermap",
       "quality_statuses": {
-        "complete": 58
+        "complete": 56
       },
       "station_id": "miami_international"
     },
     {
       "cohorts": {
-        "market_late": 58
+        "market_late": 56
       },
       "collection_statuses": {
         "missed_before_measurement_start": 2,
-        "saved": 58
+        "saved": 56
       },
-      "expected": 60,
+      "expected": 58,
       "kind": "market",
       "latest_capture_utc": "2026-12-29T18:46:23.741741Z",
-      "median_delay_seconds": 14005.921696,
+      "median_delay_seconds": 13794.8317185,
       "outcome_statuses": {
         "awaiting_outcome": 1,
         "measurement_pending": 4,
-        "ready": 53
+        "ready": 51
       },
       "provider": "openweathermap",
       "quality_statuses": {
-        "complete": 58
+        "complete": 56
       },
       "station_id": "nyc_central_park"
     },
     {
       "cohorts": {
-        "market_late": 60
+        "market_late": 58
       },
       "collection_statuses": {
-        "saved": 60
+        "saved": 58
       },
-      "expected": 60,
+      "expected": 58,
       "kind": "market",
       "latest_capture_utc": "2026-12-29T18:46:24.404944Z",
-      "median_delay_seconds": 14091.640989,
+      "median_delay_seconds": 14007.25262,
       "outcome_statuses": {
         "measurement_pending": 4,
-        "ready": 56
+        "ready": 54
       },
       "provider": "openweathermap",
       "quality_statuses": {
-        "complete": 60
+        "complete": 58
       },
       "station_id": "san_francisco_sfo"
     },
     {
       "cohorts": {
-        "market_late": 60
+        "market_late": 58
       },
       "collection_statuses": {
-        "saved": 60
+        "saved": 58
       },
-      "expected": 60,
+      "expected": 58,
       "kind": "market",
       "latest_capture_utc": "2026-12-29T18:46:25.080097Z",
-      "median_delay_seconds": 14092.589699,
+      "median_delay_seconds": 14008.813332,
       "outcome_statuses": {
         "measurement_pending": 4,
-        "ready": 56
+        "ready": 54
       },
       "provider": "openweathermap",
       "quality_statuses": {
-        "complete": 60
+        "complete": 58
       },
       "station_id": "seattle_tacoma"
     },
     {
       "cohorts": {
-        "market_late": 58
+        "market_late": 56
       },
       "collection_statuses": {
         "missed_before_measurement_start": 2,
-        "saved": 58
+        "saved": 56
       },
-      "expected": 60,
+      "expected": 58,
       "kind": "market",
       "latest_capture_utc": "2026-12-29T18:46:20.486229Z",
-      "median_delay_seconds": 13967.55539,
+      "median_delay_seconds": 13774.0208095,
       "outcome_statuses": {
         "measurement_pending": 4,
-        "ready": 54
+        "ready": 52
       },
       "provider": "pirate_weather",
       "quality_statuses": {
-        "complete": 58
+        "complete": 56
       },
       "station_id": "boston_logan"
     },
     {
       "cohorts": {
-        "market_late": 58
+        "market_late": 56
       },
       "collection_statuses": {
         "missed_before_measurement_start": 2,
-        "saved": 58
+        "saved": 56
       },
-      "expected": 60,
+      "expected": 58,
       "kind": "market",
       "latest_capture_utc": "2026-12-29T18:46:21.203145Z",
-      "median_delay_seconds": 13970.020684,
+      "median_delay_seconds": 13775.6119145,
       "outcome_statuses": {
         "measurement_pending": 4,
-        "ready": 54
+        "ready": 52
       },
       "provider": "pirate_weather",
       "quality_statuses": {
-        "complete": 58
+        "complete": 56
       },
       "station_id": "chicago_midway"
     },
     {
       "cohorts": {
-        "market_late": 58
+        "market_late": 56
       },
       "collection_statuses": {
         "missed_before_measurement_start": 2,
-        "saved": 58
+        "saved": 56
       },
-      "expected": 60,
+      "expected": 58,
       "kind": "market",
       "latest_capture_utc": "2026-12-29T18:46:21.876659Z",
-      "median_delay_seconds": 13971.158576,
+      "median_delay_seconds": 13776.5176175,
       "outcome_statuses": {
         "measurement_pending": 4,
-        "ready": 54
+        "ready": 52
       },
       "provider": "pirate_weather",
       "quality_statuses": {
-        "complete": 58
+        "complete": 56
       },
       "station_id": "dallas_fort_worth"
     },
     {
       "cohorts": {
-        "market_late": 60
-      },
-      "collection_statuses": {
-        "saved": 60
-      },
-      "expected": 60,
-      "kind": "market",
-      "latest_capture_utc": "2026-12-29T18:46:22.514786Z",
-      "median_delay_seconds": 14073.9516485,
-      "outcome_statuses": {
-        "measurement_pending": 4,
-        "ready": 56
-      },
-      "provider": "pirate_weather",
-      "quality_statuses": {
-        "complete": 60
-      },
-      "station_id": "los_angeles_lax"
-    },
-    {
-      "cohorts": {
         "market_late": 58
       },
       "collection_statuses": {
-        "missed_before_measurement_start": 2,
         "saved": 58
       },
-      "expected": 60,
+      "expected": 58,
       "kind": "market",
-      "latest_capture_utc": "2026-12-29T18:46:23.139047Z",
-      "median_delay_seconds": 14005.149634,
+      "latest_capture_utc": "2026-12-29T18:46:22.514786Z",
+      "median_delay_seconds": 13972.851563,
       "outcome_statuses": {
         "measurement_pending": 4,
         "ready": 54
@@ -91897,172 +90251,172 @@
       "quality_statuses": {
         "complete": 58
       },
+      "station_id": "los_angeles_lax"
+    },
+    {
+      "cohorts": {
+        "market_late": 56
+      },
+      "collection_statuses": {
+        "missed_before_measurement_start": 2,
+        "saved": 56
+      },
+      "expected": 58,
+      "kind": "market",
+      "latest_capture_utc": "2026-12-29T18:46:23.139047Z",
+      "median_delay_seconds": 13794.144340499999,
+      "outcome_statuses": {
+        "measurement_pending": 4,
+        "ready": 52
+      },
+      "provider": "pirate_weather",
+      "quality_statuses": {
+        "complete": 56
+      },
       "station_id": "miami_international"
+    },
+    {
+      "cohorts": {
+        "market_late": 56
+      },
+      "collection_statuses": {
+        "missed_before_measurement_start": 2,
+        "saved": 56
+      },
+      "expected": 58,
+      "kind": "market",
+      "latest_capture_utc": "2026-12-29T18:46:23.920581Z",
+      "median_delay_seconds": 13795.0808065,
+      "outcome_statuses": {
+        "awaiting_outcome": 1,
+        "measurement_pending": 4,
+        "ready": 51
+      },
+      "provider": "pirate_weather",
+      "quality_statuses": {
+        "complete": 56
+      },
+      "station_id": "nyc_central_park"
     },
     {
       "cohorts": {
         "market_late": 58
       },
       "collection_statuses": {
-        "missed_before_measurement_start": 2,
         "saved": 58
       },
-      "expected": 60,
+      "expected": 58,
       "kind": "market",
-      "latest_capture_utc": "2026-12-29T18:46:23.920581Z",
-      "median_delay_seconds": 14006.241032,
+      "latest_capture_utc": "2026-12-29T18:46:24.599600Z",
+      "median_delay_seconds": 14007.555298,
       "outcome_statuses": {
-        "awaiting_outcome": 1,
         "measurement_pending": 4,
-        "ready": 53
+        "ready": 54
       },
       "provider": "pirate_weather",
       "quality_statuses": {
         "complete": 58
       },
-      "station_id": "nyc_central_park"
-    },
-    {
-      "cohorts": {
-        "market_late": 60
-      },
-      "collection_statuses": {
-        "saved": 60
-      },
-      "expected": 60,
-      "kind": "market",
-      "latest_capture_utc": "2026-12-29T18:46:24.599600Z",
-      "median_delay_seconds": 14091.8499865,
-      "outcome_statuses": {
-        "measurement_pending": 4,
-        "ready": 56
-      },
-      "provider": "pirate_weather",
-      "quality_statuses": {
-        "complete": 60
-      },
       "station_id": "san_francisco_sfo"
     },
     {
       "cohorts": {
-        "market_late": 60
+        "market_late": 58
       },
       "collection_statuses": {
-        "saved": 60
+        "saved": 58
       },
-      "expected": 60,
+      "expected": 58,
       "kind": "market",
       "latest_capture_utc": "2026-12-29T18:46:25.245373Z",
-      "median_delay_seconds": 14092.7999015,
+      "median_delay_seconds": 14009.118011,
       "outcome_statuses": {
         "measurement_pending": 4,
-        "ready": 56
+        "ready": 54
       },
       "provider": "pirate_weather",
       "quality_statuses": {
-        "complete": 60
+        "complete": 58
       },
       "station_id": "seattle_tacoma"
     },
     {
       "cohorts": {
-        "market_late": 58
+        "market_late": 56
       },
       "collection_statuses": {
         "missed_before_measurement_start": 2,
-        "saved": 58
+        "saved": 56
       },
-      "expected": 60,
+      "expected": 58,
       "kind": "market",
       "latest_capture_utc": "2026-12-29T18:46:20.616076Z",
-      "median_delay_seconds": 13967.870259,
+      "median_delay_seconds": 13774.2431675,
       "outcome_statuses": {
         "measurement_pending": 4,
-        "ready": 54
+        "ready": 52
       },
       "provider": "visual_crossing",
       "quality_statuses": {
-        "complete": 58
+        "complete": 56
       },
       "station_id": "boston_logan"
     },
     {
       "cohorts": {
-        "market_late": 58
+        "market_late": 56
       },
       "collection_statuses": {
         "missed_before_measurement_start": 2,
-        "saved": 58
+        "saved": 56
       },
-      "expected": 60,
+      "expected": 58,
       "kind": "market",
       "latest_capture_utc": "2026-12-29T18:46:21.275966Z",
-      "median_delay_seconds": 13970.226994,
+      "median_delay_seconds": 13775.751479999999,
       "outcome_statuses": {
         "measurement_pending": 4,
-        "ready": 54
+        "ready": 52
       },
       "provider": "visual_crossing",
       "quality_statuses": {
-        "complete": 58
+        "complete": 56
       },
       "station_id": "chicago_midway"
     },
     {
       "cohorts": {
-        "market_late": 58
+        "market_late": 56
       },
       "collection_statuses": {
         "missed_before_measurement_start": 2,
-        "saved": 58
+        "saved": 56
       },
-      "expected": 60,
+      "expected": 58,
       "kind": "market",
       "latest_capture_utc": "2026-12-29T18:46:21.947805Z",
-      "median_delay_seconds": 13971.823044,
+      "median_delay_seconds": 13776.8854245,
       "outcome_statuses": {
         "measurement_pending": 4,
-        "ready": 54
+        "ready": 52
       },
       "provider": "visual_crossing",
       "quality_statuses": {
-        "complete": 58
+        "complete": 56
       },
       "station_id": "dallas_fort_worth"
     },
     {
       "cohorts": {
-        "market_late": 60
-      },
-      "collection_statuses": {
-        "saved": 60
-      },
-      "expected": 60,
-      "kind": "market",
-      "latest_capture_utc": "2026-12-29T18:46:22.559908Z",
-      "median_delay_seconds": 14074.0658385,
-      "outcome_statuses": {
-        "measurement_pending": 4,
-        "ready": 56
-      },
-      "provider": "visual_crossing",
-      "quality_statuses": {
-        "complete": 60
-      },
-      "station_id": "los_angeles_lax"
-    },
-    {
-      "cohorts": {
         "market_late": 58
       },
       "collection_statuses": {
-        "missed_before_measurement_start": 2,
         "saved": 58
       },
-      "expected": 60,
+      "expected": 58,
       "kind": "market",
-      "latest_capture_utc": "2026-12-29T18:46:23.206117Z",
-      "median_delay_seconds": 14005.33783,
+      "latest_capture_utc": "2026-12-29T18:46:22.559908Z",
+      "median_delay_seconds": 13973.048628,
       "outcome_statuses": {
         "measurement_pending": 4,
         "ready": 54
@@ -92071,70 +90425,92 @@
       "quality_statuses": {
         "complete": 58
       },
+      "station_id": "los_angeles_lax"
+    },
+    {
+      "cohorts": {
+        "market_late": 56
+      },
+      "collection_statuses": {
+        "missed_before_measurement_start": 2,
+        "saved": 56
+      },
+      "expected": 58,
+      "kind": "market",
+      "latest_capture_utc": "2026-12-29T18:46:23.206117Z",
+      "median_delay_seconds": 13794.2719735,
+      "outcome_statuses": {
+        "measurement_pending": 4,
+        "ready": 52
+      },
+      "provider": "visual_crossing",
+      "quality_statuses": {
+        "complete": 56
+      },
       "station_id": "miami_international"
+    },
+    {
+      "cohorts": {
+        "market_late": 56
+      },
+      "collection_statuses": {
+        "missed_before_measurement_start": 2,
+        "saved": 56
+      },
+      "expected": 58,
+      "kind": "market",
+      "latest_capture_utc": "2026-12-29T18:46:23.999755Z",
+      "median_delay_seconds": 13795.3267405,
+      "outcome_statuses": {
+        "awaiting_outcome": 1,
+        "measurement_pending": 4,
+        "ready": 51
+      },
+      "provider": "visual_crossing",
+      "quality_statuses": {
+        "complete": 56
+      },
+      "station_id": "nyc_central_park"
     },
     {
       "cohorts": {
         "market_late": 58
       },
       "collection_statuses": {
-        "missed_before_measurement_start": 2,
         "saved": 58
       },
-      "expected": 60,
+      "expected": 58,
       "kind": "market",
-      "latest_capture_utc": "2026-12-29T18:46:23.999755Z",
-      "median_delay_seconds": 14006.653726,
+      "latest_capture_utc": "2026-12-29T18:46:24.663977Z",
+      "median_delay_seconds": 14007.724637,
       "outcome_statuses": {
-        "awaiting_outcome": 1,
         "measurement_pending": 4,
-        "ready": 53
+        "ready": 54
       },
       "provider": "visual_crossing",
       "quality_statuses": {
         "complete": 58
       },
-      "station_id": "nyc_central_park"
-    },
-    {
-      "cohorts": {
-        "market_late": 60
-      },
-      "collection_statuses": {
-        "saved": 60
-      },
-      "expected": 60,
-      "kind": "market",
-      "latest_capture_utc": "2026-12-29T18:46:24.663977Z",
-      "median_delay_seconds": 14091.9472045,
-      "outcome_statuses": {
-        "measurement_pending": 4,
-        "ready": 56
-      },
-      "provider": "visual_crossing",
-      "quality_statuses": {
-        "complete": 60
-      },
       "station_id": "san_francisco_sfo"
     },
     {
       "cohorts": {
-        "market_late": 60
+        "market_late": 58
       },
       "collection_statuses": {
-        "saved": 60
+        "saved": 58
       },
-      "expected": 60,
+      "expected": 58,
       "kind": "market",
       "latest_capture_utc": "2026-12-29T18:46:25.343017Z",
-      "median_delay_seconds": 14092.9247735,
+      "median_delay_seconds": 14009.334618,
       "outcome_statuses": {
         "measurement_pending": 4,
-        "ready": 56
+        "ready": 54
       },
       "provider": "visual_crossing",
       "quality_statuses": {
-        "complete": 60
+        "complete": 58
       },
       "station_id": "seattle_tacoma"
     }
