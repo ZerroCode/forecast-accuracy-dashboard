@@ -1,6 +1,6 @@
 # Live forecast collection
 
-As of 2027-01-01T00:23:46Z — complete analysis.
+As of 2027-01-01T08:08:26Z — complete analysis.
 
 Expected captures: 3715. Ranking: available.
 
@@ -14,7 +14,8 @@ Expected captures: 3715. Ranking: available.
 | Timing | daily_before_schedule | 320 |
 | Timing | daily_late | 816 |
 | Timing | market_late | 2270 |
-| Outcome | measurement_pending | 304 |
+| Outcome | awaiting_outcome | 160 |
+| Outcome | measurement_pending | 144 |
 | Outcome | ready | 4238 |
 
 ## Market openings
