@@ -1,13 +1,13 @@
 # Live forecast collection
 
-As of 2027-01-02T05:56:58Z — complete analysis.
+As of 2027-01-02T13:31:48Z — complete analysis.
 
-Expected captures: 3715. Ranking: available.
+Expected captures: 3755. Ranking: available.
 
 | Measure | Status | Count |
 | --- | --- | ---: |
 | Collection | missed_before_measurement_start | 50 |
-| Collection | missing | 250 |
+| Collection | missing | 290 |
 | Collection | provider_unavailable | 7 |
 | Collection | request_failed | 1 |
 | Collection | saved | 3407 |
@@ -15,8 +15,8 @@ Expected captures: 3715. Ranking: available.
 | Timing | daily_late | 817 |
 | Timing | market_late | 2270 |
 | Outcome | awaiting_outcome | 54 |
-| Outcome | measurement_pending | 250 |
-| Outcome | ready | 4240 |
+| Outcome | measurement_pending | 160 |
+| Outcome | ready | 4330 |
 
 ## Market openings
 
@@ -79,27 +79,27 @@ Verified against Kalshi settlement from The Weather Company over 149 shared stat
 
 ### Late market forecasts · high temperatures
 
-Verified against Kalshi settlement from The Weather Company over 211 shared station-days and 27 distinct target dates.
+Verified against Kalshi settlement from The Weather Company over 216 shared station-days and 28 distinct target dates.
 
 | Provider | Mean absolute error (°F) | Signed bias (°F) |
 | --- | ---: | ---: |
-| NWS | 1.88 | -0.73 |
-| Pirate Weather | 1.98 | -1.22 |
-| Visual Crossing | 2.13 | -1.71 |
-| OpenWeather | 2.18 | -0.25 |
-| Open-Meteo | 2.58 | -1.81 |
+| NWS | 1.86 | -0.73 |
+| Pirate Weather | 1.96 | -1.22 |
+| Visual Crossing | 2.13 | -1.72 |
+| OpenWeather | 2.15 | -0.26 |
+| Open-Meteo | 2.58 | -1.83 |
 
 ### Late market forecasts · low temperatures
 
-Verified against Kalshi settlement from The Weather Company over 211 shared station-days and 27 distinct target dates.
+Verified against Kalshi settlement from The Weather Company over 216 shared station-days and 28 distinct target dates.
 
 | Provider | Mean absolute error (°F) | Signed bias (°F) |
 | --- | ---: | ---: |
-| NWS | 1.64 | +0.54 |
-| Pirate Weather | 1.74 | +0.76 |
-| Visual Crossing | 2.08 | +1.12 |
+| NWS | 1.62 | +0.53 |
+| Pirate Weather | 1.73 | +0.75 |
+| Visual Crossing | 2.05 | +1.09 |
 | OpenWeather | 2.60 | +0.64 |
-| Open-Meteo | 2.75 | -1.73 |
+| Open-Meteo | 2.73 | -1.72 |
 
 Comparisons require identical station-days, outcome sources, capture cohort and arrivals within 10 minutes.
 Scores remain unpublished until 5 common target dates are available.
